@@ -23,7 +23,6 @@ header{position:sticky;top:0;z-index:40;display:flex;gap:10px;align-items:center
 .btn:hover{border-color:var(--acc)}.btn.icon{padding:6px 8px}.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
 .btn.sm{padding:3px 8px;font-size:11px}
 .btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
-.btn.warn{background:var(--warn);border-color:var(--warn);color:#fff}
 nav{display:flex;gap:6px;padding:10px 16px 0;overflow-x:auto;max-width:1560px;margin:0 auto}
 nav button{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:7px 14px;font-size:13px;cursor:pointer;white-space:nowrap}
 nav button.active{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
@@ -31,8 +30,8 @@ nav button.active{background:var(--acc);border-color:var(--acc);color:#fff;font-
 main{max-width:1560px;margin:0 auto;padding:14px 16px 60px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:var(--sh);margin-bottom:14px}
 h2{font-size:16px;margin:0 0 10px}h3{font-size:14px;margin:0 0 8px}
-.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
-.toolbar select,.toolbar input[type=search]{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:6px 9px;font-size:13px;max-width:230px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;position:relative}
+.toolbar input[type=search]{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:6px 9px;font-size:13px;max-width:230px}
 .toolbar label{font-size:12px;color:var(--muted);display:flex;gap:5px;align-items:center;white-space:nowrap}
 .spacer{flex:1}
 .legend{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted);margin-bottom:10px}
@@ -89,11 +88,23 @@ table.tbl{border-collapse:collapse;width:100%;font-size:13px}
 .hidden{display:none!important}
 .spin{display:inline-block;animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 textarea,input[type=number]{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:8px;padding:6px 8px;font:inherit;width:100%}
-.issue-row{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
-.issue-row:last-child{border-bottom:none}
-.issue-msg{flex:1;font-size:13px}
-.issue-actions{display:flex;gap:5px;flex-shrink:0}
-.accepted-badge{background:var(--ok);color:#fff;border-radius:999px;padding:2px 8px;font-size:10px;font-weight:600}
+
+/* ===== MULTISELECT ===== */
+.ms{position:relative;display:inline-block}
+.ms-btn{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:6px 28px 6px 10px;font-size:13px;cursor:pointer;min-width:140px;max-width:220px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative}
+.ms-btn::after{content:"▾";position:absolute;right:9px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:11px}
+.ms-btn.open{border-color:var(--acc)}
+.ms-dd{position:absolute;top:calc(100% + 4px);left:0;min-width:220px;max-width:320px;max-height:320px;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(15,23,42,.15);z-index:50;padding:6px}
+.ms-dd .ms-search{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:8px;padding:5px 8px;font-size:12px;margin-bottom:6px}
+.ms-dd .ms-actions{display:flex;gap:4px;margin-bottom:6px}
+.ms-dd .ms-actions button{flex:1;border:1px solid var(--line);background:var(--bg);color:var(--muted);border-radius:6px;padding:3px 6px;font-size:11px;cursor:pointer}
+.ms-dd .ms-actions button:hover{border-color:var(--acc);color:var(--text)}
+.ms-opt{display:flex;align-items:center;gap:7px;padding:4px 6px;border-radius:6px;cursor:pointer;font-size:12.5px}
+.ms-opt:hover{background:color-mix(in srgb,var(--acc) 8%,transparent)}
+.ms-opt input{accent-color:var(--acc);cursor:pointer}
+.ms-opt .cnt{margin-left:auto;color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
+.ms-count{color:var(--acc);font-weight:600}
+
 @media print{header,nav,.toolbar,.legend,#banner,#toast,.no-print{display:none!important}main{padding:0;max-width:none}.card{border:none;box-shadow:none;padding:0}.mxwrap{max-height:none;overflow:visible;border:none}.mx .s,.mx thead th,.mx tfoot td{position:static}.mx{font-size:9px}.mx .vh{height:90px}@page{size:A4 landscape;margin:8mm}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style>
 </head>
@@ -123,12 +134,12 @@ textarea,input[type=number]{border:1px solid var(--line);background:var(--bg);co
 <noscript><div class="card">Потрібен увімкнений JavaScript.</div></noscript>
 <script>
 "use strict";
-const APP_VERSION = "1.1.1";
+const APP_VERSION = "1.2.0";
 /* ================= КОНФІГ ================= */
 const CFG={
   sheetId:"1YH-7dovw3qXld6PGjWyMjw5u0SZQImlqV7oEegXCnMo",
   sheets:{time:"Облік робочого часу",workers:"Працівники",orders:"ВЗ"},
-  gids:{time:1251920869,workers:449878084,orders:1730898626},
+  gids:{time:1730898626,workers:null,orders:null},
   stages:[["Черга","#94a3b8"],["Рама/Корпус","#3b82f6"],["Збирання","#8b5cf6"],["Обв'язка","#14b8a6"],["Електромонт.","#f59e0b"],["Виготовлено","#22c55e"]],
   done:"Виготовлено",queue:"Черга",yMin:2024,yMax:2035
 };
@@ -164,16 +175,12 @@ function workdays(a,b){let n=0;const hol=new Set(SET.holidays);for(let d=new Dat
 /* ================= СТАН ================= */
 let M=null,_charts={};
 const S={month:null,tab:"report",fetchedAt:null,cached:false,sort:{k:"num",dir:1},
-  f:{project:"",stage:"",status:"",worker:"",q:"",cum:false,allWip:false},of:"all",oq:""};
+  f:{project:[],stage:[],status:[],worker:[],q:"",cum:false,allWip:false},of:"all",oq:""};
 /* ================= ПРИЙНЯТІ ПОВІДОМЛЕННЯ ================= */
 function getAccepted(){return new Set(store.get("vz_accepted")||[]);}
 function setAccepted(s){store.set("vz_accepted",[...s]);}
 function issueKey(i){return `${i.sev}|${i.sheet}|${i.row||0}|${i.msg}`;}
-function acceptIssue(i){
-  const s=getAccepted();
-  s.add(issueKey(i));
-  setAccepted(s);
-}
+function acceptIssue(i){const s=getAccepted();s.add(issueKey(i));setAccepted(s);}
 function isAccepted(i){return getAccepted().has(issueKey(i));}
 /* ================= ЗАВАНТАЖЕННЯ ================= */
 function rowsFromGviz(j){if(!j||j.status!=="ok")throw new Error("gviz: "+((j&&j.errors&&j.errors[0]&&j.errors[0].detailed_message)||"помилка запиту"));return(j.table.rows||[]).map(r=>(r.c||[]).map(c=>(c&&c.v!=null)?c.v:""));}
@@ -192,22 +199,6 @@ function fetchJsonp(name){return new Promise((res,rej)=>{
   s.src=BASE+"/gviz/tq?tqx=out:json;responseHandler:"+cb+"&headers=0&sheet="+encodeURIComponent(name);
   document.head.appendChild(s);
 });}
-/* ================= ОТРИМАННЯ GIDS ================= */
-async function fetchSheetGids(){
-  // Спроба отримати gids через запит до таблиці
-  // Якщо не вийде — використаємо дефолтні значення з конфігу
-  try{
-    const url=BASE+"/gviz/tq?tqx=out:json&sheet="+encodeURIComponent(CFG.sheets.time);
-    const r=await fetch(url);
-    const t=await r.text();
-    if(r.ok&&!t.trim().startsWith("<")){
-      // В gviz response немає gids, тому залишаємо дефолтні значення
-      console.log("Gids залишаються дефолтними (часовий аркуш:",CFG.gids.time+")");
-    }
-  }catch(e){
-    console.log("Не вдалось отримати gids:",e);
-  }
-}
 /* ================= МОДЕЛЬ ================= */
 function buildModel(raw){
   const Mo={workers:[],orders:new Map(),time:[],issues:[],months:[],minDate:null,maxDate:null,excluded:0,excludedH:0};
@@ -321,20 +312,92 @@ function badges(st){let h="";
   return h;}
 const shortW=w=>{const p=w.split(" ");return p[0]+(p[1]?" "+p[1][0]+".":"");};
 function heat(v,max){if(!v||!max)return"";const a=.10+.78*Math.sqrt(v/max);return"background:rgba(var(--heat),"+a.toFixed(2)+")";}
-function sel(id,opts,val){return'<select id="'+id+'">'+opts.map(o=>'<option value="'+esc(o[0])+'"'+(o[0]===val?" selected":"")+">"+esc(o[1])+"</option>").join("")+"</select>";}
 function linkSheet(sheet,row){const g=CFG.gids[sheet];return BASE+"/edit"+(g!=null?"#gid="+g+(row?"&range=A"+row:""):"");}
 function linkCell(sheet,row,col){
   const g=CFG.gids[sheet];
   const range=col?col+row:"A"+row;
   return BASE+"/edit"+(g!=null?"#gid="+g+"&range="+range:"&range="+range);
 }
+
+/* ================= MULTISELECT COMPONENT ================= */
+function msHtml(id,opts,selected,label){
+  // opts: [{v,label,cnt?}, ...], selected: Set або Array
+  const sel=selected instanceof Set?selected:new Set(selected||[]);
+  const allV=opts.map(o=>o.v);
+  const allSelected=allV.length>0&&allV.every(v=>sel.has(v));
+  const labelTxt=sel.size===0?label:(sel.size===allV.length?"Всі ("+sel.size+")":label+": "+sel.size+" обрано");
+  let h='<div class="ms" data-ms="'+id+'">';
+  h+='<button class="ms-btn" type="button" title="'+esc(labelTxt)+'">'+esc(labelTxt)+'</button>';
+  h+='<div class="ms-dd hidden">';
+  h+='<input class="ms-search" type="search" placeholder="Пошук…">';
+  h+='<div class="ms-actions"><button data-ms-act="all">Всі</button><button data-ms-act="none">Жодного</button></div>';
+  opts.forEach(o=>{
+    const checked=sel.has(o.v)?"checked":"";
+    h+='<label class="ms-opt"><input type="checkbox" value="'+esc(o.v)+'" '+checked+'> <span>'+esc(o.label)+'</span>'+(o.cnt!=null?'<span class="cnt">'+o.cnt+'</span>':'')+'</label>';
+  });
+  h+='</div></div>';
+  return h;
+}
+function msBind(id,onChange){
+  const wrap=document.querySelector('.ms[data-ms="'+id+'"]');
+  if(!wrap)return;
+  const btn=wrap.querySelector('.ms-btn');
+  const dd=wrap.querySelector('.ms-dd');
+  const search=wrap.querySelector('.ms-search');
+  const opts=[...wrap.querySelectorAll('.ms-opt input[type=checkbox]')];
+  const allBtn=wrap.querySelector('[data-ms-act="all"]');
+  const noneBtn=wrap.querySelector('[data-ms-act="none"]');
+  function updateLabel(){
+    const sel=new Set(opts.filter(c=>c.checked).map(c=>c.value));
+    const total=opts.length;
+    const txt=sel.size===0?btn.dataset.label:(sel.size===total?"Всі ("+sel.size+")":btn.dataset.label+": "+sel.size+" обрано");
+    btn.textContent=txt;
+    btn.title=txt;
+  }
+  btn.dataset.label=btn.textContent;
+  btn.addEventListener('click',e=>{
+    e.stopPropagation();
+    const open=dd.classList.toggle('hidden')===false;
+    btn.classList.toggle('open',open);
+    if(open){search.value='';opts.forEach(o=>o.closest('.ms-opt').classList.remove('hidden'));search.focus();}
+    else{onChange(getSelected());}
+  });
+  opts.forEach(cb=>{
+    cb.addEventListener('change',()=>{updateLabel();});
+    cb.addEventListener('click',e=>e.stopPropagation());
+  });
+  allBtn.addEventListener('click',e=>{e.stopPropagation();opts.forEach(c=>c.checked=true);updateLabel();});
+  noneBtn.addEventListener('click',e=>{e.stopPropagation();opts.forEach(c=>c.checked=false);updateLabel();});
+  search.addEventListener('input',e=>{
+    const q=e.target.value.toLowerCase();
+    opts.forEach(cb=>{
+      const lbl=cb.nextElementSibling.textContent.toLowerCase();
+      cb.closest('.ms-opt').classList.toggle('hidden',q&&!lbl.includes(q));
+    });
+  });
+  function getSelected(){return opts.filter(c=>c.checked).map(c=>c.value);}
+  // Закриття при кліку поза
+  document.addEventListener('click',e=>{
+    if(!wrap.contains(e.target)){dd.classList.add('hidden');btn.classList.remove('open');}
+  });
+  dd.addEventListener('click',e=>e.stopPropagation());
+  return{getValue:()=>getSelected(),setValue:(arr)=>{const s=new Set(arr);opts.forEach(c=>c.checked=s.has(c.value));updateLabel();}};
+}
+
 /* ---- ВКЛАДКА: ЗВІТ ---- */
 function reportRows(A){
   let rows=A.orders.map(o=>({o,st:oStat(o,A.mk)}));
   const f=S.f,q=f.q.trim().toLowerCase();
-  if(f.project)rows=rows.filter(r=>r.o.project===f.project);
-  if(f.stage)rows=rows.filter(r=>(r.o.stage||"")===f.stage);
-  if(f.status)rows=rows.filter(r=>({new:r.st.isNew,carried:r.st.carried,wip:r.st.wip,done:r.st.done,queue:r.st.queue})[f.status]);
+  if(f.project.length>0)rows=rows.filter(r=>f.project.includes(r.o.project));
+  if(f.stage.length>0)rows=rows.filter(r=>f.stage.includes(r.o.stage||""));
+  if(f.status.length>0)rows=rows.filter(r=>{
+    const stMap={new:r.st.isNew,carried:r.st.carried,wip:r.st.wip,done:r.st.done,queue:r.st.queue};
+    return f.status.some(s=>stMap[s]);
+  });
+  if(f.worker.length>0)rows=rows.filter(r=>{
+    const cm=A.cell.get(r.o.num)||new Map();
+    return f.worker.some(w=>(cm.get(w)||0)>0);
+  });
   if(q)rows=rows.filter(r=>(r.o.num+" "+r.o.product+" "+r.o.project).toLowerCase().includes(q));
   const k=S.sort.k,d=S.sort.dir;
   rows.sort((a,b)=>k==="num"?(+a.o.num||0)-(+b.o.num||0)*1?((+a.o.num||0)-(+b.o.num||0))*d:0:k==="month"?(a.st.inM-b.st.inM)*d:(a.st.cum-b.st.cum)*d);
@@ -345,13 +408,20 @@ function rReport(){
   const anyBefore=A.orders.some(o=>oStat(o,A.mk).before>0);
   const projs=[...new Set([...M.orders.values()].map(o=>o.project))].sort();
   const max=Math.max(1,...A.orders.flatMap(o=>A.workers.map(w=>(A.cell.get(o.num)||new Map()).get(w)||0)));
-  const dim=w=>S.f.worker&&S.f.worker!==w?" dim":"";
+  const dim=w=>S.f.worker.length>0&&!S.f.worker.includes(w)?" dim":"";
+  // Підготовка опцій для multiselect
+  const projOpts=projs.map(p=>({v:p,label:p}));
+  const stageOpts=CFG.stages.map(s=>({v:s[0],label:s[0]}));
+  const statusOpts=[["new","⚪ Нові"],["carried","🔵 Перехідні"],["wip","🟡 Не завершені"],["done","🟢 Виготовлені"],["queue","⏳ Черга"]].map(s=>({v:s[0],label:s[1]}));
+  const workerOpts=A.workers.map(w=>({v:w,label:shortW(w),cnt:Math.round(A.wTot.get(w)||0)}));
   let h='<div class="card"><div class="toolbar">'+
-    sel("fMonth",M.months.slice().reverse().map(m=>[m,monthLabel(m)]),S.month)+
-    sel("fProject",[["","Всі проєкти"],...projs.map(p=>[p,p])],S.f.project)+
-    sel("fStage",[["","Всі етапи"],...CFG.stages.map(s=>[s[0],s[0]])],S.f.stage)+
-    sel("fStatus",[["","Всі статуси"],["new","⚪ Нові"],["carried","🔵 Перехідні"],["wip","🟡 Не завершені"],["done","🟢 Виготовлені"],["queue","⏳ Черга"]],S.f.status)+
-    sel("fWorker",[["","Всі працівники"],...A.workers.map(w=>[w,w])],S.f.worker)+
+    '<select id="fMonth" style="border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:6px 9px;font-size:13px">'+
+    M.months.slice().reverse().map(m=>'<option value="'+m+'"'+(m===S.month?" selected":"")+">"+monthLabel(m)+"</option>").join("")+
+    '</select>'+
+    msHtml("fProject",projOpts,S.f.project,"Проєкт")+
+    msHtml("fStage",stageOpts,S.f.stage,"Етап")+
+    msHtml("fStatus",statusOpts,S.f.status,"Статус")+
+    msHtml("fWorker",workerOpts,S.f.worker,"Працівник")+
     '<input type="search" id="fQ" placeholder="Пошук: №, продукція, проєкт…" value="'+esc(S.f.q)+'">'+
     '<label><input type="checkbox" id="fCum"'+(S.f.cum?" checked":"")+"> наростаючою</label>"+
     '<label><input type="checkbox" id="fAll"'+(S.f.allWip?" checked":"")+"> + незавершені без годин</label>"+
@@ -389,16 +459,17 @@ function rReport(){
   return h;
 }
 function cumCell(o,w,mk){let s=0;for(const r of M.time){if(r.order===o.num&&r.worker===w&&monthKey(r.date)<=mk)s+=r.hours;}return s;}
+let _msInstances={};
 function bindReport(){
-  const b=(id,ev,fn)=>{const el=$(id);if(el)el.addEventListener(ev,fn);};
-  b("fMonth","change",e=>{S.month=e.target.value;render();});
-  b("fProject","change",e=>{S.f.project=e.target.value;render();});
-  b("fStage","change",e=>{S.f.stage=e.target.value;render();});
-  b("fStatus","change",e=>{S.f.status=e.target.value;render();});
-  b("fWorker","change",e=>{S.f.worker=e.target.value;render();});
-  b("fQ","input",e=>{S.f.q=e.target.value;render();});
-  b("fCum","change",e=>{S.f.cum=e.target.checked;render();});
-  b("fAll","change",e=>{S.f.allWip=e.target.checked;render();});
+  const monthEl=$("fMonth");if(monthEl)monthEl.addEventListener("change",e=>{S.month=e.target.value;render();});
+  _msInstances={};
+  _msInstances.project=msBind("fProject",v=>{S.f.project=v;render();});
+  _msInstances.stage=msBind("fStage",v=>{S.f.stage=v;render();});
+  _msInstances.status=msBind("fStatus",v=>{S.f.status=v;render();});
+  _msInstances.worker=msBind("fWorker",v=>{S.f.worker=v;render();});
+  const qEl=$("fQ");if(qEl)qEl.addEventListener("input",e=>{S.f.q=e.target.value;render();});
+  const cumEl=$("fCum");if(cumEl)cumEl.addEventListener("change",e=>{S.f.cum=e.target.checked;render();});
+  const allEl=$("fAll");if(allEl)allEl.addEventListener("change",e=>{S.f.allWip=e.target.checked;render();});
 }
 /* ---- ВКЛАДКА: ЗАМОВЛЕННЯ ---- */
 function rOrders(){
@@ -584,7 +655,7 @@ function acceptIssueModal(idx){
   openModal("<h2>⚠️ Підтвердження прийняття</h2>"+
     '<p class="sev '+i.sev+'">'+(i.sev==="warn"?"⚠️ Попередження":"ℹ️ Інформація")+"</p>"+
     "<p><b>"+esc(i.msg)+"</b></p>"+
-    '<div class="callout warn" style="margin:12px 0;padding:10px;background:#fffbeb;border-left:4px solid #f59e0b;border-radius:6px"><b>Наслідки:</b> '+consequences[i.sev]+"</div>"+
+    '<div style="margin:12px 0;padding:10px;background:#fffbeb;border-left:4px solid #f59e0b;border-radius:6px"><b>Наслідки:</b> '+consequences[i.sev]+"</div>"+
     "<p>Ви впевнені, що хочете прийняти це повідомлення?</p>"+
     '<p style="margin-top:14px"><button class="btn ok" data-act="confirmAccept" data-idx="'+idx+'">Так, прийняти</button> '+
     '<button class="btn" data-act="cancelAccept">Скасувати</button></p>');
@@ -716,6 +787,7 @@ $("main").addEventListener("click",e=>{
   else if(a==="csv")exportCsv();
   else if(a==="print")window.print();
   else if(a==="accept")acceptIssueModal(+el.dataset.idx);
+  else if(a==="showAll"){setAccepted(new Set());render();toast("Всі повідомлення показано");}
 });
 $("modalBody").addEventListener("click",e=>{
   const el=e.target.closest("[data-act]");if(!el)return;
@@ -742,7 +814,6 @@ $("btnTheme").onclick=()=>applyTheme(document.documentElement.dataset.theme==="d
   document.documentElement.dataset.theme=th;$("btnTheme").textContent=th==="dark"?"☀️":"🌙";
   const c=store.get("vz_cache");
   if(c&&c.rows){try{M=buildModel(c.rows);S.month=M.months[M.months.length-1]||monthKey(new Date());S.fetchedAt=c.ts;S.cached=true;render();}catch(e){M=null;}}
-  fetchSheetGids();
   refresh();
 })();
 </script>
