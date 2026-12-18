@@ -123,12 +123,12 @@ textarea,input[type=number]{border:1px solid var(--line);background:var(--bg);co
 <noscript><div class="card">Потрібен увімкнений JavaScript.</div></noscript>
 <script>
 "use strict";
-const APP_VERSION = "1.1.0";
+const APP_VERSION = "1.1.1";
 /* ================= КОНФІГ ================= */
 const CFG={
   sheetId:"1YH-7dovw3qXld6PGjWyMjw5u0SZQImlqV7oEegXCnMo",
   sheets:{time:"Облік робочого часу",workers:"Працівники",orders:"ВЗ"},
-  gids:{time:1730898626,workers:null,orders:null},
+  gids:{time:1251920869,workers:449878084,orders:1730898626},
   stages:[["Черга","#94a3b8"],["Рама/Корпус","#3b82f6"],["Збирання","#8b5cf6"],["Обв'язка","#14b8a6"],["Електромонт.","#f59e0b"],["Виготовлено","#22c55e"]],
   done:"Виготовлено",queue:"Черга",yMin:2024,yMax:2035
 };
@@ -174,11 +174,6 @@ function acceptIssue(i){
   s.add(issueKey(i));
   setAccepted(s);
 }
-function unacceptIssue(i){
-  const s=getAccepted();
-  s.delete(issueKey(i));
-  setAccepted(s);
-}
 function isAccepted(i){return getAccepted().has(issueKey(i));}
 /* ================= ЗАВАНТАЖЕННЯ ================= */
 function rowsFromGviz(j){if(!j||j.status!=="ok")throw new Error("gviz: "+((j&&j.errors&&j.errors[0]&&j.errors[0].detailed_message)||"помилка запиту"));return(j.table.rows||[]).map(r=>(r.c||[]).map(c=>(c&&c.v!=null)?c.v:""));}
@@ -197,6 +192,22 @@ function fetchJsonp(name){return new Promise((res,rej)=>{
   s.src=BASE+"/gviz/tq?tqx=out:json;responseHandler:"+cb+"&headers=0&sheet="+encodeURIComponent(name);
   document.head.appendChild(s);
 });}
+/* ================= ОТРИМАННЯ GIDS ================= */
+async function fetchSheetGids(){
+  // Спроба отримати gids через запит до таблиці
+  // Якщо не вийде — використаємо дефолтні значення з конфігу
+  try{
+    const url=BASE+"/gviz/tq?tqx=out:json&sheet="+encodeURIComponent(CFG.sheets.time);
+    const r=await fetch(url);
+    const t=await r.text();
+    if(r.ok&&!t.trim().startsWith("<")){
+      // В gviz response немає gids, тому залишаємо дефолтні значення
+      console.log("Gids залишаються дефолтними (часовий аркуш:",CFG.gids.time+")");
+    }
+  }catch(e){
+    console.log("Не вдалось отримати gids:",e);
+  }
+}
 /* ================= МОДЕЛЬ ================= */
 function buildModel(raw){
   const Mo={workers:[],orders:new Map(),time:[],issues:[],months:[],minDate:null,maxDate:null,excluded:0,excludedH:0};
@@ -524,7 +535,8 @@ function rQuality(){
     h+='<table class="tbl"><thead><tr><th></th><th>Аркуш</th><th>Рядок</th><th>Повідомлення</th><th>Дії</th></tr></thead><tbody>';
     visible.forEach(i=>{
       const canAccept=i.sev!=="error";
-      const editLink=i.row?linkCell(i.sheet,i.row,getColumnForIssue(i)):"#";
+      const col=getColumnForIssue(i);
+      const editLink=i.row?linkCell(i.sheet,i.row,col):"#";
       h+='<tr><td class="sev '+i.sev+'">'+ic[i.sev]+"</td><td>"+sn[i.sheet]+"</td><td>"+(i.row?'<a href="'+linkSheet(i.sheet,i.row)+'" target="_blank" rel="noopener">№'+i.row+" ↗</a>":"—")+"</td><td>"+esc(i.msg)+"</td><td>";
       if(canAccept){
         h+='<button class="btn sm ok" data-act="accept" data-idx="'+M.issues.indexOf(i)+'">✓ Прийняти</button>';
@@ -540,7 +552,6 @@ function rQuality(){
   return h;
 }
 function getColumnForIssue(i){
-  // Визначає стовпець для редагування на основі повідомлення
   const msg=i.msg.toLowerCase();
   if(i.sheet==="time"){
     if(msg.includes("дата"))return"A";
@@ -705,9 +716,6 @@ $("main").addEventListener("click",e=>{
   else if(a==="csv")exportCsv();
   else if(a==="print")window.print();
   else if(a==="accept")acceptIssueModal(+el.dataset.idx);
-  else if(a==="confirmAccept"){acceptIssue(M.issues[+el.dataset.idx]);closeModal();render();toast("Повідомлення прийнято");}
-  else if(a==="cancelAccept")closeModal();
-  else if(a==="showAll"){setAccepted(new Set());render();toast("Всі повідомлення показано");}
 });
 $("modalBody").addEventListener("click",e=>{
   const el=e.target.closest("[data-act]");if(!el)return;
@@ -715,6 +723,10 @@ $("modalBody").addEventListener("click",e=>{
     const h=parseNum($("setHpd").value);if(h&&h>0&&h<=24)SET.hpd=h;
     SET.holidays=$("setHol").value.split("\n").map(s=>parseDate(s.trim())).filter(d=>d&&sane(d)).map(d=>d.getTime());
     store.set("vz_set",SET);closeModal();render();toast("Налаштування збережено");
+  } else if(el.dataset.act==="confirmAccept"){
+    acceptIssue(M.issues[+el.dataset.idx]);closeModal();render();toast("Повідомлення прийнято");
+  } else if(el.dataset.act==="cancelAccept"){
+    closeModal();
   }
 });
 $("modalClose").onclick=closeModal;$("modalBack").onclick=closeModal;
@@ -730,6 +742,7 @@ $("btnTheme").onclick=()=>applyTheme(document.documentElement.dataset.theme==="d
   document.documentElement.dataset.theme=th;$("btnTheme").textContent=th==="dark"?"☀️":"🌙";
   const c=store.get("vz_cache");
   if(c&&c.rows){try{M=buildModel(c.rows);S.month=M.months[M.months.length-1]||monthKey(new Date());S.fetchedAt=c.ts;S.cached=true;render();}catch(e){M=null;}}
+  fetchSheetGids();
   refresh();
 })();
 </script>
