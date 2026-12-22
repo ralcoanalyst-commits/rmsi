@@ -88,7 +88,6 @@ table.tbl{border-collapse:collapse;width:100%;font-size:13px}
 .hidden{display:none!important}
 .spin{display:inline-block;animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 textarea,input[type=number]{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:8px;padding:6px 8px;font:inherit;width:100%}
-
 /* ===== MULTISELECT ===== */
 .ms{position:relative;display:inline-block}
 .ms-btn{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:6px 28px 6px 10px;font-size:13px;cursor:pointer;min-width:140px;max-width:220px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative}
@@ -103,8 +102,6 @@ textarea,input[type=number]{border:1px solid var(--line);background:var(--bg);co
 .ms-opt:hover{background:color-mix(in srgb,var(--acc) 8%,transparent)}
 .ms-opt input{accent-color:var(--acc);cursor:pointer}
 .ms-opt .cnt{margin-left:auto;color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
-.ms-count{color:var(--acc);font-weight:600}
-
 @media print{header,nav,.toolbar,.legend,#banner,#toast,.no-print{display:none!important}main{padding:0;max-width:none}.card{border:none;box-shadow:none;padding:0}.mxwrap{max-height:none;overflow:visible;border:none}.mx .s,.mx thead th,.mx tfoot td{position:static}.mx{font-size:9px}.mx .vh{height:90px}@page{size:A4 landscape;margin:8mm}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style>
 </head>
@@ -134,7 +131,7 @@ textarea,input[type=number]{border:1px solid var(--line);background:var(--bg);co
 <noscript><div class="card">Потрібен увімкнений JavaScript.</div></noscript>
 <script>
 "use strict";
-const APP_VERSION = "1.2.0";
+const APP_VERSION = "1.3.0";
 /* ================= КОНФІГ ================= */
 const CFG={
   sheetId:"1YH-7dovw3qXld6PGjWyMjw5u0SZQImlqV7oEegXCnMo",
@@ -175,13 +172,12 @@ function workdays(a,b){let n=0;const hol=new Set(SET.holidays);for(let d=new Dat
 /* ================= СТАН ================= */
 let M=null,_charts={};
 const S={month:null,tab:"report",fetchedAt:null,cached:false,sort:{k:"num",dir:1},
-  f:{project:[],stage:[],status:[],worker:[],q:"",cum:false,allWip:false},of:"all",oq:""};
+  f:{project:[],stage:[],status:[],worker:[],q:"",cum:false,allWip:false},of:"all"};
 /* ================= ПРИЙНЯТІ ПОВІДОМЛЕННЯ ================= */
 function getAccepted(){return new Set(store.get("vz_accepted")||[]);}
 function setAccepted(s){store.set("vz_accepted",[...s]);}
 function issueKey(i){return `${i.sev}|${i.sheet}|${i.row||0}|${i.msg}`;}
 function acceptIssue(i){const s=getAccepted();s.add(issueKey(i));setAccepted(s);}
-function isAccepted(i){return getAccepted().has(issueKey(i));}
 /* ================= ЗАВАНТАЖЕННЯ ================= */
 function rowsFromGviz(j){if(!j||j.status!=="ok")throw new Error("gviz: "+((j&&j.errors&&j.errors[0]&&j.errors[0].detailed_message)||"помилка запиту"));return(j.table.rows||[]).map(r=>(r.c||[]).map(c=>(c&&c.v!=null)?c.v:""));}
 function extractJson(t){const a=t.indexOf("{"),b=t.lastIndexOf("}");if(a<0||b<a)throw new Error("не JSON");return JSON.parse(t.slice(a,b+1));}
@@ -285,17 +281,59 @@ function monthAgg(mk){
   const noByW=new Map();extraNo.forEach(r=>noByW.set(r.worker,(noByW.get(r.worker)||0)+r.hours));
   return{mk,ms,me,cell,wTot,day,extraNo,extraWork,total,noOrderH,extraH,orders,workers,noByW,active};
 }
+/* ===== УНІВЕРСАЛЬНИЙ ФІЛЬТР (впливає на ВСІ вкладки) ===== */
+function filteredAgg(A){
+  const f=S.f;
+  let orders=A.orders.slice();
+  if(f.project.length)orders=orders.filter(o=>f.project.includes(o.project));
+  if(f.stage.length)orders=orders.filter(o=>f.stage.includes(o.stage||""));
+  if(f.status.length)orders=orders.filter(o=>{const st=oStat(o,A.mk);const m={new:st.isNew,carried:st.carried,wip:st.wip,done:st.done,queue:st.queue};return f.status.some(s=>m[s]);});
+  if(f.worker.length)orders=orders.filter(o=>{const cm=A.cell.get(o.num)||new Map();return f.worker.some(w=>(cm.get(w)||0)>0);});
+  const q=f.q.trim().toLowerCase();
+  if(q)orders=orders.filter(o=>(o.num+" "+o.product+" "+o.project).toLowerCase().includes(q));
+  const oset=new Set(orders.map(o=>o.num));
+  const cell=new Map();
+  for(const o of orders){
+    const cm=A.cell.get(o.num);if(!cm)continue;
+    const nm=new Map();
+    for(const[w,v]of cm){if(f.worker.length&&!f.worker.includes(w))continue;nm.set(w,v);}
+    if(nm.size)cell.set(o.num,nm);
+  }
+  const wTot=new Map();
+  for(const[,cm]of cell)for(const[w,v]of cm)wTot.set(w,(wTot.get(w)||0)+v);
+  const extraNo=A.extraNo.filter(r=>!f.worker.length||f.worker.includes(r.worker));
+  const noByW=new Map();extraNo.forEach(r=>noByW.set(r.worker,(noByW.get(r.worker)||0)+r.hours));
+  const noOrderH=extraNo.reduce((a,r)=>a+r.hours,0);
+  const extraWork=A.extraWork.filter(r=>!f.worker.length||f.worker.includes(r.worker));
+  const extraH=extraWork.reduce((a,r)=>a+r.hours,0);
+  let workers=A.workers.filter(w=>wTot.has(w)||noByW.has(w));
+  if(f.worker.length)workers=workers.filter(w=>f.worker.includes(w));
+  const total=[...wTot.values()].reduce((a,b)=>a+b,0)+noOrderH;
+  const day=new Map();
+  for(const r of M.time){
+    if(r.date<A.ms||r.date>A.me)continue;
+    if(f.worker.length&&!f.worker.includes(r.worker))continue;
+    if(r.order&&!oset.has(r.order))continue;
+    day.set(r.date.getDate(),(day.get(r.date.getDate())||0)+r.hours);
+  }
+  return Object.assign({},A,{orders,cell,wTot,extraNo,noByW,noOrderH,extraWork,extraH,workers,total,day,oset});
+}
 /* ================= РЕНДЕР ================= */
 function render(){
-  if(!M){return;}
+  if(!M)return;
+  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab===S.tab));
+  const showF=S.tab!=="quality";
+  $("main").innerHTML=(showF?filtersBar():"")+'<div id="tabContent"></div>';
+  if(showF)bindFilters();
+  renderTabContent();
+  statusText();
+}
+function renderTabContent(){
   Object.values(_charts).forEach(c=>c.destroy());_charts={};
   const fn={report:rReport,orders:rOrders,workers:rWorkers,projects:rProjects,dash:rDash,quality:rQuality}[S.tab];
-  $("main").innerHTML=fn();
-  if(S.tab==="report")bindReport();
-  if(S.tab==="orders")bindOrders();
+  $("tabContent").innerHTML=fn();
   if(S.tab==="projects")drawPareto();
   if(S.tab==="dash")drawDash();
-  statusText();
 }
 function statusText(){
   const t=S.fetchedAt?new Date(S.fetchedAt):null;
@@ -318,22 +356,18 @@ function linkCell(sheet,row,col){
   const range=col?col+row:"A"+row;
   return BASE+"/edit"+(g!=null?"#gid="+g+"&range="+range:"&range="+range);
 }
-
-/* ================= MULTISELECT COMPONENT ================= */
+/* ================= MULTISELECT ================= */
 function msHtml(id,opts,selected,label){
-  // opts: [{v,label,cnt?}, ...], selected: Set або Array
-  const sel=selected instanceof Set?selected:new Set(selected||[]);
+  const sel=new Set(selected||[]);
   const allV=opts.map(o=>o.v);
-  const allSelected=allV.length>0&&allV.every(v=>sel.has(v));
-  const labelTxt=sel.size===0?label:(sel.size===allV.length?"Всі ("+sel.size+")":label+": "+sel.size+" обрано");
+  const labelTxt=sel.size===0?label:(sel.size===allV.length?"Всі ("+sel.size+")":label+": "+sel.size);
   let h='<div class="ms" data-ms="'+id+'">';
   h+='<button class="ms-btn" type="button" title="'+esc(labelTxt)+'">'+esc(labelTxt)+'</button>';
   h+='<div class="ms-dd hidden">';
   h+='<input class="ms-search" type="search" placeholder="Пошук…">';
-  h+='<div class="ms-actions"><button data-ms-act="all">Всі</button><button data-ms-act="none">Жодного</button></div>';
+  h+='<div class="ms-actions"><button type="button" data-ms-act="all">Всі</button><button type="button" data-ms-act="none">Жодного</button></div>';
   opts.forEach(o=>{
-    const checked=sel.has(o.v)?"checked":"";
-    h+='<label class="ms-opt"><input type="checkbox" value="'+esc(o.v)+'" '+checked+'> <span>'+esc(o.label)+'</span>'+(o.cnt!=null?'<span class="cnt">'+o.cnt+'</span>':'')+'</label>';
+    h+='<label class="ms-opt"><input type="checkbox" value="'+esc(o.v)+'"'+(sel.has(o.v)?" checked":"")+'> <span>'+esc(o.label)+'</span>'+(o.cnt!=null?'<span class="cnt">'+o.cnt+'</span>':'')+'</label>';
   });
   h+='</div></div>';
   return h;
@@ -345,79 +379,39 @@ function msBind(id,onChange){
   const dd=wrap.querySelector('.ms-dd');
   const search=wrap.querySelector('.ms-search');
   const opts=[...wrap.querySelectorAll('.ms-opt input[type=checkbox]')];
-  const allBtn=wrap.querySelector('[data-ms-act="all"]');
-  const noneBtn=wrap.querySelector('[data-ms-act="none"]');
+  const baseLabel=btn.textContent.replace(/: \d+$/,"").replace(/^Всі \(\d+\)$/,"");
+  function getSelected(){return opts.filter(c=>c.checked).map(c=>c.value);}
   function updateLabel(){
-    const sel=new Set(opts.filter(c=>c.checked).map(c=>c.value));
-    const total=opts.length;
-    const txt=sel.size===0?btn.dataset.label:(sel.size===total?"Всі ("+sel.size+")":btn.dataset.label+": "+sel.size+" обрано");
-    btn.textContent=txt;
-    btn.title=txt;
+    const sel=getSelected(),total=opts.length;
+    const txt=sel.length===0?baseLabel:(sel.length===total?"Всі ("+sel.length+")":baseLabel+": "+sel.length);
+    btn.textContent=txt;btn.title=txt;
   }
-  btn.dataset.label=btn.textContent;
-  btn.addEventListener('click',e=>{
-    e.stopPropagation();
+  btn.addEventListener('click',()=>{
     const open=dd.classList.toggle('hidden')===false;
     btn.classList.toggle('open',open);
     if(open){search.value='';opts.forEach(o=>o.closest('.ms-opt').classList.remove('hidden'));search.focus();}
-    else{onChange(getSelected());}
   });
   opts.forEach(cb=>{
-    cb.addEventListener('change',()=>{updateLabel();});
-    cb.addEventListener('click',e=>e.stopPropagation());
+    cb.addEventListener('change',()=>{updateLabel();onChange(getSelected());});
   });
-  allBtn.addEventListener('click',e=>{e.stopPropagation();opts.forEach(c=>c.checked=true);updateLabel();});
-  noneBtn.addEventListener('click',e=>{e.stopPropagation();opts.forEach(c=>c.checked=false);updateLabel();});
+  wrap.querySelector('[data-ms-act="all"]').addEventListener('click',()=>{opts.forEach(c=>c.checked=true);updateLabel();onChange(getSelected());});
+  wrap.querySelector('[data-ms-act="none"]').addEventListener('click',()=>{opts.forEach(c=>c.checked=false);updateLabel();onChange(getSelected());});
   search.addEventListener('input',e=>{
     const q=e.target.value.toLowerCase();
-    opts.forEach(cb=>{
-      const lbl=cb.nextElementSibling.textContent.toLowerCase();
-      cb.closest('.ms-opt').classList.toggle('hidden',q&&!lbl.includes(q));
-    });
+    opts.forEach(cb=>{cb.closest('.ms-opt').classList.toggle('hidden',!!q&&!cb.nextElementSibling.textContent.toLowerCase().includes(q));});
   });
-  function getSelected(){return opts.filter(c=>c.checked).map(c=>c.value);}
-  // Закриття при кліку поза
-  document.addEventListener('click',e=>{
-    if(!wrap.contains(e.target)){dd.classList.add('hidden');btn.classList.remove('open');}
-  });
-  dd.addEventListener('click',e=>e.stopPropagation());
-  return{getValue:()=>getSelected(),setValue:(arr)=>{const s=new Set(arr);opts.forEach(c=>c.checked=s.has(c.value));updateLabel();}};
 }
-
-/* ---- ВКЛАДКА: ЗВІТ ---- */
-function reportRows(A){
-  let rows=A.orders.map(o=>({o,st:oStat(o,A.mk)}));
-  const f=S.f,q=f.q.trim().toLowerCase();
-  if(f.project.length>0)rows=rows.filter(r=>f.project.includes(r.o.project));
-  if(f.stage.length>0)rows=rows.filter(r=>f.stage.includes(r.o.stage||""));
-  if(f.status.length>0)rows=rows.filter(r=>{
-    const stMap={new:r.st.isNew,carried:r.st.carried,wip:r.st.wip,done:r.st.done,queue:r.st.queue};
-    return f.status.some(s=>stMap[s]);
-  });
-  if(f.worker.length>0)rows=rows.filter(r=>{
-    const cm=A.cell.get(r.o.num)||new Map();
-    return f.worker.some(w=>(cm.get(w)||0)>0);
-  });
-  if(q)rows=rows.filter(r=>(r.o.num+" "+r.o.product+" "+r.o.project).toLowerCase().includes(q));
-  const k=S.sort.k,d=S.sort.dir;
-  rows.sort((a,b)=>k==="num"?(+a.o.num||0)-(+b.o.num||0)*1?((+a.o.num||0)-(+b.o.num||0))*d:0:k==="month"?(a.st.inM-b.st.inM)*d:(a.st.cum-b.st.cum)*d);
-  return rows;
-}
-function rReport(){
-  const A=monthAgg(S.month),rows=reportRows(A);
-  const anyBefore=A.orders.some(o=>oStat(o,A.mk).before>0);
+/* ================= ПАНЕЛЬ ФІЛЬТРІВ (спільна для всіх вкладок) ================= */
+function filtersBar(){
+  const A=monthAgg(S.month);
   const projs=[...new Set([...M.orders.values()].map(o=>o.project))].sort();
-  const max=Math.max(1,...A.orders.flatMap(o=>A.workers.map(w=>(A.cell.get(o.num)||new Map()).get(w)||0)));
-  const dim=w=>S.f.worker.length>0&&!S.f.worker.includes(w)?" dim":"";
-  // Підготовка опцій для multiselect
   const projOpts=projs.map(p=>({v:p,label:p}));
   const stageOpts=CFG.stages.map(s=>({v:s[0],label:s[0]}));
   const statusOpts=[["new","⚪ Нові"],["carried","🔵 Перехідні"],["wip","🟡 Не завершені"],["done","🟢 Виготовлені"],["queue","⏳ Черга"]].map(s=>({v:s[0],label:s[1]}));
   const workerOpts=A.workers.map(w=>({v:w,label:shortW(w),cnt:Math.round(A.wTot.get(w)||0)}));
-  let h='<div class="card"><div class="toolbar">'+
+  let h='<div class="card" style="padding:10px 14px"><div class="toolbar" style="margin-bottom:0">'+
     '<select id="fMonth" style="border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:6px 9px;font-size:13px">'+
-    M.months.slice().reverse().map(m=>'<option value="'+m+'"'+(m===S.month?" selected":"")+">"+monthLabel(m)+"</option>").join("")+
-    '</select>'+
+    M.months.slice().reverse().map(m=>'<option value="'+m+'"'+(m===S.month?" selected":"")+">"+monthLabel(m)+"</option>").join("")+'</select>'+
     msHtml("fProject",projOpts,S.f.project,"Проєкт")+
     msHtml("fStage",stageOpts,S.f.stage,"Етап")+
     msHtml("fStatus",statusOpts,S.f.status,"Статус")+
@@ -425,73 +419,82 @@ function rReport(){
     '<input type="search" id="fQ" placeholder="Пошук: №, продукція, проєкт…" value="'+esc(S.f.q)+'">'+
     '<label><input type="checkbox" id="fCum"'+(S.f.cum?" checked":"")+"> наростаючою</label>"+
     '<label><input type="checkbox" id="fAll"'+(S.f.allWip?" checked":"")+"> + незавершені без годин</label>"+
-    '<span class="spacer"></span>'+
-    '<button class="btn" data-act="xlsx">⬇ XLSX</button><button class="btn" data-act="csv">⬇ CSV</button><button class="btn" data-act="print">🖨 Друк</button></div>'+
-    '<div class="legend"><span>Години: <span class="heatbar"></span> 0→'+fmtH(max)+'</span>'+
+    (S.tab==="report"?'<span class="spacer"></span><button class="btn" data-act="xlsx">⬇ XLSX</button><button class="btn" data-act="csv">⬇ CSV</button><button class="btn" data-act="print">🖨 Друк</button>':"")+
+    '</div></div>';
+  return h;
+}
+function bindFilters(){
+  const m=$("fMonth");if(m)m.addEventListener("change",e=>{S.month=e.target.value;render();});
+  msBind("fProject",v=>{S.f.project=v;renderTabContent();});
+  msBind("fStage",v=>{S.f.stage=v;renderTabContent();});
+  msBind("fStatus",v=>{S.f.status=v;renderTabContent();});
+  msBind("fWorker",v=>{S.f.worker=v;renderTabContent();});
+  const q=$("fQ");if(q)q.addEventListener("input",e=>{S.f.q=e.target.value;renderTabContent();});
+  const c=$("fCum");if(c)c.addEventListener("change",e=>{S.f.cum=e.target.checked;renderTabContent();});
+  const a=$("fAll");if(a)a.addEventListener("change",e=>{S.f.allWip=e.target.checked;renderTabContent();});
+}
+/* ---- ВКЛАДКА: ЗВІТ ---- */
+function reportRows(AF){
+  let rows=AF.orders.map(o=>({o,st:oStat(o,AF.mk)}));
+  const k=S.sort.k,d=S.sort.dir;
+  rows.sort((a,b)=>k==="num"?((+a.o.num||0)-(+b.o.num||0))*d:k==="month"?(a.st.inM-b.st.inM)*d:(a.st.cum-b.st.cum)*d);
+  return rows;
+}
+function rReport(){
+  const AF=filteredAgg(monthAgg(S.month)),rows=reportRows(AF);
+  const anyBefore=AF.orders.some(o=>oStat(o,AF.mk).before>0);
+  const max=Math.max(1,...AF.orders.flatMap(o=>AF.workers.map(w=>(AF.cell.get(o.num)||new Map()).get(w)||0)));
+  const dim=w=>S.f.worker.length>0&&!S.f.worker.includes(w)?" dim":"";
+  let h='<div class="legend"><span>Години: <span class="heatbar"></span> 0→'+fmtH(max)+'</span>'+
     '<span>⚪ нове · 🔵 перехідне · 🟡 не завершене · 🟢 виготовлено · ⏳ черга</span>'+
     CFG.stages.map(s=>'<span class="chip" style="--c:'+s[1]+'"><span class="dot"></span>'+s[0]+"</span>").join("")+
     '<span class="spacer"></span><span>клітинка → розшифровка · № ВЗ → картка · Σ всього — наростаючою до кінця місяця</span></div>';
   h+='<div class="mxwrap"><table class="mx"><thead><tr><th class="s l0">#</th><th class="s l1">ВЗ</th><th class="s l2">Продукція</th>'+
     (anyBefore?'<th class="num" title="Години до початку місяця">До міс.</th>':"")+
-    A.workers.map(w=>'<th class="vh'+dim(w)+'" title="'+esc(w)+'">'+esc(shortW(w))+"</th>").join("")+
+    AF.workers.map(w=>'<th class="vh'+dim(w)+'" title="'+esc(w)+'">'+esc(shortW(w))+"</th>").join("")+
     '<th class="s r1 num" data-act="sort" data-k="month" title="Сортувати">Σ міс.</th><th class="s r0 num" data-act="sort" data-k="total" title="Сортувати">Σ всього</th></tr></thead><tbody>';
   rows.forEach((r,i)=>{
-    const o=r.o,st=r.st,cm=A.cell.get(o.num)||new Map();
+    const o=r.o,st=r.st,cm=AF.cell.get(o.num)||new Map();
     h+='<tr><td class="s l0 num">'+(i+1)+'</td><td class="s l1"><span data-act="order" data-o="'+esc(o.num)+'" style="cursor:pointer;font-weight:700">'+esc(o.num)+"</span>"+badges(st)+"</td>"+
       '<td class="s l2 prod" title="'+esc(o.product+" · "+o.project)+'"><span class="dot" style="--c:'+(STC[o.stage]||"#94a3b8")+';margin-right:5px"></span>'+esc(o.product||"—")+"</td>"+
       (anyBefore?'<td class="num">'+(st.before?fmtH(st.before):"")+"</td>":"");
-    A.workers.forEach(w=>{
-      const v=S.f.cum?cumCell(o,w,A.mk):(cm.get(w)||0);
+    AF.workers.forEach(w=>{
+      const v=S.f.cum?cumCell(o,w,AF.mk):(cm.get(w)||0);
       h+=v?'<td class="cell'+(v/max>.55?" hot":"")+dim(w)+'" data-act="cell" data-o="'+esc(o.num)+'" data-w="'+esc(w)+'" style="'+heat(v,max)+'">'+fmtH(v)+"</td>":'<td class="cell zero'+dim(w)+'"></td>';
     });
     h+='<td class="s r1 num"><b>'+(st.inM?fmtH(st.inM):"")+'</b></td><td class="s r0 num">'+(st.cum?fmtH(st.cum):"")+"</td></tr>";
   });
-  if(A.noOrderH>0){
+  if(AF.noOrderH>0){
     h+='<tr><td class="s l0">—</td><td class="s l1">—</td><td class="s l2 prod" title="Рядки табеля без № замовлення">Без ВЗ / додаткові роботи</td>'+
       (anyBefore?"<td></td>":"")+
-      A.workers.map(w=>{const v=A.noByW.get(w)||0;return v?'<td class="cell'+dim(w)+'" data-act="extra" data-w="'+esc(w)+'" style="'+heat(v,max)+'">'+fmtH(v)+"</td>":'<td class="cell zero'+dim(w)+'"></td>';}).join("")+
-      '<td class="s r1 num"><b>'+fmtH(A.noOrderH)+'</b></td><td class="s r0 num">—</td></tr>';
+      AF.workers.map(w=>{const v=AF.noByW.get(w)||0;return v?'<td class="cell'+dim(w)+'" data-act="extra" data-w="'+esc(w)+'" style="'+heat(v,max)+'">'+fmtH(v)+"</td>":'<td class="cell zero'+dim(w)+'"></td>';}).join("")+
+      '<td class="s r1 num"><b>'+fmtH(AF.noOrderH)+'</b></td><td class="s r0 num">—</td></tr>';
   }
-  h+='</tbody><tfoot><tr><td class="s l0"></td><td class="s l1"></td><td class="s l2">Разом · ВЗ: '+rows.length+" · працівників: "+A.workers.length+"</td>"+
+  h+='</tbody><tfoot><tr><td class="s l0"></td><td class="s l1"></td><td class="s l2">Разом · ВЗ: '+rows.length+" · працівників: "+AF.workers.length+"</td>"+
     (anyBefore?"<td></td>":"")+
-    A.workers.map(w=>'<td class="num'+dim(w)+'">'+fmtH(A.wTot.get(w)||0)+"</td>").join("")+
-    '<td class="s r1 num">'+fmtH(A.total)+'</td><td class="s r0 num"></td></tr></tfoot></table></div></div>';
+    AF.workers.map(w=>'<td class="num'+dim(w)+'">'+fmtH(AF.wTot.get(w)||0)+"</td>").join("")+
+    '<td class="s r1 num">'+fmtH(AF.total)+'</td><td class="s r0 num"></td></tr></tfoot></table></div>';
   return h;
 }
 function cumCell(o,w,mk){let s=0;for(const r of M.time){if(r.order===o.num&&r.worker===w&&monthKey(r.date)<=mk)s+=r.hours;}return s;}
-let _msInstances={};
-function bindReport(){
-  const monthEl=$("fMonth");if(monthEl)monthEl.addEventListener("change",e=>{S.month=e.target.value;render();});
-  _msInstances={};
-  _msInstances.project=msBind("fProject",v=>{S.f.project=v;render();});
-  _msInstances.stage=msBind("fStage",v=>{S.f.stage=v;render();});
-  _msInstances.status=msBind("fStatus",v=>{S.f.status=v;render();});
-  _msInstances.worker=msBind("fWorker",v=>{S.f.worker=v;render();});
-  const qEl=$("fQ");if(qEl)qEl.addEventListener("input",e=>{S.f.q=e.target.value;render();});
-  const cumEl=$("fCum");if(cumEl)cumEl.addEventListener("change",e=>{S.f.cum=e.target.checked;render();});
-  const allEl=$("fAll");if(allEl)allEl.addEventListener("change",e=>{S.f.allWip=e.target.checked;render();});
-}
 /* ---- ВКЛАДКА: ЗАМОВЛЕННЯ ---- */
 function rOrders(){
-  const mk=S.month,q=S.oq.trim().toLowerCase();
-  let list=[...M.orders.values()].map(o=>({o,st:oStat(o,mk)}));
+  const AF=filteredAgg(monthAgg(S.month));
+  let list=AF.orders.map(o=>({o,st:oStat(o,AF.mk)}));
   const flt={all:()=>true,wip:r=>r.st.wip,queue:r=>r.st.queue,done:r=>r.st.done,carried:r=>r.st.carried,new:r=>r.st.isNew,worked:r=>r.st.inM>0};
   list=list.filter(flt[S.of]||flt.all);
-  if(q)list=list.filter(r=>(r.o.num+" "+r.o.product+" "+r.o.project).toLowerCase().includes(q));
   list.sort((a,b)=>(+b.o.num||0)-(+a.o.num||0));
-  const chips=[["all","Всі ("+M.orders.size+")"],["worked","З годинами в місяці"],["wip","🟡 В роботі"],["queue","⏳ Черга"],["done","🟢 Виготовлено"],["carried","🔵 Перехідні"],["new","⚪ Нові"]];
-  let h='<div class="card"><div class="toolbar">'+chips.map(c=>'<button class="btn'+(S.of===c[0]?" pri":"")+'" data-act="ofilter" data-v="'+c[0]+'">'+c[1]+"</button>").join("")+
-    '<span class="spacer"></span><input type="search" id="oQ" placeholder="Пошук…" value="'+esc(S.oq)+'"></div>'+
+  const chips=[["all","Всі ("+AF.orders.length+")"],["worked","З годинами в місяці"],["wip","🟡 В роботі"],["queue","⏳ Черга"],["done","🟢 Виготовлено"],["carried","🔵 Перехідні"],["new","⚪ Нові"]];
+  let h='<div class="card"><div class="toolbar">'+chips.map(c=>'<button class="btn'+(S.of===c[0]?" pri":"")+'" data-act="ofilter" data-v="'+c[0]+'">'+c[1]+"</button>").join("")+"</div>"+
     '<div class="cards">'+list.map(r=>{const o=r.o,st=r.st,dd=doneDate(o);
       return'<div class="ocard" data-act="order" data-o="'+esc(o.num)+'"><div class="row"><span class="t">ВЗ '+esc(o.num)+"</span>"+badges(st)+chip(o.stage)+"</div>"+
         '<div class="p">'+esc(o.product||"—")+'</div><div class="m">'+esc(o.project)+(o.code?" · "+esc(o.code):"")+"</div>"+
         '<div class="row"><span class="m">Σ місяць: <b>'+fmtH(st.inM)+'</b> · всього: <b>'+fmtH(o.hours)+"</b></span></div>"+
         '<div class="m">план: '+fmt(o.start)+" → "+fmt(o.end)+(dd?" · завершено: "+fmt(dd):"")+"</div>"+
         '<div class="m">'+(o.first?"роботи: "+fmt(o.first)+" → "+fmt(o.last)+" · ":"")+"👷 "+o.workers.size+"</div></div>";}).join("")+
-    "</div>"+(list.length?"":'<div class="note">Нічого не знайдено за цим фільтром.</div>')+"</div>";
+    "</div>"+(list.length?"":'<div class="note">Нічого не знайдено за цими фільтрами.</div>')+"</div>";
   return h;
 }
-function bindOrders(){const el=$("oQ");if(el)el.addEventListener("input",e=>{S.oq=e.target.value;render();});}
 /* ---- ВКЛАДКА: ПРАЦІВНИКИ ---- */
 function normInfo(mk){
   const[ms,me]=monthBounds(mk);
@@ -501,13 +504,16 @@ function normInfo(mk){
   return{end,wd,wf,norm:wd*SET.hpd,full:wf*SET.hpd,partial:mk===latest&&end<me};
 }
 function rWorkers(){
-  const A=monthAgg(S.month),ni=normInfo(S.month);
+  const AF=filteredAgg(monthAgg(S.month)),ni=normInfo(AF.mk);
   const days=new Map(),ords=new Map(),projs=new Map();
-  for(const r of M.time){if(r.date<A.ms||r.date>A.me)continue;
+  for(const r of M.time){
+    if(r.date<AF.ms||r.date>AF.me)continue;
+    if(S.f.worker.length&&!S.f.worker.includes(r.worker))continue;
+    if(r.order&&!AF.oset.has(r.order))continue;
     if(!days.has(r.worker))days.set(r.worker,new Set());days.get(r.worker).add(r.date.getTime());
     if(r.order){if(!ords.has(r.worker))ords.set(r.worker,new Set());ords.get(r.worker).add(r.order);
       const o=M.orders.get(r.order);if(o){if(!projs.has(r.worker))projs.set(r.worker,new Map());const pm=projs.get(r.worker);pm.set(o.project,(pm.get(o.project)||0)+r.hours);}}}
-  const rows=A.workers.map(w=>{const h=A.wTot.get(w)||0,d=(days.get(w)||new Set()).size;
+  const rows=AF.workers.map(w=>{const h=AF.wTot.get(w)||0,d=(days.get(w)||new Set()).size;
     const pm=projs.get(w)||new Map();let top="—",tv=0;for(const[p,v]of pm)if(v>tv){tv=v;top=p;}
     return{w,h,pct:ni.norm?Math.round(h/ni.norm*100):0,n:(ords.get(w)||new Set()).size,d,avg:d?h/d:0,top};}).sort((a,b)=>b.h-a.h);
   let h='<div class="note">Норма: <b>'+SET.hpd+" год × "+ni.wd+" роб. дні</b> (Пн–Пт"+(SET.holidays.length?", без свят зі списку":"")+"), станом на "+fmt(ni.end)+" = <b>"+ni.norm+" год</b>. Повний місяць: "+SET.hpd+" × "+ni.wf+" = "+ni.full+' год. Відпустки/лікарняні не враховуються. <button class="btn" data-act="method" style="margin-left:8px">ℹ Як рахується</button></div>';
@@ -517,26 +523,28 @@ function rWorkers(){
   return h;
 }
 /* ---- ВКЛАДКА: ПРОЄКТИ ---- */
-function projAgg(mk){
-  const A=monthAgg(mk),pm=new Map();
-  for(const o of M.orders.values()){
-    const inM=o.byMonth.get(mk)||0;if(!inM&&!o.hours)continue;
+function projAgg(AF){
+  const pm=new Map();
+  for(const o of AF.orders){
+    const cm=AF.cell.get(o.num)||new Map();
+    const inM=[...cm.values()].reduce((a,b)=>a+b,0);
+    if(!inM&&!o.hours)continue;
     if(!pm.has(o.project))pm.set(o.project,{p:o.project,code:o.code,inM:0,total:0,orders:0,worked:0,workers:new Set()});
     const x=pm.get(o.project);x.inM+=inM;x.total+=o.hours;x.orders++;if(inM)x.worked++;
-    for(const w of o.workers)x.workers.add(w);
+    for(const w of cm.keys())x.workers.add(w);
   }
-  return{A,list:[...pm.values()].sort((a,b)=>b.inM-a.inM)};
+  return{AF,list:[...pm.values()].sort((a,b)=>b.inM-a.inM)};
 }
 function rProjects(){
-  const{A,list}=projAgg(S.month);
-  let h='<div class="card"><h2>Проєкти · '+monthLabel(S.month)+'</h2><table class="tbl"><thead><tr><th>Проєкт</th><th>Код</th><th class="num">ВЗ (роб./всього)</th><th class="num">Год за місяць</th><th style="min-width:120px">Частка</th><th class="num">Год всього</th><th class="num">👷</th></tr></thead><tbody>'+
-    list.map(x=>'<tr><td><b>'+esc(x.p)+'</b></td><td class="muted">'+esc(x.code)+'</td><td class="num">'+x.worked+"/"+x.orders+'</td><td class="num"><b>'+fmtH(x.inM)+'</b></td><td><div class="bar"><i style="width:'+(A.total?Math.round(x.inM/A.total*100):0)+'%"></i></div><span class="muted" style="font-size:11px">'+(A.total?Math.round(x.inM/A.total*100):0)+'%</span></td><td class="num">'+fmtH(x.total)+'</td><td class="num">'+x.workers.size+"</td></tr>").join("")+
+  const{AF,list}=projAgg(filteredAgg(monthAgg(S.month)));
+  let h='<div class="card"><h2>Проєкти · '+monthLabel(AF.mk)+'</h2><table class="tbl"><thead><tr><th>Проєкт</th><th>Код</th><th class="num">ВЗ (роб./всього)</th><th class="num">Год за місяць</th><th style="min-width:120px">Частка</th><th class="num">Год всього</th><th class="num">👷</th></tr></thead><tbody>'+
+    list.map(x=>'<tr><td><b>'+esc(x.p)+'</b></td><td class="muted">'+esc(x.code)+'</td><td class="num">'+x.worked+"/"+x.orders+'</td><td class="num"><b>'+fmtH(x.inM)+'</b></td><td><div class="bar"><i style="width:'+(AF.total?Math.round(x.inM/AF.total*100):0)+'%"></i></div><span class="muted" style="font-size:11px">'+(AF.total?Math.round(x.inM/AF.total*100):0)+'%</span></td><td class="num">'+fmtH(x.total)+'</td><td class="num">'+x.workers.size+"</td></tr>").join("")+
     '</tbody></table></div><div class="card"><h3>Парето: години по проєктах + наростаюча частка</h3><canvas id="chPareto" height="240"></canvas></div>';
   return h;
 }
 function drawPareto(){
-  if(!window.Chart)return;const{A,list}=projAgg(S.month);
-  let acc=0;const cum=list.map(x=>{acc+=x.inM;return A.total?Math.round(acc/A.total*100):0;});
+  if(!window.Chart)return;const{AF,list}=projAgg(filteredAgg(monthAgg(S.month)));
+  let acc=0;const cum=list.map(x=>{acc+=x.inM;return AF.total?Math.round(acc/AF.total*100):0;});
   chartTheme();
   _charts.p=new Chart($("chPareto"),{data:{labels:list.map(x=>x.p),datasets:[
     {type:"bar",label:"Години",data:list.map(x=>x.inM),backgroundColor:"rgba(99,102,241,.7)",borderRadius:6,yAxisID:"y"},
@@ -545,47 +553,47 @@ function drawPareto(){
 }
 /* ---- ВКЛАДКА: ДАШБОРД ---- */
 function rDash(){
-  const A=monthAgg(S.month),mk=S.month;
-  const stats=A.orders.map(o=>oStat(o,mk));
-  const doneN=[...M.orders.values()].filter(o=>{const d=doneDate(o);return d&&monthKey(d)===mk&&(o.byMonth.get(mk)||0)>0;}).length;
-  const wipAll=[...M.orders.values()].filter(o=>o.stage&&o.stage!==CFG.done&&o.stage!==CFG.queue);
-  const queueAll=[...M.orders.values()].filter(o=>o.stage===CFG.queue);
+  const AF=filteredAgg(monthAgg(S.month)),mk=AF.mk;
+  const stats=AF.orders.map(o=>oStat(o,mk));
+  const doneN=AF.orders.filter(o=>{const d=doneDate(o);return d&&monthKey(d)===mk&&(o.byMonth.get(mk)||0)>0;}).length;
+  const wipAll=AF.orders.filter(o=>o.stage&&o.stage!==CFG.done&&o.stage!==CFG.queue);
+  const queueAll=AF.orders.filter(o=>o.stage===CFG.queue);
   const newN=stats.filter(s=>s.isNew).length,carN=stats.filter(s=>s.carried).length;
   const cyc=[...M.orders.values()].filter(o=>o.stage===CFG.done&&o.first&&o.last).map(o=>Math.round((o.last-o.first)/DAY)+1);
   const avgC=cyc.length?Math.round(cyc.reduce((a,b)=>a+b,0)/cyc.length):0;
   const kpi=(v,l)=>'<div class="kpi"><div class="v">'+v+'</div><div class="l">'+l+"</div></div>";
-  let h='<div class="kpis">'+kpi(fmtH(A.total),"год · "+monthLabel(mk))+kpi(A.workers.length,"активних працівників")+kpi(A.orders.length,"ВЗ із годинами")+kpi(doneN,"виготовлено в місяці")+kpi(newN,"нових ВЗ")+kpi(carN,"перехідних з минулого")+kpi(wipAll.length,"WIP: в роботі (всього)")+kpi(queueAll.length,"у черзі")+(avgC?kpi(avgC+" дн","сер. тривалість робіт (1-ша→ост. година)"):"")+"</div>";
+  let h='<div class="kpis">'+kpi(fmtH(AF.total),"год · "+monthLabel(mk))+kpi(AF.workers.length,"активних працівників")+kpi(AF.orders.length,"ВЗ із годинами")+kpi(doneN,"виготовлено в місяці")+kpi(newN,"нових ВЗ")+kpi(carN,"перехідних з минулого")+kpi(wipAll.length,"WIP: в роботі")+kpi(queueAll.length,"у черзі")+(avgC?kpi(avgC+" дн","сер. тривалість робіт"):"")+"</div>";
   h+='<div class="grid g2"><div class="card"><h3>Години по днях</h3><canvas id="chDay" height="200"></canvas></div>'+
-    '<div class="card"><h3>Воронка етапів (всі ВЗ)</h3><canvas id="chStage" height="200"></canvas></div>'+
+    '<div class="card"><h3>Воронка етапів</h3><canvas id="chStage" height="200"></canvas></div>'+
     '<div class="card"><h3>Топ працівників за годинами</h3><canvas id="chW" height="220"></canvas></div>'+
     '<div class="card"><h3>Динаміка по місяцях</h3><canvas id="chTrend" height="220"></canvas></div></div>';
-  const maxD=Math.max(1,...A.day.values());
-  const first=new Date(A.ms),off=(first.getDay()+6)%7;
+  const maxD=Math.max(1,...AF.day.values());
+  const first=new Date(AF.ms),off=(first.getDay()+6)%7;
   let cal='<div class="cal">'+["Пн","Вт","Ср","Чт","Пт","Сб","Нд"].map(d=>'<div style="text-align:center;font-size:11px;color:var(--muted)">'+d+"</div>").join("");
   for(let i=0;i<off;i++)cal+="<div></div>";
-  for(let d=1;d<=A.me.getDate();d++){const v=A.day.get(d)||0;const wd=new Date(A.ms.getFullYear(),A.ms.getMonth(),d).getDay();const we=wd===0||wd===6;
-    cal+='<div class="d'+(we?" we":"")+'" title="'+pad(d)+"."+pad(A.ms.getMonth()+1)+" — "+fmtH(v)+' год" style="'+heat(v,maxD)+(v/maxD>.55?";color:#fff":"")+'">'+d+"</div>";}
+  for(let d=1;d<=AF.me.getDate();d++){const v=AF.day.get(d)||0;const wd=new Date(AF.ms.getFullYear(),AF.ms.getMonth(),d).getDay();const we=wd===0||wd===6;
+    cal+='<div class="d'+(we?" we":"")+'" title="'+pad(d)+"."+pad(AF.ms.getMonth()+1)+" — "+fmtH(v)+' год" style="'+heat(v,maxD)+(v/maxD>.55?";color:#fff":"")+'">'+d+"</div>";}
   h+='<div class="grid g2"><div class="card"><h3>Календар завантаження</h3>'+cal+"</div>";
-  const latest=M.months[M.months.length-1];const ref=(mk===latest&&M.maxDate)?M.maxDate:A.me;
+  const latest=M.months[M.months.length-1];const ref=(mk===latest&&M.maxDate)?M.maxDate:AF.me;
   const old=wipAll.filter(o=>o.first).map(o=>({o,age:Math.floor((ref-o.first)/DAY)})).sort((a,b)=>b.age-a.age).slice(0,8);
   h+='<div class="card"><h3>Найдовші незавершені (WIP aging)</h3><table class="tbl"><thead><tr><th>ВЗ</th><th>Продукція</th><th>Етап</th><th class="num">Днів у роботі</th><th class="num">Σ год</th></tr></thead><tbody>'+
     (old.map(x=>'<tr data-act="order" data-o="'+esc(x.o.num)+'"><td><b>'+esc(x.o.num)+'</b></td><td class="muted">'+esc(x.o.product||"—")+"</td><td>"+chip(x.o.stage)+'</td><td class="num">'+x.age+'</td><td class="num">'+fmtH(x.o.hours)+"</td></tr>").join("")||'<tr><td colspan="5" class="muted">Немає незавершених з годинами.</td></tr>')+
     "</tbody></table></div></div>";
-  h+='<div class="grid g2"><div class="card" data-act="extraList" style="cursor:pointer"><h3>🔧 Додаткові роботи (з описом)</h3><div class="v" style="font-size:22px;font-weight:800">'+fmtH(A.extraH)+' год</div><div class="muted">'+A.extraWork.length+' записів · клік — перелік</div></div>'+
-    '<div class="card" data-act="noOrderList" style="cursor:pointer"><h3>❓ Без ВЗ / без опису</h3><div class="v" style="font-size:22px;font-weight:800">'+fmtH(A.noOrderH)+' год</div><div class="muted">'+A.extraNo.length+' записів · варто рознести по ВЗ</div></div></div>';
+  h+='<div class="grid g2"><div class="card" data-act="extraList" style="cursor:pointer"><h3>🔧 Додаткові роботи (з описом)</h3><div class="v" style="font-size:22px;font-weight:800">'+fmtH(AF.extraH)+' год</div><div class="muted">'+AF.extraWork.length+' записів · клік — перелік</div></div>'+
+    '<div class="card" data-act="noOrderList" style="cursor:pointer"><h3>❓ Без ВЗ / без опису</h3><div class="v" style="font-size:22px;font-weight:800">'+fmtH(AF.noOrderH)+' год</div><div class="muted">'+AF.extraNo.length+' записів · варто рознести по ВЗ</div></div></div>';
   return h;
 }
 function chartTheme(){if(!window.Chart)return;const cs=getComputedStyle(document.documentElement);Chart.defaults.color=cs.getPropertyValue("--muted").trim();Chart.defaults.borderColor=cs.getPropertyValue("--line").trim();Chart.defaults.font.family="system-ui,sans-serif";}
 function drawDash(){
   if(!window.Chart)return;chartTheme();
-  const A=monthAgg(S.month);
-  const days=[...Array(A.me.getDate())].map((_,i)=>i+1);
-  _charts.d=new Chart($("chDay"),{type:"bar",data:{labels:days,datasets:[{label:"Години",data:days.map(d=>A.day.get(d)||0),backgroundColor:days.map(d=>{const w=new Date(A.ms.getFullYear(),A.ms.getMonth(),d).getDay();return w===0||w===6?"rgba(148,163,184,.5)":"rgba(99,102,241,.75)";}),borderRadius:4}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}});
-  const sc=CFG.stages.map(s=>[...M.orders.values()].filter(o=>o.stage===s[0]).length);
-  const noStage=[...M.orders.values()].filter(o=>!o.stage).length;
+  const AF=filteredAgg(monthAgg(S.month));
+  const days=[...Array(AF.me.getDate())].map((_,i)=>i+1);
+  _charts.d=new Chart($("chDay"),{type:"bar",data:{labels:days,datasets:[{label:"Години",data:days.map(d=>AF.day.get(d)||0),backgroundColor:days.map(d=>{const w=new Date(AF.ms.getFullYear(),AF.ms.getMonth(),d).getDay();return w===0||w===6?"rgba(148,163,184,.5)":"rgba(99,102,241,.75)";}),borderRadius:4}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}});
+  const sc=CFG.stages.map(s=>AF.orders.filter(o=>o.stage===s[0]).length);
+  const noStage=AF.orders.filter(o=>!o.stage).length;
   _charts.s=new Chart($("chStage"),{type:"doughnut",data:{labels:[...CFG.stages.map(s=>s[0]),"без етапу"],datasets:[{data:[...sc,noStage],backgroundColor:[...CFG.stages.map(s=>s[1]),"#cbd5e1"],borderWidth:0}]},options:{cutout:"58%",plugins:{legend:{position:"right"}}}});
-  const top=A.workers.slice().sort((a,b)=>(A.wTot.get(b)||0)-(A.wTot.get(a)||0)).slice(0,10);
-  _charts.w=new Chart($("chW"),{type:"bar",data:{labels:top.map(shortW),datasets:[{label:"Години",data:top.map(w=>A.wTot.get(w)||0),backgroundColor:"rgba(139,92,246,.7)",borderRadius:4}]},options:{indexAxis:"y",plugins:{legend:{display:false}},scales:{x:{beginAtZero:true}}}});
+  const top=AF.workers.slice().sort((a,b)=>(AF.wTot.get(b)||0)-(AF.wTot.get(a)||0)).slice(0,10);
+  _charts.w=new Chart($("chW"),{type:"bar",data:{labels:top.map(shortW),datasets:[{label:"Години",data:top.map(w=>AF.wTot.get(w)||0),backgroundColor:"rgba(139,92,246,.7)",borderRadius:4}]},options:{indexAxis:"y",plugins:{legend:{display:false}},scales:{x:{beginAtZero:true}}}});
   const mt=M.months.map(mk=>{let s=0;for(const r of M.time)if(monthKey(r.date)===mk)s+=r.hours;return s;});
   _charts.t=new Chart($("chTrend"),{type:"line",data:{labels:M.months.map(monthLabel),datasets:[{label:"Години/місяць",data:mt,borderColor:"#6366f1",backgroundColor:"rgba(99,102,241,.15)",fill:true,tension:.3,pointRadius:4}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}});
 }
@@ -597,7 +605,7 @@ function rQuality(){
   const ic={error:"⛔",warn:"⚠️",info:"ℹ️"},sn={time:"Облік робочого часу",orders:"ВЗ"};
   let h='<div class="note">Рядки з помилками дат/годин <b>виключені зі звітів</b>: зараз '+M.excluded+" рядк. ("+fmtH(M.excludedH)+' год). Виправте в таблиці за посиланням і натисніть «↻ Оновити». Звіт показує '+fmtH(M.time.reduce((a,r)=>a+r.hours,0))+" год.</div>";
   if(accepted.size>0){
-    h+='<div class="card" style="background:color-mix(in srgb,var(--ok) 8%,var(--card));border-color:var(--ok)"><h3>✅ Прийнято повідомлень: '+accepted.size+'</h3><p class="muted" style="margin:4px 0">Ці повідомлення приховані. Щоб повернути — натисніть «Показати всі» нижче.</p><button class="btn" data-act="showAll">Показати всі</button></div>';
+    h+='<div class="card" style="background:color-mix(in srgb,var(--ok) 8%,var(--card));border-color:var(--ok)"><h3>✅ Прийнято повідомлень: '+accepted.size+'</h3><p class="muted" style="margin:4px 0">Ці повідомлення приховані. Щоб повернути — натисніть «Показати всі».</p><button class="btn" data-act="showAll">Показати всі</button></div>';
   }
   h+='<div class="card"><div class="toolbar"><span class="sev error">⛔ Помилки: '+n.error+'</span><span class="sev warn">⚠️ Попередження: '+n.warn+'</span><span class="sev info">ℹ️ Інфо: '+n.info+"</span></div>";
   if(visible.length===0){
@@ -609,12 +617,8 @@ function rQuality(){
       const col=getColumnForIssue(i);
       const editLink=i.row?linkCell(i.sheet,i.row,col):"#";
       h+='<tr><td class="sev '+i.sev+'">'+ic[i.sev]+"</td><td>"+sn[i.sheet]+"</td><td>"+(i.row?'<a href="'+linkSheet(i.sheet,i.row)+'" target="_blank" rel="noopener">№'+i.row+" ↗</a>":"—")+"</td><td>"+esc(i.msg)+"</td><td>";
-      if(canAccept){
-        h+='<button class="btn sm ok" data-act="accept" data-idx="'+M.issues.indexOf(i)+'">✓ Прийняти</button>';
-      }
-      if(i.row){
-        h+=' <a href="'+editLink+'" target="_blank" rel="noopener" class="btn sm">✏️ Відредагувати</a>';
-      }
+      if(canAccept)h+='<button class="btn sm ok" data-act="accept" data-idx="'+M.issues.indexOf(i)+'">✓ Прийняти</button>';
+      if(i.row)h+=' <a href="'+editLink+'" target="_blank" rel="noopener" class="btn sm">✏️ Відредагувати</a>';
       h+='</td></tr>';
     });
     h+="</tbody></table>";
@@ -706,6 +710,7 @@ function methodModal(){
   "<h3>Статуси</h3><p>⚪ нове — перші години по ВЗ припали на цей місяць; 🔵 перехідне — є години до початку місяця; 🟡 не завершене — етап не «Виготовлено»; 🟢 виготовлено — етап «Виготовлено»; ⏳ черга — етап «Черга».</p>"+
   "<h3>Завершення</h3><p>Місяць завершення = місяць останніх витрачених годин по ВЗ. Якщо додасте у лист ВЗ стовпець <b>H «Факт. завершення»</b> — він використовується автоматично. Для ВЗ без годин — планова дата завершення.</p>"+
   "<h3>Норма працівника</h3><p>"+SET.hpd+" год × робочі дні (Пн–Пт"+(SET.holidays.length?", мінус свята зі списку в ⚙️":"")+"). Для поточного місяця норма рахується <b>до дати останнього запису в табелі</b>, а не до кінця місяця: зараз "+SET.hpd+" × "+ni.wd+" = <b>"+ni.norm+" год</b> (станом на "+fmt(ni.end)+"); повний місяць — "+ni.full+" год. Відпустки та лікарняні не враховуються.</p>"+
+  "<h3>Фільтри</h3><p>Панель фільтрів (місяць, проєкт, етап, статус, працівник, пошук) спільна для всіх вкладок і впливає на всі показники: матрицю, замовлення, працівників, проєкти, дашборд.</p>"+
   "<h3>Додаткові роботи</h3><p>Рядки без № ВЗ потрапляють в окремий рядок матриці «Без ВЗ / додаткові». Якщо в рядку є і ВЗ, і опис додаткових робіт — години йдуть у ВЗ, а опис видно в розшифровці клітинки.</p>"+
   "<h3>Виключення</h3><p>Рядки з невірною датою (поза "+CFG.yMin+"–"+CFG.yMax+") або некоректними годинами не входять у звіти — див. вкладку «Якість даних».</p>");
 }
@@ -725,14 +730,14 @@ function listModal(kind){
 }
 /* ---- ЕКСПОРТ ---- */
 function exportAoa(){
-  const A=monthAgg(S.month),rows=reportRows(A);
-  const head=["№","ВЗ","Продукція","Проєкт","Етап","Статус","До місяця",...A.workers,"Разом за місяць","Всього (наростаючою)"];
-  const aoa=[["Відпрацювання годин — "+monthLabel(S.month)],["Сформовано: "+fmt(new Date())+" · джерело: Google Sheets"],[],head];
-  rows.forEach((r,i)=>{const o=r.o,st=r.st,cm=A.cell.get(o.num)||new Map();
+  const AF=filteredAgg(monthAgg(S.month)),rows=reportRows(AF);
+  const head=["№","ВЗ","Продукція","Проєкт","Етап","Статус","До місяця",...AF.workers,"Разом за місяць","Всього (наростаючою)"];
+  const aoa=[["Відпрацювання годин — "+monthLabel(AF.mk)],["Сформовано: "+fmt(new Date())+" · джерело: Google Sheets"],[],head];
+  rows.forEach((r,i)=>{const o=r.o,st=r.st,cm=AF.cell.get(o.num)||new Map();
     const stx=[st.isNew?"нове":"",st.carried?"перехідне":"",st.done?"виготовлено":st.queue?"черга":"не завершене"].filter(Boolean).join(", ");
-    aoa.push([i+1,o.num,o.product,o.project,o.stage||"—",stx,st.before||"",...A.workers.map(w=>cm.get(w)||""),st.inM||"",st.cum||""]);});
-  aoa.push(["","—","Без ВЗ / додаткові роботи","","","","",...A.workers.map(w=>A.noByW.get(w)||""),A.noOrderH,""]);
-  aoa.push(["","Разом","","","","","",...A.workers.map(w=>A.wTot.get(w)||0),A.total,""]);
+    aoa.push([i+1,o.num,o.product,o.project,o.stage||"—",stx,st.before||"",...AF.workers.map(w=>cm.get(w)||""),st.inM||"",st.cum||""]);});
+  aoa.push(["","—","Без ВЗ / додаткові роботи","","","","",...AF.workers.map(w=>AF.noByW.get(w)||""),AF.noOrderH,""]);
+  aoa.push(["","Разом","","","","","",...AF.workers.map(w=>AF.wTot.get(w)||0),AF.total,""]);
   return aoa;
 }
 function exportXlsx(){
@@ -778,8 +783,8 @@ $("main").addEventListener("click",e=>{
   else if(a==="order")orderModal(el.dataset.o);
   else if(a==="worker")workerModal(el.dataset.w);
   else if(a==="extra"){const A=monthAgg(S.month);openModal("<h2>Без ВЗ · "+esc(el.dataset.w)+"</h2>"+journalTable(A.extraNo.filter(r=>r.worker===el.dataset.w)));}
-  else if(a==="ofilter"){S.of=el.dataset.v;render();}
-  else if(a==="sort"){const k=el.dataset.k;S.sort.dir=S.sort.k===k?-S.sort.dir:-1;S.sort.k=k;render();}
+  else if(a==="ofilter"){S.of=el.dataset.v;renderTabContent();}
+  else if(a==="sort"){const k=el.dataset.k;S.sort.dir=S.sort.k===k?-S.sort.dir:-1;S.sort.k=k;renderTabContent();}
   else if(a==="method")methodModal();
   else if(a==="extraList")listModal("extra");
   else if(a==="noOrderList")listModal("no");
@@ -787,22 +792,29 @@ $("main").addEventListener("click",e=>{
   else if(a==="csv")exportCsv();
   else if(a==="print")window.print();
   else if(a==="accept")acceptIssueModal(+el.dataset.idx);
-  else if(a==="showAll"){setAccepted(new Set());render();toast("Всі повідомлення показано");}
+  else if(a==="showAll"){setAccepted(new Set());renderTabContent();toast("Всі повідомлення показано");}
 });
 $("modalBody").addEventListener("click",e=>{
   const el=e.target.closest("[data-act]");if(!el)return;
   if(el.dataset.act==="saveSet"){
     const h=parseNum($("setHpd").value);if(h&&h>0&&h<=24)SET.hpd=h;
     SET.holidays=$("setHol").value.split("\n").map(s=>parseDate(s.trim())).filter(d=>d&&sane(d)).map(d=>d.getTime());
-    store.set("vz_set",SET);closeModal();render();toast("Налаштування збережено");
+    store.set("vz_set",SET);closeModal();renderTabContent();toast("Налаштування збережено");
   } else if(el.dataset.act==="confirmAccept"){
-    acceptIssue(M.issues[+el.dataset.idx]);closeModal();render();toast("Повідомлення прийнято");
+    acceptIssue(M.issues[+el.dataset.idx]);closeModal();renderTabContent();toast("Повідомлення прийнято");
   } else if(el.dataset.act==="cancelAccept"){
     closeModal();
   }
 });
 $("modalClose").onclick=closeModal;$("modalBack").onclick=closeModal;
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();});
+// Закриття всіх dropdown при кліку поза (один раз, делегування)
+document.addEventListener("click",e=>{
+  if(!e.target.closest(".ms")){
+    document.querySelectorAll(".ms .ms-dd").forEach(d=>d.classList.add("hidden"));
+    document.querySelectorAll(".ms .ms-btn").forEach(b=>b.classList.remove("open"));
+  }
+});
 $("btnRefresh").onclick=refresh;
 $("btnSettings").onclick=settingsModal;
 $("srcLink").href=BASE;
