@@ -11,822 +11,879 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
-:root{--bg:#f4f6fb;--card:#fff;--text:#0f172a;--muted:#64748b;--line:#e2e8f0;--acc:#6366f1;--heat:99,102,241;--ok:#22c55e;--warn:#f59e0b;--err:#ef4444;--r:14px;--sh:0 1px 3px rgba(15,23,42,.07)}
-[data-theme=dark]{--bg:#0b1220;--card:#121b30;--text:#e2e8f0;--muted:#8ea0b8;--line:#22304d;--sh:0 1px 3px rgba(0,0,0,.4)}
-*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
+:root{
+--bg:#eef1f8;--card:#fff;--surf:#f7f9fd;--text:#0d1526;--muted:#5b6b86;--line:#dde4f0;
+--acc:#4f46e5;--acc2:#7c3aed;--blue:#2563eb;--teal:#0d9488;--amber:#d97706;--magenta:#db2777;--violet:#7c3aed;--green:#16a34a;--slate:#94a3b8;
+--ok:#16a34a;--warn:#d97706;--err:#dc2626;--info:#2563eb;--heat:79,70,229;
+--r:14px;--sh:0 1px 2px rgba(13,21,38,.06),0 6px 18px rgba(13,21,38,.05);--topH:168px}
+[data-theme=dark]{--bg:#080d1a;--card:#111a2e;--surf:#0d1526;--text:#e6ecf7;--muted:#93a4c0;--line:#22304d;
+--acc:#7c8cff;--acc2:#a78bfa;--blue:#60a5fa;--teal:#2dd4bf;--amber:#fbbf24;--magenta:#f472b6;--violet:#a78bfa;--green:#4ade80;--slate:#94a3b8;
+--ok:#4ade80;--warn:#fbbf24;--err:#f87171;--info:#60a5fa;--heat:124,140,255;--sh:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35)}
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--acc) color-mix(in srgb,var(--line) 60%,transparent)}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:color-mix(in srgb,var(--line) 55%,transparent);border-radius:9px}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--acc),var(--teal));border-radius:9px;border:2px solid var(--bg)}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--acc2),var(--magenta))}
+::-webkit-scrollbar-corner{background:transparent}
+html,body{height:100%}
+body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:
+ radial-gradient(760px 380px at 4% -8%,color-mix(in srgb,var(--acc) 16%,transparent),transparent 68%),
+ radial-gradient(680px 340px at 98% -4%,color-mix(in srgb,var(--teal) 14%,transparent),transparent 70%),
+ radial-gradient(900px 500px at 60% 108%,color-mix(in srgb,var(--magenta) 9%,transparent),transparent 72%)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.35;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E")}
 a{color:var(--acc)}
-header{position:sticky;top:0;z-index:40;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 16px;background:color-mix(in srgb,var(--card) 85%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.brand{font-weight:700;font-size:16px;white-space:nowrap}.logo{color:var(--acc)}.muted{color:var(--muted);font-weight:500}
-.hright{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
-.status{font-size:12px;color:var(--muted)}
-.btn{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:6px 11px;font-size:13px;cursor:pointer;text-decoration:none;white-space:nowrap}
-.btn:hover{border-color:var(--acc)}.btn.icon{padding:6px 8px}.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
-.btn.sm{padding:3px 8px;font-size:11px}
-.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
-nav{display:flex;gap:6px;padding:10px 16px 0;overflow-x:auto;max-width:1560px;margin:0 auto}
-nav button{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:7px 14px;font-size:13px;cursor:pointer;white-space:nowrap}
-nav button.active{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
-.pill{background:var(--err);color:#fff;border-radius:999px;padding:0 7px;font-size:11px;margin-left:4px}
-main{max-width:1560px;margin:0 auto;padding:14px 16px 60px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:var(--sh);margin-bottom:14px}
-h2{font-size:16px;margin:0 0 10px}h3{font-size:14px;margin:0 0 8px}
-.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;position:relative}
-.toolbar input[type=search]{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:6px 9px;font-size:13px;max-width:230px}
-.toolbar label{font-size:12px;color:var(--muted);display:flex;gap:5px;align-items:center;white-space:nowrap}
+button{font:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:6px}
+#top{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px) saturate(1.3);border-bottom:1px solid var(--line)}
+#top::after{content:"";display:block;height:2px;background:linear-gradient(90deg,var(--acc),var(--blue),var(--teal),var(--amber),var(--magenta),var(--acc));background-size:300% 100%;animation:flow 16s linear infinite}
+@keyframes flow{to{background-position:300% 0}}
+header{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:9px 16px;max-width:1620px;margin:0 auto}
+.brand{font-weight:800;font-size:16px;white-space:nowrap;letter-spacing:-.2px;display:flex;align-items:center;gap:8px}
+.mark{width:26px;height:26px;border-radius:8px;background:conic-gradient(from 210deg,var(--acc),var(--blue),var(--teal),var(--amber),var(--magenta),var(--acc));display:grid;place-items:center;color:#fff;font-size:13px;box-shadow:0 2px 10px color-mix(in srgb,var(--acc) 45%,transparent)}
+.muted{color:var(--muted);font-weight:500}
+.hright{display:flex;gap:7px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.status{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:6px 11px;font-size:13px;cursor:pointer;text-decoration:none;white-space:nowrap;transition:border-color .15s,transform .08s,background .15s;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 6%,var(--card))}
+.btn:active{transform:scale(.97)}
+.btn.icon{padding:6px 9px}
+.btn.pri{background:linear-gradient(100deg,var(--acc),var(--acc2));border-color:transparent;color:#fff;font-weight:600}
+.btn.pri:hover{filter:brightness(1.08);background:linear-gradient(100deg,var(--acc),var(--acc2))}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff;font-weight:600}
+.btn.danger{color:var(--err);border-color:color-mix(in srgb,var(--err) 40%,var(--line))}
+.btn.sm{padding:3px 8px;font-size:11.5px;border-radius:8px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+nav{display:flex;gap:6px;padding:0 16px 8px;overflow-x:auto;max-width:1620px;margin:0 auto}
+nav button{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:6px 14px;font-size:13px;cursor:pointer;white-space:nowrap;transition:all .16s}
+nav button:hover{color:var(--text);border-color:var(--acc)}
+nav button.active{background:linear-gradient(100deg,var(--acc),var(--acc2));border-color:transparent;color:#fff;font-weight:700;box-shadow:0 3px 12px color-mix(in srgb,var(--acc) 40%,transparent)}
+.pill{background:var(--err);color:#fff;border-radius:999px;padding:0 6px;font-size:10.5px;margin-left:5px;font-weight:700}
+#fbar{display:flex;gap:8px;align-items:center;padding:0 16px 9px;max-width:1620px;margin:0 auto;flex-wrap:wrap}
+#fbar select,#fbar input[type=search]{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:6px 9px;font-size:13px}
+#fbar input[type=search]{width:216px}
+#fbar label.tgl{font-size:12px;color:var(--muted);display:flex;gap:5px;align-items:center;white-space:nowrap;cursor:pointer;user-select:none}
+#fbar label.tgl input{accent-color:var(--acc);width:14px;height:14px}
 .spacer{flex:1}
-.legend{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted);margin-bottom:10px}
-.heatbar{width:110px;height:10px;border-radius:5px;background:linear-gradient(90deg,rgba(var(--heat),.08),rgba(var(--heat),.9))}
-.chip{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:1px 9px;font-size:11px;font-weight:600;background:color-mix(in srgb,var(--c,#94a3b8) 16%,transparent);color:var(--c,#94a3b8);border:1px solid color-mix(in srgb,var(--c,#94a3b8) 35%,transparent);white-space:nowrap}
+#chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 16px 9px;max-width:1620px;margin:0 auto;align-items:center}
+#chips:empty{display:none}
+.fchip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:2px 6px 2px 10px;font-size:11.5px;font-weight:600;background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--acc);border:1px solid color-mix(in srgb,var(--acc) 32%,transparent)}
+.fchip.zero{background:color-mix(in srgb,var(--err) 12%,transparent);color:var(--err);border-color:color-mix(in srgb,var(--err) 35%,transparent)}
+.fchip button{border:none;background:none;color:inherit;cursor:pointer;font-size:12px;padding:0 3px;border-radius:50%;line-height:1}
+.fchip button:hover{background:color-mix(in srgb,currentColor 22%,transparent)}
+main{max-width:1620px;margin:0 auto;padding:14px 16px 70px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:var(--sh);margin-bottom:14px}
+h2{font-size:16px;margin:0 0 10px;letter-spacing:-.2px}h3{font-size:13.5px;margin:0 0 8px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:11.5px;color:var(--muted);margin-bottom:10px}
+.heatbar{width:104px;height:9px;border-radius:5px;background:linear-gradient(90deg,rgba(var(--heat),.08),rgba(var(--heat),.92));display:inline-block;vertical-align:middle}
+.chip{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:1px 9px;font-size:11px;font-weight:700;background:color-mix(in srgb,var(--c,#94a3b8) 15%,transparent);color:var(--c,#94a3b8);border:1px solid color-mix(in srgb,var(--c,#94a3b8) 38%,transparent);white-space:nowrap}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--c,#94a3b8);display:inline-block;flex:none}
 .bdg{font-size:10px;margin-left:3px;cursor:help}
-.mxwrap{overflow:auto;max-height:74vh;border:1px solid var(--line);border-radius:12px}
+.mxwrap{overflow:auto;max-height:calc(100vh - var(--topH) - 132px);border:1px solid var(--line);border-radius:12px;background:var(--card)}
 table.mx{border-collapse:separate;border-spacing:0;font-size:12.5px;width:max-content;min-width:100%}
 .mx th,.mx td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:4px 6px;background:var(--card)}
-.mx thead th{position:sticky;top:0;z-index:6;font-weight:600;color:var(--muted);vertical-align:bottom}
-.mx .vh{writing-mode:vertical-rl;transform:rotate(180deg);height:122px;min-width:34px;max-width:34px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;padding:6px 2px}
+.mx thead th{position:sticky;top:0;z-index:6;font-weight:600;color:var(--muted);vertical-align:bottom;background:var(--surf)}
+.mx .vh{writing-mode:vertical-rl;transform:rotate(180deg);height:126px;min-width:34px;max-width:34px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;padding:6px 2px;cursor:grab}
+.mx .vh.dragover{background:color-mix(in srgb,var(--acc) 22%,var(--surf));color:var(--acc)}
+.mx .vh.dragging{opacity:.4}
 .mx .s{position:sticky;z-index:5}.mx thead .s{z-index:8}
-.l0{left:0;min-width:34px;max-width:34px}.l1{left:34px;min-width:66px;max-width:66px}.l2{left:100px;min-width:230px;max-width:230px}
-.r1{right:64px;min-width:64px}.r0{right:0;min-width:64px}
-.mx .prod{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px}
+.l0{left:0;min-width:34px;max-width:34px}.l1{left:34px;min-width:70px;max-width:70px}.l2{left:104px;min-width:236px;max-width:236px}
+.r1{right:66px;min-width:66px}.r0{right:0;min-width:66px}
+.mx .prod{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:236px}
 .mx td.num,.mx th.num{text-align:right;font-variant-numeric:tabular-nums}
-.mx td.cell{text-align:center;min-width:34px;cursor:pointer;font-variant-numeric:tabular-nums}
+.mx td.cell{text-align:center;min-width:34px;cursor:pointer;font-variant-numeric:tabular-nums;transition:filter .12s}
+.mx td.cell:hover{filter:brightness(1.12);outline:2px solid var(--acc);outline-offset:-2px}
 .mx td.cell.zero{cursor:default;color:var(--muted)}
-.mx td.hot{color:#fff;font-weight:600}
-.mx tbody tr:hover td{filter:brightness(.97)}
-.mx tfoot td{position:sticky;bottom:0;z-index:6;font-weight:700;border-top:2px solid var(--line)}
-.mx .dim{opacity:.22}
+.mx td.cell.zero:hover{outline:none;filter:none}
+.mx td.hot{color:#fff;font-weight:700}
+.mx tbody tr:hover td{background:color-mix(in srgb,var(--acc) 4%,var(--card))}
+.mx tfoot td{position:sticky;bottom:0;z-index:6;font-weight:800;border-top:2px solid var(--acc);background:var(--surf)}
 .mx th[data-act]{cursor:pointer}
+.mx th[data-act]:hover{color:var(--acc)}
 .grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
-.kpis{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:14px}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;box-shadow:var(--sh)}
-.kpi .v{font-size:22px;font-weight:800}.kpi .l{font-size:12px;color:var(--muted)}
-.cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(295px,1fr))}
-.ocard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;cursor:pointer;box-shadow:var(--sh)}
-.ocard:hover{border-color:var(--acc)}
-.ocard .t{font-weight:700}.ocard .p{font-size:12.5px;margin:3px 0;color:var(--text)}
+.kpis{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:11px 13px;box-shadow:var(--sh);animation:rise .4s cubic-bezier(.2,.7,.3,1) both;position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--kc,var(--acc))}
+.kpi .v{font-size:21px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.kpi .l{font-size:11.5px;color:var(--muted)}
+.cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(292px,1fr))}
+.ocard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;cursor:pointer;box-shadow:var(--sh);transition:border-color .15s,transform .15s;animation:rise .4s cubic-bezier(.2,.7,.3,1) both;position:relative;overflow:hidden}
+.ocard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--kc,var(--acc))}
+.ocard:hover{border-color:var(--acc);transform:translateY(-2px)}
+.ocard .t{font-weight:800}.ocard .p{font-size:12.5px;margin:3px 0}
 .ocard .m{font-size:11.5px;color:var(--muted)}
 .ocard .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.kpi:nth-child(2),.ocard:nth-child(2){animation-delay:.03s}.kpi:nth-child(3),.ocard:nth-child(3){animation-delay:.06s}.kpi:nth-child(4),.ocard:nth-child(4){animation-delay:.09s}.kpi:nth-child(5),.ocard:nth-child(5){animation-delay:.12s}.kpi:nth-child(6),.ocard:nth-child(6){animation-delay:.15s}.kpi:nth-child(7),.ocard:nth-child(7){animation-delay:.18s}.kpi:nth-child(8),.ocard:nth-child(8){animation-delay:.21s}.kpi:nth-child(9),.ocard:nth-child(9){animation-delay:.24s}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 table.tbl{border-collapse:collapse;width:100%;font-size:13px}
-.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left}
-.tbl th{color:var(--muted);font-size:12px;cursor:default}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:middle}
+.tbl th{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.4px}
 .tbl td.num,.tbl th.num{text-align:right;font-variant-numeric:tabular-nums}
 .tbl tr[data-act]{cursor:pointer}.tbl tr[data-act]:hover td{background:color-mix(in srgb,var(--acc) 6%,transparent)}
-.bar{height:8px;border-radius:4px;background:color-mix(in srgb,var(--acc) 18%,transparent);overflow:hidden;min-width:70px}
-.bar i{display:block;height:100%;background:var(--acc);border-radius:4px}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:420px}
-.cal .d{aspect-ratio:1;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;border:1px solid var(--line)}
+.tbl input[type=checkbox]{accent-color:var(--acc);width:15px;height:15px;cursor:pointer}
+.bar{height:8px;border-radius:4px;background:color-mix(in srgb,var(--acc) 15%,transparent);overflow:hidden;min-width:64px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--teal));border-radius:4px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:430px}
+.cal .d{aspect-ratio:1;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;border:1px solid var(--line);font-variant-numeric:tabular-nums}
 .cal .we{color:var(--muted);border-style:dashed}
-.note{font-size:12.5px;color:var(--muted);background:color-mix(in srgb,var(--acc) 7%,transparent);border:1px solid color-mix(in srgb,var(--acc) 25%,transparent);border-radius:10px;padding:8px 12px;margin-bottom:12px}
-.sev{font-weight:700}.sev.error{color:var(--err)}.sev.warn{color:var(--warn)}.sev.info{color:var(--acc)}
-#banner{max-width:1560px;margin:10px auto 0;padding:0 16px}
-.banner{background:color-mix(in srgb,var(--err) 10%,var(--card));border:1px solid var(--err);border-radius:12px;padding:10px 14px;font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-#modalWrap{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:16px}
-#modalBack{position:absolute;inset:0;background:rgba(2,6,23,.55)}
-#modal{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;max-width:760px;width:100%;max-height:86vh;overflow:auto;padding:18px}
-#modalClose{position:sticky;top:0;float:right;border:none;background:none;font-size:16px;cursor:pointer;color:var(--muted)}
-#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);border-radius:10px;padding:9px 16px;font-size:13px;z-index:120}
+.note{font-size:12.5px;color:var(--muted);background:color-mix(in srgb,var(--acc) 7%,transparent);border:1px solid color-mix(in srgb,var(--acc) 22%,transparent);border-radius:11px;padding:9px 12px;margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.note.warn{background:color-mix(in srgb,var(--warn) 10%,transparent);border-color:color-mix(in srgb,var(--warn) 32%,transparent)}
+.note.err{background:color-mix(in srgb,var(--err) 9%,transparent);border-color:color-mix(in srgb,var(--err) 32%,transparent)}
+.note.ok{background:color-mix(in srgb,var(--ok) 10%,transparent);border-color:color-mix(in srgb,var(--ok) 32%,transparent)}
+.sev{font-weight:800}.sev.error{color:var(--err)}.sev.warn{color:var(--warn)}.sev.info{color:var(--info)}
+.empty{text-align:center;padding:34px 18px;color:var(--muted)}
+.empty .big{font-size:34px;margin-bottom:8px}
+.empty h3{color:var(--text);font-size:15px}
+#banner{max-width:1620px;margin:10px auto 0;padding:0 16px}
+.banner{background:color-mix(in srgb,var(--warn) 12%,var(--card));border:1px solid var(--warn);border-radius:12px;padding:10px 14px;font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.banner.err{background:color-mix(in srgb,var(--err) 10%,var(--card));border-color:var(--err)}
+#scrim{position:fixed;inset:0;background:rgba(6,10,22,.5);z-index:80;opacity:0;pointer-events:none;transition:opacity .2s}
+#scrim.on{opacity:1;pointer-events:auto}
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(480px,100%);background:var(--card);border-left:1px solid var(--line);z-index:90;transform:translateX(102%);transition:transform .26s cubic-bezier(.2,.7,.3,1);display:flex;flex-direction:column;box-shadow:-12px 0 40px rgba(6,10,22,.18)}
+#drawer.on{transform:none}
+#drawerHead{display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid var(--line);background:var(--surf)}
+#drawerTitle{font-weight:800;font-size:15px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#drawerBody{padding:16px;overflow:auto;flex:1}
+#modalWrap{position:fixed;inset:0;z-index:110;display:grid;place-items:center;padding:16px}
+#modalBack{position:absolute;inset:0;background:rgba(6,10,22,.55);backdrop-filter:blur(2px)}
+#modal{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;max-width:620px;width:100%;max-height:86vh;overflow:auto;padding:18px;box-shadow:0 24px 60px rgba(6,10,22,.3);animation:rise .22s ease both}
+#modalClose{position:absolute;top:10px;right:12px;border:none;background:none;font-size:16px;cursor:pointer;color:var(--muted)}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);border-radius:11px;padding:9px 14px;font-size:13px;z-index:130;box-shadow:0 8px 28px rgba(0,0,0,.3);display:flex;gap:12px;align-items:center;max-width:92vw}
+#toast button{border:1px solid color-mix(in srgb,var(--bg) 45%,transparent);background:transparent;color:inherit;border-radius:8px;padding:3px 9px;font-size:12px;cursor:pointer;font-weight:700}
 .hidden{display:none!important}
 .spin{display:inline-block;animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
-textarea,input[type=number]{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:8px;padding:6px 8px;font:inherit;width:100%}
-/* ===== MULTISELECT ===== */
+textarea,input[type=number],input[type=text]{border:1px solid var(--line);background:var(--surf);color:var(--text);border-radius:9px;padding:7px 9px;font:inherit;width:100%}
 .ms{position:relative;display:inline-block}
-.ms-btn{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:6px 28px 6px 10px;font-size:13px;cursor:pointer;min-width:140px;max-width:220px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative}
+.ms-btn{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:6px 26px 6px 10px;font-size:13px;cursor:pointer;min-width:126px;max-width:214px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative}
 .ms-btn::after{content:"▾";position:absolute;right:9px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:11px}
 .ms-btn.open{border-color:var(--acc)}
-.ms-dd{position:absolute;top:calc(100% + 4px);left:0;min-width:220px;max-width:320px;max-height:320px;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(15,23,42,.15);z-index:50;padding:6px}
-.ms-dd .ms-search{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:8px;padding:5px 8px;font-size:12px;margin-bottom:6px}
-.ms-dd .ms-actions{display:flex;gap:4px;margin-bottom:6px}
-.ms-dd .ms-actions button{flex:1;border:1px solid var(--line);background:var(--bg);color:var(--muted);border-radius:6px;padding:3px 6px;font-size:11px;cursor:pointer}
-.ms-dd .ms-actions button:hover{border-color:var(--acc);color:var(--text)}
-.ms-opt{display:flex;align-items:center;gap:7px;padding:4px 6px;border-radius:6px;cursor:pointer;font-size:12.5px}
-.ms-opt:hover{background:color-mix(in srgb,var(--acc) 8%,transparent)}
-.ms-opt input{accent-color:var(--acc);cursor:pointer}
+.ms-btn.part{border-color:var(--acc);color:var(--acc);font-weight:700;background:color-mix(in srgb,var(--acc) 7%,var(--card))}
+.ms-btn.zero{border-color:var(--err);color:var(--err);font-weight:700;background:color-mix(in srgb,var(--err) 7%,var(--card))}
+.ms-dd{position:absolute;top:calc(100% + 5px);left:0;min-width:244px;max-width:330px;max-height:330px;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 38px rgba(13,21,38,.2);z-index:70;padding:7px}
+.ms-search{width:100%;border:1px solid var(--line);background:var(--surf);color:var(--text);border-radius:8px;padding:5px 8px;font-size:12px;margin-bottom:6px}
+.ms-actions{display:flex;gap:4px;margin-bottom:6px}
+.ms-actions button{flex:1;border:1px solid var(--line);background:var(--surf);color:var(--muted);border-radius:7px;padding:4px 6px;font-size:11px;cursor:pointer;font-weight:600}
+.ms-actions button:hover{border-color:var(--acc);color:var(--acc)}
+.ms-opt{display:flex;align-items:center;gap:8px;padding:4px 6px;border-radius:7px;cursor:pointer;font-size:12.5px}
+.ms-opt:hover{background:color-mix(in srgb,var(--acc) 9%,transparent)}
+.ms-opt input{accent-color:var(--acc);cursor:pointer;width:14px;height:14px;flex:none}
+.ms-opt span.lb{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ms-opt .cnt{margin-left:auto;color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
-@media print{header,nav,.toolbar,.legend,#banner,#toast,.no-print{display:none!important}main{padding:0;max-width:none}.card{border:none;box-shadow:none;padding:0}.mxwrap{max-height:none;overflow:visible;border:none}.mx .s,.mx thead th,.mx tfoot td{position:static}.mx{font-size:9px}.mx .vh{height:90px}@page{size:A4 landscape;margin:8mm}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+.vitem{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid var(--line);border-radius:11px;margin-bottom:8px;background:var(--surf);cursor:grab}
+.vitem.dragover{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--surf))}
+.vitem .h{color:var(--muted);cursor:grab;font-size:15px}
+.vitem .n{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vitem .d{font-size:11px;color:var(--muted);font-weight:500}
+.addr{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;background:var(--surf);border:1px solid var(--line);border-radius:7px;padding:1px 6px}
+@media (max-width:820px){
+#fbar{flex-wrap:nowrap;overflow-x:auto;padding-bottom:8px}
+#fbar input[type=search]{width:158px;flex:none}.ms{flex:none}#fbar .spacer{display:none}
+header{flex-wrap:wrap}.brand{font-size:15px}
+.mxwrap{max-height:calc(100vh - var(--topH) - 90px)}
+.l2{min-width:170px;max-width:170px}.mx .prod{max-width:170px}.l1{min-width:62px;max-width:62px}.l2{left:96px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{#top,#banner,#toast,#modalWrap,#drawer,#scrim,.no-print{display:none!important}main{padding:0;max-width:none}.card{border:none;box-shadow:none;padding:0;margin-bottom:8px}.mxwrap{max-height:none;overflow:visible;border:none}.mx .s,.mx thead th,.mx tfoot td{position:static}.mx{font-size:9px}.mx .vh{height:92px}.kpi,.ocard{animation:none}@page{size:A4 landscape;margin:8mm}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style>
 </head>
 <body>
+<div id="top">
 <header>
-  <div class="brand"><span class="logo">◆</span> РМСі <span class="muted">· виробничі звіти</span> <span id="appVersion" class="muted" style="font-size:11px;margin-left:8px"></span></div>
+  <div class="brand"><span class="mark">◆</span> РМСі <span class="muted">· виробничі звіти</span> <span id="appVersion" class="muted" style="font-size:11px"></span></div>
   <div class="hright">
     <span id="status" class="status"></span>
-    <button id="btnRefresh" class="btn">↻ Оновити</button>
-    <button id="btnSettings" class="btn icon" title="Налаштування норми">⚙️</button>
-    <button id="btnTheme" class="btn icon" title="Тема">🌙</button>
+    <button id="btnViews" class="btn" type="button" title="Збережені вигляди">★ Вигляди</button>
+    <button id="btnRefresh" class="btn" type="button">↻ Оновити</button>
+    <button id="btnSettings" class="btn icon" type="button" title="Налаштування" aria-label="Налаштування">⚙️</button>
+    <button id="btnTheme" class="btn icon" type="button" title="Тема" aria-label="Тема">🌙</button>
     <a id="srcLink" class="btn" target="_blank" rel="noopener">Таблиця ↗</a>
   </div>
 </header>
-<nav id="tabs">
-  <button data-tab="report" class="active">📋 Звіт</button>
-  <button data-tab="orders">📦 Замовлення</button>
-  <button data-tab="workers">👷 Працівники</button>
-  <button data-tab="projects">🏗 Проєкти</button>
-  <button data-tab="dash">📈 Дашборд</button>
-  <button data-tab="quality">🧹 Якість даних<span id="qBadge" class="pill hidden"></span></button>
+<nav id="tabs" aria-label="Вкладки">
+  <button data-tab="report" class="active" type="button">📋 Звіт</button>
+  <button data-tab="orders" type="button">📦 Замовлення</button>
+  <button data-tab="workers" type="button">👷 Працівники</button>
+  <button data-tab="projects" type="button">🏗 Проєкти</button>
+  <button data-tab="dash" type="button">📈 Дашборд</button>
+  <button data-tab="quality" type="button">🧹 Якість даних<span id="qBadge" class="pill hidden"></span></button>
 </nav>
+<div id="fbar"></div>
+<div id="chips"></div>
+</div>
 <div id="banner"></div>
-<main id="main"><div class="card"><span class="spin">↻</span> Завантаження даних…</div></main>
-<div id="modalWrap" class="hidden"><div id="modalBack"></div><div id="modal"><button id="modalClose">✕</button><div id="modalBody"></div></div></div>
+<main id="main"><div class="card"><span class="spin">↻</span> Завантаження…</div></main>
+<div id="scrim"></div>
+<aside id="drawer" aria-label="Деталі"><div id="drawerHead"><div id="drawerTitle"></div><button class="btn icon" id="drawerClose" type="button" aria-label="Закрити">✕</button></div><div id="drawerBody"></div></aside>
+<div id="modalWrap" class="hidden"><div id="modalBack"></div><div id="modal"><button id="modalClose" type="button" aria-label="Закрити">✕</button><div id="modalBody"></div></div></div>
 <div id="toast" class="hidden"></div>
 <noscript><div class="card">Потрібен увімкнений JavaScript.</div></noscript>
 <script>
 "use strict";
-const APP_VERSION = "1.3.0";
-/* ================= КОНФІГ ================= */
-const CFG={
-  sheetId:"1YH-7dovw3qXld6PGjWyMjw5u0SZQImlqV7oEegXCnMo",
-  sheets:{time:"Облік робочого часу",workers:"Працівники",orders:"ВЗ"},
-  gids:{time:1730898626,workers:null,orders:null},
-  stages:[["Черга","#94a3b8"],["Рама/Корпус","#3b82f6"],["Збирання","#8b5cf6"],["Обв'язка","#14b8a6"],["Електромонт.","#f59e0b"],["Виготовлено","#22c55e"]],
-  done:"Виготовлено",queue:"Черга",yMin:2024,yMax:2035
-};
+const APP_VERSION="1.4.0";
+const CFG={sheetId:"1YH-7dovw3qXld6PGjWyMjw5u0SZQImlqV7oEegXCnMo",
+ sheets:{time:"Облік робочого часу",workers:"Працівники",orders:"ВЗ"},
+ gids:{time:1730898626,workers:null,orders:null},
+ stages:[["Черга","#94a3b8"],["Рама/Корпус","#2563eb"],["Збирання","#7c3aed"],["Обв'язка","#0d9488"],["Електромонт.","#d97706"],["Підключення","#db2777"],["Виготовлено","#16a34a"]],
+ done:"Виготовлено",queue:"Черга",yMin:2024,yMax:2035};
 const BASE="https://docs.google.com/spreadsheets/d/"+CFG.sheetId;
 const MUA=["Січень","Лютий","Березень","Квітень","Травень","Червень","Липень","Серпень","Вересень","Жовтень","Листопад","Грудень"];
-const STC=Object.fromEntries(CFG.stages);
-const DAY=86400000;
-/* ================= УТИЛІТИ ================= */
+const STC=Object.fromEntries(CFG.stages),DAY=864e5;
+const STATUS=[["new","⚪ Нові"],["carried","🔵 Перехідні"],["wip","🟡 Не завершені"],["done","🟢 Виготовлені"],["queue","⏳ Черга"]];
+const FKEYS=[["project","Проєкт"],["stage","Етап"],["status","Статус"],["worker","Працівник"]];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad=n=>String(n).padStart(2,"0");
 const fmt=d=>d?pad(d.getDate())+"."+pad(d.getMonth()+1)+"."+d.getFullYear():"—";
-const fmtH=n=>{const v=Math.round(n*10)/10;return String(v).replace(".",",");};
+const fmtH=n=>String(Math.round(n*10)/10).replace(".",",");
 const monthKey=d=>d.getFullYear()+"-"+pad(d.getMonth()+1);
 const monthLabel=mk=>{const[y,m]=mk.split("-").map(Number);return MUA[m-1]+" "+y;};
 const monthBounds=mk=>{const[y,m]=mk.split("-").map(Number);return[new Date(y,m-1,1),new Date(y,m,0)];};
 function mkDate(y,m,d){if(m<1||m>12||d<1||d>31||y<1000||y>9999)return null;const t=new Date(y,m-1,d);return(t.getFullYear()===y&&t.getMonth()===m-1&&t.getDate()===d)?t:null;}
-function parseDate(v){
-  if(v==null||v==="")return null;
-  if(v instanceof Date)return isNaN(v)?null:v;
-  const s=String(v).trim();let m;
-  m=s.match(/^Date\((\d+),(\d+),(\d+)/);if(m)return mkDate(+m[1],+m[2]+1,+m[3]);
-  m=s.match(/^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{2,4})/);if(m){let y=+m[3];if(y<100)y+=2000;return mkDate(y,+m[2],+m[1]);}
-  m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return mkDate(+m[1],+m[2],+m[3]);
-  return null;
-}
+function parseDate(v){if(v==null||v==="")return null;if(v instanceof Date)return isNaN(v)?null:v;const s=String(v).trim();let m;
+ m=s.match(/^Date\((\d+),(\d+),(\d+)/);if(m)return mkDate(+m[1],+m[2]+1,+m[3]);
+ m=s.match(/^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{2,4})/);if(m){let y=+m[3];if(y<100)y+=2000;return mkDate(y,+m[2],+m[1]);}
+ m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return mkDate(+m[1],+m[2],+m[3]);return null;}
 function parseNum(v){if(typeof v==="number")return isFinite(v)?v:null;const s=String(v??"").trim().replace(/[\s\u00A0]/g,"").replace(",",".");if(!s)return null;const n=Number(s);return isFinite(n)?n:null;}
 function canonOrder(v){const s=String(v??"").trim();if(!s)return"";const n=Number(s.replace(",","."));return(Number.isInteger(n)&&n>0)?String(n):s;}
 const sane=d=>d&&d.getFullYear()>=CFG.yMin&&d.getFullYear()<=CFG.yMax;
 const store={get(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
-let SET=Object.assign({hpd:8,holidays:[]},store.get("vz_set")||{});
+let SET=Object.assign({hpd:8,holidays:[],gids:{},colOrder:[]},store.get("vz_set")||{});
 function workdays(a,b){let n=0;const hol=new Set(SET.holidays);for(let d=new Date(a);d<=b;d.setDate(d.getDate()+1)){const w=d.getDay();if(w!==0&&w!==6&&!hol.has(d.getTime()))n++;}return n;}
-/* ================= СТАН ================= */
-let M=null,_charts={};
-const S={month:null,tab:"report",fetchedAt:null,cached:false,sort:{k:"num",dir:1},
-  f:{project:[],stage:[],status:[],worker:[],q:"",cum:false,allWip:false},of:"all"};
-/* ================= ПРИЙНЯТІ ПОВІДОМЛЕННЯ ================= */
-function getAccepted(){return new Set(store.get("vz_accepted")||[]);}
-function setAccepted(s){store.set("vz_accepted",[...s]);}
-function issueKey(i){return `${i.sev}|${i.sheet}|${i.row||0}|${i.msg}`;}
-function acceptIssue(i){const s=getAccepted();s.add(issueKey(i));setAccepted(s);}
-/* ================= ЗАВАНТАЖЕННЯ ================= */
-function rowsFromGviz(j){if(!j||j.status!=="ok")throw new Error("gviz: "+((j&&j.errors&&j.errors[0]&&j.errors[0].detailed_message)||"помилка запиту"));return(j.table.rows||[]).map(r=>(r.c||[]).map(c=>(c&&c.v!=null)?c.v:""));}
+let M=null,_charts={},_undo=null,_dragW=null,_dragV=null;
+const S={month:null,tab:"report",fetchedAt:null,cached:false,demo:false,sort:{k:"num",dir:1},
+ sel:{project:[],stage:[],status:[],worker:[]},allFlag:{project:true,stage:true,status:true,worker:true},
+ q:"",cum:false,allWip:false,qsel:new Set(),showAccepted:false};
+/* ---------- прийняті повідомлення ---------- */
+const accepted=()=>new Set(store.get("vz_accepted")||[]);
+const setAccepted=s=>store.set("vz_accepted",[...s]);
+const iKey=i=>i.sev+"|"+i.sheet+"|"+(i.row||0)+"|"+i.msg;
+/* ---------- вигляди ---------- */
+const getViews=()=>store.get("vz_views")||[];
+const setViews=v=>store.set("vz_views",v);
+/* ---------- завантаження ---------- */
+function rowsFromGviz(j){if(!j||j.status!=="ok")throw new Error("gviz");return(j.table.rows||[]).map(r=>(r.c||[]).map(c=>(c&&c.v!=null)?c.v:""));}
 function extractJson(t){const a=t.indexOf("{"),b=t.lastIndexOf("}");if(a<0||b<a)throw new Error("не JSON");return JSON.parse(t.slice(a,b+1));}
-async function fetchSheet(name){
-  const url=BASE+"/gviz/tq?tqx=out:json&headers=0&sheet="+encodeURIComponent(name);
-  try{const r=await fetch(url);const t=await r.text();if(!r.ok||t.trim().startsWith("<"))throw new Error("bad");return rowsFromGviz(extractJson(t));}
-  catch(e){return fetchJsonp(name);}
-}
-function fetchJsonp(name){return new Promise((res,rej)=>{
-  const cb="__gviz"+Math.random().toString(36).slice(2);const s=document.createElement("script");
-  const to=setTimeout(()=>{clean();rej(new Error("timeout"));},20000);
-  function clean(){clearTimeout(to);delete window[cb];s.remove();}
-  window[cb]=j=>{try{res(rowsFromGviz(j));}catch(e){rej(e);}finally{clean();}};
-  s.onerror=()=>{clean();rej(new Error("network"));};
-  s.src=BASE+"/gviz/tq?tqx=out:json;responseHandler:"+cb+"&headers=0&sheet="+encodeURIComponent(name);
-  document.head.appendChild(s);
-});}
-/* ================= МОДЕЛЬ ================= */
+async function fetchSheet(name){const url=BASE+"/gviz/tq?tqx=out:json&headers=0&sheet="+encodeURIComponent(name);
+ try{const r=await fetch(url,{cache:"no-store"});const t=await r.text();if(!r.ok||t.trim().startsWith("<"))throw new Error("bad");return rowsFromGviz(extractJson(t));}catch(e){return fetchJsonp(name);}}
+function fetchJsonp(name){return new Promise((res,rej)=>{const cb="__gviz"+Math.random().toString(36).slice(2);const s=document.createElement("script");
+ const to=setTimeout(()=>{clean();rej(new Error("timeout"));},20000);
+ function clean(){clearTimeout(to);delete window[cb];s.remove();}
+ window[cb]=j=>{try{res(rowsFromGviz(j));}catch(e){rej(e);}finally{clean();}};
+ s.onerror=()=>{clean();rej(new Error("network"));};
+ s.src=BASE+"/gviz/tq?tqx=out:json;responseHandler:"+cb+"&headers=0&sheet="+encodeURIComponent(name);document.head.appendChild(s);});}
+async function discoverGids(){try{
+ if(["time","workers","orders"].every(k=>gidOf(k)!=null))return;
+ const r=await fetch(BASE+"/htmlview",{cache:"no-store"});if(!r.ok)return;const h=await r.text();const map={};
+ const pats=[/gid=(\d+)[^>]*>\s*([^<]{1,60}?)\s*</g,/"([^"]{1,60})"\s*,\s*"?(?:sheetId|gid)"?\s*[:=]\s*(\d+)/g];
+ for(const re of pats){let m;while((m=re.exec(h))){const a=m[1],b=m[2].trim();
+  for(const k in CFG.sheets){if(CFG.sheets[k]===b&&/^\d+$/.test(a))map[k]=a;if(CFG.sheets[k]===a&&/^\d+$/.test(b))map[k]=b;}}}
+ if(Object.keys(map).length){SET.gids=Object.assign({},SET.gids,map);store.set("vz_set",SET);}
+}catch(e){}}
+/* ---------- модель ---------- */
 function buildModel(raw){
-  const Mo={workers:[],orders:new Map(),time:[],issues:[],months:[],minDate:null,maxDate:null,excluded:0,excludedH:0};
-  const issue=(sev,sheet,row,msg)=>Mo.issues.push({sev,sheet,row,msg});
-  Mo.workers=raw.workers.map(r=>String(r[0]??"").trim()).filter(Boolean);
-  const wset=new Set(Mo.workers);
-  raw.orders.forEach((r,i)=>{
-    const num=canonOrder(r[0]);if(!num)return;const row=i+1;
-    if(Mo.orders.has(num))issue("error","orders",row,"Дубль номера ВЗ "+num);
-    const o={row,num,product:String(r[1]??"").trim(),project:String(r[2]??"").trim()||"—",code:String(r[3]??"").trim(),
-      start:parseDate(r[4]),end:parseDate(r[5]),stage:String(r[6]??"").trim(),factEnd:parseDate(r[7]),
-      hours:0,first:null,last:null,byWorker:new Map(),byMonth:new Map(),workers:new Set()};
-    Mo.orders.set(num,o);
-    if(o.start&&o.end&&o.end<o.start)issue("warn","orders",row,"ВЗ "+num+": завершення ("+fmt(o.end)+") раніше початку ("+fmt(o.start)+")");
-    [["початку",o.start],["завершення",o.end]].forEach(p=>{if(p[1]&&!sane(p[1]))issue("warn","orders",row,"ВЗ "+num+": підозрілий рік дати "+p[0]+" — "+fmt(p[1]));});
-    if(!o.product)issue("info","orders",row,"ВЗ "+num+": порожня назва продукції");
-    if(o.stage&&!STC[o.stage])issue("info","orders",row,"ВЗ "+num+": невідомий етап «"+o.stage+"»");
-  });
-  let start=0;
-  if(raw.time.length){const r0=raw.time[0];if(parseDate(r0[0])==null&&parseNum(r0[3])==null)start=1;}
-  const daySum=new Map(),dup=new Map();
-  for(let i=start;i<raw.time.length;i++){
-    const r=raw.time[i],row=i+1;
-    const worker=String(r[2]??"").trim(),date=parseDate(r[0]),hours=parseNum(r[3]);
-    const order=canonOrder(r[1]),extra=String(r[4]??"").trim(),note=String(r[6]??"").trim();
-    if(!worker&&!order&&hours==null&&!date)continue;
-    let bad=false;
-    if(!date){issue("error","time",row,"Невірна дата «"+String(r[0]??"")+"» ("+(worker||"?")+", ВЗ "+(order||"—")+")");bad=true;}
-    else if(!sane(date)){issue("error","time",row,"Підозрілий рік у даті "+fmt(date)+" ("+(worker||"?")+", ВЗ "+(order||"—")+", "+fmtH(hours||0)+" год) — рядок виключено зі звітів");bad=true;}
-    if(hours==null||hours<=0){issue("error","time",row,"Некоректні години «"+String(r[3]??"")+"»");bad=true;}
-    if(!worker){issue("error","time",row,"Не вказано працівника");bad=true;}
-    else if(!wset.has(worker))issue("warn","time",row,"Працівник «"+worker+"» відсутній у списку «Працівники»");
-    if(order&&!Mo.orders.has(order))issue("warn","time",row,"ВЗ "+order+" відсутнє у листі «ВЗ»");
-    if(!order&&!extra)issue("warn","time",row,"Без ВЗ і без опису робіт: "+(worker||"?")+", "+fmtH(hours||0)+" год");
-    if(bad){Mo.excluded++;Mo.excludedH+=(hours>0?hours:0);continue;}
-    const rec={row,date,hours,order,worker,extra,note};Mo.time.push(rec);
-    const mk=monthKey(date);if(!Mo.months.includes(mk))Mo.months.push(mk);
-    if(!Mo.minDate||date<Mo.minDate)Mo.minDate=date;
-    if(!Mo.maxDate||date>Mo.maxDate)Mo.maxDate=date;
-    const dk=worker+"|"+fmt(date);daySum.set(dk,(daySum.get(dk)||0)+hours);
-    const uk=[date.getTime(),order,worker,hours].join("|");
-    if(dup.has(uk))issue("warn","time",row,"Можливий дубль рядка "+dup.get(uk)+" (та сама дата, ВЗ, працівник, години)");else dup.set(uk,row);
-    if(order){
-      let o=Mo.orders.get(order);
-      if(!o){o={row:null,num:order,product:"(немає у листі ВЗ)",project:"—",code:"",start:null,end:null,stage:"",factEnd:null,hours:0,first:null,last:null,byWorker:new Map(),byMonth:new Map(),workers:new Set(),unknown:true};Mo.orders.set(order,o);}
-      o.hours+=hours;o.first=(!o.first||date<o.first)?date:o.first;o.last=(!o.last||date>o.last)?date:o.last;
-      o.byWorker.set(worker,(o.byWorker.get(worker)||0)+hours);
-      o.byMonth.set(mk,(o.byMonth.get(mk)||0)+hours);o.workers.add(worker);
-    }
-  }
-  for(const[k,v]of daySum){if(v>12){const p=k.split("|");issue(v>24?"error":"warn","time",null,"Понад "+(v>24?24:12)+" год за день: "+p[0]+", "+p[1]+" — "+fmtH(v)+" год");}}
-  for(const o of Mo.orders.values()){
-    if(o.hours>0&&o.stage===CFG.queue)issue("warn","orders",o.row,"ВЗ "+o.num+": етап «Черга», але витрачено "+fmtH(o.hours)+" год — оновіть етап");
-    if(o.stage===CFG.done&&o.factEnd&&o.last&&o.last>o.factEnd)issue("info","orders",o.row,"ВЗ "+o.num+": є години після фактичного завершення");
-  }
-  Mo.months.sort();
-  const rank={error:0,warn:1,info:2};Mo.issues.sort((a,b)=>rank[a.sev]-rank[b.sev]);
-  return Mo;
-}
+ const Mo={workers:[],orders:new Map(),time:[],issues:[],months:[],minDate:null,maxDate:null,excluded:0,excludedH:0};
+ const iss=(sev,sheet,row,col,msg,order,worker)=>Mo.issues.push({sev,sheet,row,col,msg,order:order||"",worker:worker||""});
+ Mo.workers=raw.workers.map(r=>String(r[0]??"").trim()).filter(Boolean);
+ const wset=new Set(Mo.workers);
+ raw.orders.forEach((r,i)=>{const num=canonOrder(r[0]);if(!num)return;const row=i+1;
+  if(Mo.orders.has(num))iss("error","orders",row,"A","Дубль номера ВЗ "+num,num);
+  const o={row,num,product:String(r[1]??"").trim(),project:String(r[2]??"").trim()||"—",code:String(r[3]??"").trim(),
+   start:parseDate(r[4]),end:parseDate(r[5]),stage:String(r[6]??"").trim(),factEnd:parseDate(r[7]),
+   hours:0,first:null,last:null,byWorker:new Map(),byMonth:new Map(),workers:new Set()};
+  Mo.orders.set(num,o);
+  if(o.start&&o.end&&o.end<o.start)iss("warn","orders",row,"F","ВЗ "+num+": завершення ("+fmt(o.end)+") раніше початку ("+fmt(o.start)+")",num);
+  if(o.start&&!sane(o.start))iss("warn","orders",row,"E","ВЗ "+num+": підозрілий рік дати початку — "+fmt(o.start),num);
+  if(o.end&&!sane(o.end))iss("warn","orders",row,"F","ВЗ "+num+": підозрілий рік дати завершення — "+fmt(o.end),num);
+  if(!o.product)iss("info","orders",row,"B","ВЗ "+num+": порожня назва продукції",num);
+  if(o.stage&&!STC[o.stage])iss("info","orders",row,"G","ВЗ "+num+": невідомий етап «"+o.stage+"»",num);});
+ let start=0;if(raw.time.length){const r0=raw.time[0];if(parseDate(r0[0])==null&&parseNum(r0[3])==null)start=1;}
+ const daySum=new Map(),dup=new Map();
+ for(let i=start;i<raw.time.length;i++){const r=raw.time[i],row=i+1;
+  const worker=String(r[2]??"").trim(),date=parseDate(r[0]),hours=parseNum(r[3]);
+  const order=canonOrder(r[1]),extra=String(r[4]??"").trim(),note=String(r[6]??"").trim();
+  if(!worker&&!order&&hours==null&&!date)continue;
+  let bad=false;
+  if(!date){iss("error","time",row,"A","Невірна дата «"+String(r[0]??"")+"» ("+(worker||"?")+", ВЗ "+(order||"—")+")",order,worker);bad=true;}
+  else if(!sane(date)){iss("error","time",row,"A","Підозрілий рік у даті "+fmt(date)+" ("+(worker||"?")+", ВЗ "+(order||"—")+", "+fmtH(hours||0)+" год) — рядок виключено",order,worker);bad=true;}
+  if(hours==null||hours<=0){iss("error","time",row,"D","Некоректні години «"+String(r[3]??"")+"» ("+(worker||"?")+")",order,worker);bad=true;}
+  if(!worker){iss("error","time",row,"C","Не вказано працівника",order);bad=true;}
+  else if(!wset.has(worker))iss("warn","time",row,"C","Працівник «"+worker+"» відсутній у списку «Працівники»",order,worker);
+  if(order&&!Mo.orders.has(order))iss("warn","time",row,"B","ВЗ "+order+" відсутнє у листі «ВЗ»",order,worker);
+  if(!order&&!extra)iss("warn","time",row,"B","Без ВЗ і без опису робіт: "+(worker||"?")+", "+fmtH(hours||0)+" год",order,worker);
+  if(bad){Mo.excluded++;Mo.excludedH+=(hours>0?hours:0);continue;}
+  const rec={row,date,hours,order,worker,extra,note};Mo.time.push(rec);
+  const mk=monthKey(date);if(!Mo.months.includes(mk))Mo.months.push(mk);
+  if(!Mo.minDate||date<Mo.minDate)Mo.minDate=date;
+  if(!Mo.maxDate||date>Mo.maxDate)Mo.maxDate=date;
+  const dk=worker+"|"+fmt(date);daySum.set(dk,(daySum.get(dk)||0)+hours);
+  const uk=[date.getTime(),order,worker,hours].join("|");
+  if(dup.has(uk))iss("warn","time",row,"A","Можливий дубль рядка "+dup.get(uk)+" (та сама дата, ВЗ, працівник, години)",order,worker);else dup.set(uk,row);
+  if(order){let o=Mo.orders.get(order);
+   if(!o){o={row:null,num:order,product:"(немає у листі ВЗ)",project:"—",code:"",start:null,end:null,stage:"",factEnd:null,hours:0,first:null,last:null,byWorker:new Map(),byMonth:new Map(),workers:new Set(),unknown:true};Mo.orders.set(order,o);}
+   o.hours+=hours;o.first=(!o.first||date<o.first)?date:o.first;o.last=(!o.last||date>o.last)?date:o.last;
+   o.byWorker.set(worker,(o.byWorker.get(worker)||0)+hours);
+   o.byMonth.set(mk,(o.byMonth.get(mk)||0)+hours);o.workers.add(worker);}}
+ for(const[k,v]of daySum){if(v>12){const p=k.split("|");iss(v>24?"error":"warn","time",null,"D","Понад "+(v>24?24:12)+" год за день: "+p[0]+", "+p[1]+" — "+fmtH(v)+" год","",p[0]);}}
+ for(const o of Mo.orders.values()){
+  if(o.hours>0&&o.stage===CFG.queue)iss("warn","orders",o.row,"G","ВЗ "+o.num+": етап «Черга», але витрачено "+fmtH(o.hours)+" год — оновіть етап",o.num);
+  if(o.stage===CFG.done&&o.factEnd&&o.last&&o.last>o.factEnd)iss("info","orders",o.row,"H","ВЗ "+o.num+": є години після фактичного завершення",o.num);}
+ Mo.months.sort();
+ const rank={error:0,warn:1,info:2};Mo.issues.sort((a,b)=>rank[a.sev]-rank[b.sev]);
+ return Mo;}
 function doneDate(o){if(o.stage!==CFG.done)return null;if(o.factEnd)return o.factEnd;if(o.last)return o.last;if(sane(o.end))return o.end;if(sane(o.start))return o.start;return null;}
-function oStat(o,mk){
-  const[ms,me]=monthBounds(mk);let before=0,cum=0;
-  for(const[k,v]of o.byMonth){if(k<mk)before+=v;if(k<=mk)cum+=v;}
-  return{before,cum,inM:o.byMonth.get(mk)||0,isNew:!!(o.first&&o.first>=ms&&o.first<=me),carried:before>0,
-    done:o.stage===CFG.done,queue:o.stage===CFG.queue,wip:o.stage!==CFG.done&&o.stage!==CFG.queue};
-}
-function monthAgg(mk){
-  const[ms,me]=monthBounds(mk);
-  const cell=new Map(),wTot=new Map(),day=new Map(),extraNo=[],extraWork=[];
-  let total=0,noOrderH=0,extraH=0;const active=new Set();
-  for(const r of M.time){
-    if(r.date<ms||r.date>me)continue;
-    total+=r.hours;active.add(r.worker);
-    wTot.set(r.worker,(wTot.get(r.worker)||0)+r.hours);
-    const dk=r.date.getDate();day.set(dk,(day.get(dk)||0)+r.hours);
-    if(r.extra){extraWork.push(r);extraH+=r.hours;}
-    if(r.order){if(!cell.has(r.order))cell.set(r.order,new Map());const m=cell.get(r.order);m.set(r.worker,(m.get(r.worker)||0)+r.hours);}
-    else{extraNo.push(r);noOrderH+=r.hours;}
-  }
-  let orders=[...cell.keys()].map(n=>M.orders.get(n)).filter(Boolean);
-  if(S.f.allWip)for(const o of M.orders.values())if(o.stage&&o.stage!==CFG.done&&!cell.has(o.num))orders.push(o);
-  const workers=M.workers.filter(w=>active.has(w));
-  [...active].filter(w=>!M.workers.includes(w)).sort().forEach(w=>workers.push(w));
-  const noByW=new Map();extraNo.forEach(r=>noByW.set(r.worker,(noByW.get(r.worker)||0)+r.hours));
-  return{mk,ms,me,cell,wTot,day,extraNo,extraWork,total,noOrderH,extraH,orders,workers,noByW,active};
-}
-/* ===== УНІВЕРСАЛЬНИЙ ФІЛЬТР (впливає на ВСІ вкладки) ===== */
-function filteredAgg(A){
-  const f=S.f;
-  let orders=A.orders.slice();
-  if(f.project.length)orders=orders.filter(o=>f.project.includes(o.project));
-  if(f.stage.length)orders=orders.filter(o=>f.stage.includes(o.stage||""));
-  if(f.status.length)orders=orders.filter(o=>{const st=oStat(o,A.mk);const m={new:st.isNew,carried:st.carried,wip:st.wip,done:st.done,queue:st.queue};return f.status.some(s=>m[s]);});
-  if(f.worker.length)orders=orders.filter(o=>{const cm=A.cell.get(o.num)||new Map();return f.worker.some(w=>(cm.get(w)||0)>0);});
-  const q=f.q.trim().toLowerCase();
-  if(q)orders=orders.filter(o=>(o.num+" "+o.product+" "+o.project).toLowerCase().includes(q));
-  const oset=new Set(orders.map(o=>o.num));
-  const cell=new Map();
-  for(const o of orders){
-    const cm=A.cell.get(o.num);if(!cm)continue;
-    const nm=new Map();
-    for(const[w,v]of cm){if(f.worker.length&&!f.worker.includes(w))continue;nm.set(w,v);}
-    if(nm.size)cell.set(o.num,nm);
-  }
-  const wTot=new Map();
-  for(const[,cm]of cell)for(const[w,v]of cm)wTot.set(w,(wTot.get(w)||0)+v);
-  const extraNo=A.extraNo.filter(r=>!f.worker.length||f.worker.includes(r.worker));
-  const noByW=new Map();extraNo.forEach(r=>noByW.set(r.worker,(noByW.get(r.worker)||0)+r.hours));
-  const noOrderH=extraNo.reduce((a,r)=>a+r.hours,0);
-  const extraWork=A.extraWork.filter(r=>!f.worker.length||f.worker.includes(r.worker));
-  const extraH=extraWork.reduce((a,r)=>a+r.hours,0);
-  let workers=A.workers.filter(w=>wTot.has(w)||noByW.has(w));
-  if(f.worker.length)workers=workers.filter(w=>f.worker.includes(w));
-  const total=[...wTot.values()].reduce((a,b)=>a+b,0)+noOrderH;
-  const day=new Map();
-  for(const r of M.time){
-    if(r.date<A.ms||r.date>A.me)continue;
-    if(f.worker.length&&!f.worker.includes(r.worker))continue;
-    if(r.order&&!oset.has(r.order))continue;
-    day.set(r.date.getDate(),(day.get(r.date.getDate())||0)+r.hours);
-  }
-  return Object.assign({},A,{orders,cell,wTot,extraNo,noByW,noOrderH,extraWork,extraH,workers,total,day,oset});
-}
-/* ================= РЕНДЕР ================= */
-function render(){
-  if(!M)return;
-  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab===S.tab));
-  const showF=S.tab!=="quality";
-  $("main").innerHTML=(showF?filtersBar():"")+'<div id="tabContent"></div>';
-  if(showF)bindFilters();
-  renderTabContent();
-  statusText();
-}
-function renderTabContent(){
-  Object.values(_charts).forEach(c=>c.destroy());_charts={};
-  const fn={report:rReport,orders:rOrders,workers:rWorkers,projects:rProjects,dash:rDash,quality:rQuality}[S.tab];
-  $("tabContent").innerHTML=fn();
-  if(S.tab==="projects")drawPareto();
-  if(S.tab==="dash")drawDash();
-}
-function statusText(){
-  const t=S.fetchedAt?new Date(S.fetchedAt):null;
-  $("status").innerHTML=(S.cached?"кеш · ":"")+ (t?fmt(t)+" "+pad(t.getHours())+":"+pad(t.getMinutes()):"")+" · "+M.time.length+" записів"+(M.excluded?" · <span class='sev error'>"+M.excluded+" виключено</span>":"");
-  $("appVersion").textContent="v"+APP_VERSION;
-}
+function oStat(o,mk){const[ms,me]=monthBounds(mk);let before=0,cum=0;
+ for(const[k,v]of o.byMonth){if(k<mk)before+=v;if(k<=mk)cum+=v;}
+ return{before,cum,inM:o.byMonth.get(mk)||0,isNew:!!(o.first&&o.first>=ms&&o.first<=me),carried:before>0,
+  done:o.stage===CFG.done,queue:o.stage===CFG.queue,wip:o.stage!==CFG.done&&o.stage!==CFG.queue};}
+/* ---------- фільтри: множина ВКЛЮЧЕНИХ значень ---------- */
+function optsFor(key){
+ if(key==="project")return[...new Set([...M.orders.values()].map(o=>o.project))].sort().map(p=>({v:p,label:p}));
+ if(key==="stage")return CFG.stages.map(s=>({v:s[0],label:s[0],color:s[1]}));
+ if(key==="status")return STATUS.map(s=>({v:s[0],label:s[1]}));
+ const mw=new Map();for(const r of M.time)if(monthKey(r.date)===S.month)mw.set(r.worker,(mw.get(r.worker)||0)+r.hours);
+ const list=M.workers.filter(w=>mw.has(w)).concat([...mw.keys()].filter(w=>!M.workers.includes(w)).sort());
+ return list.map(w=>({v:w,label:w,cnt:fmtH(mw.get(w)||0)}));}
+function initSel(){for(const[k]of FKEYS){S.sel[k]=optsFor(k).map(o=>o.v);S.allFlag[k]=true;}}
+function reconcileSel(){for(const[k]of FKEYS){const o=optsFor(k).map(x=>x.v),prev=S.sel[k]||[];
+ if(S.allFlag[k])S.sel[k]=o;
+ else if(prev.length===0)S.sel[k]=[];
+ else{const inter=prev.filter(v=>o.includes(v));S.sel[k]=inter.length?inter:o;}
+ S.allFlag[k]=S.sel[k].length===o.length&&o.length>0;}}
+const narrow=k=>!S.allFlag[k];
+const anyNarrow=()=>FKEYS.some(([k])=>narrow(k))||!!S.q.trim();
+function passOrder(o,mk){
+ if(!S.sel.project.includes(o.project))return false;
+ if(!S.sel.stage.includes(o.stage||""))return false;
+ const st=oStat(o,mk);
+ if(!STATUS.some(([k])=>S.sel.status.includes(k)&&st[k]))return false;
+ return true;}
+function matchQ(r,o){const q=S.q.trim().toLowerCase();if(!q)return true;
+ const hay=[r.order||"",o?o.product:"",o?o.project:"",r.worker,r.extra,r.note].join(" ").toLowerCase();
+ return hay.includes(q);}
+function scopeRecords(mk){const[ms,me]=monthBounds(mk);
+ const orderNarrow=narrow("project")||narrow("stage")||narrow("status");
+ return M.time.filter(r=>{
+  if(r.date<ms||r.date>me)return false;
+  if(!S.sel.worker.includes(r.worker))return false;
+  if(r.order){const o=M.orders.get(r.order);if(!o||!passOrder(o,mk))return false;}
+  else if(orderNarrow)return false;
+  return matchQ(r,r.order?M.orders.get(r.order):null);});}
+function agg(mk){const recs=scopeRecords(mk);
+ const cell=new Map(),wTot=new Map(),day=new Map(),extraNo=[],extraWork=[],noByW=new Map();
+ let total=0,noOrderH=0,extraH=0;const active=new Set(),orderSet=new Set();
+ for(const r of recs){total+=r.hours;active.add(r.worker);
+  wTot.set(r.worker,(wTot.get(r.worker)||0)+r.hours);
+  const dk=r.date.getDate();day.set(dk,(day.get(dk)||0)+r.hours);
+  if(r.extra){extraWork.push(r);extraH+=r.hours;}
+  if(r.order){orderSet.add(r.order);if(!cell.has(r.order))cell.set(r.order,new Map());const m=cell.get(r.order);m.set(r.worker,(m.get(r.worker)||0)+r.hours);}
+  else{extraNo.push(r);noOrderH+=r.hours;noByW.set(r.worker,(noByW.get(r.worker)||0)+r.hours);}}
+ let orders=[...orderSet].map(n=>M.orders.get(n)).filter(Boolean);
+ if(S.allWip)for(const o of M.orders.values())
+  if(o.stage&&o.stage!==CFG.done&&!orderSet.has(o.num)&&passOrder(o,mk)&&(!narrow("worker")||[...o.workers].some(w=>S.sel.worker.includes(w)))&&(!S.q.trim()||(o.num+" "+o.product+" "+o.project).toLowerCase().includes(S.q.trim().toLowerCase())))orders.push(o);
+ let workers=M.workers.filter(w=>active.has(w));
+ [...active].filter(w=>!M.workers.includes(w)).sort().forEach(w=>workers.push(w));
+ const co=SET.colOrder||[];
+ workers.sort((a,b)=>{const ia=co.indexOf(a),ib=co.indexOf(b);return(ia<0?999:ia)-(ib<0?999:ib);});
+ let fullTotal=0;const[ms,me]=monthBounds(mk);for(const r of M.time)if(r.date>=ms&&r.date<=me)fullTotal+=r.hours;
+ return{mk,ms,me,recs,cell,wTot,day,extraNo,extraWork,total,noOrderH,extraH,orders,workers,noByW,fullTotal};}
+function normInfo(mk){const[ms,me]=monthBounds(mk);const latest=M.months[M.months.length-1];
+ const end=(mk===latest&&M.maxDate&&M.maxDate<=me)?M.maxDate:me;
+ const wd=workdays(ms,end),wf=workdays(ms,me);
+ return{end,wd,wf,norm:wd*SET.hpd,full:wf*SET.hpd};}
+/* ---------- посилання на клітинку ---------- */
+function gidOf(k){const g=(SET.gids||{})[k];if(g!=null&&String(g).trim()!=="")return String(g).trim();
+ return CFG.gids[k]!=null?String(CFG.gids[k]):null;}
+function a1(sheet,col,row){const n=CFG.sheets[sheet];const q=/[\s!'"]/.test(n)?"'"+n.replace(/'/g,"''")+"'":n;return q+"!"+(col||"A")+(row||1);}
+function cellUrl(sheet,col,row){const g=gidOf(sheet),cell=(col||"A")+(row||1);
+ if(g!=null)return BASE+"/edit#gid="+g+"&range="+cell;
+ return BASE+"/edit#range="+a1(sheet,col,row);}
+function copyText(t){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t);
+ const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");}catch(e){}ta.remove();return Promise.resolve();}
+/* ---------- спільні елементи ---------- */
 const chip=st=>st?'<span class="chip" style="--c:'+(STC[st]||"#94a3b8")+'"><span class="dot"></span>'+esc(st)+"</span>":'<span class="chip" style="--c:#94a3b8">без етапу</span>';
 function badges(st){let h="";
-  if(st.isNew)h+='<span class="bdg" title="Нове: перші години — у цьому місяці">⚪</span>';
-  if(st.carried)h+='<span class="bdg" title="Перехідне: є години до початку місяця ('+fmtH(st.before)+' год)">🔵</span>';
-  if(st.done)h+='<span class="bdg" title="Виготовлено">🟢</span>';
-  else if(st.queue)h+='<span class="bdg" title="Черга (не розпочато за етапом)">⏳</span>';
-  else h+='<span class="bdg" title="Не завершене — переходить далі">🟡</span>';
-  return h;}
+ if(st.isNew)h+='<span class="bdg" title="Нове: перші години — у цьому місяці">⚪</span>';
+ if(st.carried)h+='<span class="bdg" title="Перехідне: є години до початку місяця">🔵</span>';
+ if(st.done)h+='<span class="bdg" title="Виготовлено">🟢</span>';
+ else if(st.queue)h+='<span class="bdg" title="Черга">⏳</span>';
+ else h+='<span class="bdg" title="Не завершене — переходить далі">🟡</span>';
+ return h;}
 const shortW=w=>{const p=w.split(" ");return p[0]+(p[1]?" "+p[1][0]+".":"");};
-function heat(v,max){if(!v||!max)return"";const a=.10+.78*Math.sqrt(v/max);return"background:rgba(var(--heat),"+a.toFixed(2)+")";}
-function linkSheet(sheet,row){const g=CFG.gids[sheet];return BASE+"/edit"+(g!=null?"#gid="+g+(row?"&range=A"+row:""):"");}
-function linkCell(sheet,row,col){
-  const g=CFG.gids[sheet];
-  const range=col?col+row:"A"+row;
-  return BASE+"/edit"+(g!=null?"#gid="+g+"&range="+range:"&range="+range);
-}
-/* ================= MULTISELECT ================= */
-function msHtml(id,opts,selected,label){
-  const sel=new Set(selected||[]);
-  const allV=opts.map(o=>o.v);
-  const labelTxt=sel.size===0?label:(sel.size===allV.length?"Всі ("+sel.size+")":label+": "+sel.size);
-  let h='<div class="ms" data-ms="'+id+'">';
-  h+='<button class="ms-btn" type="button" title="'+esc(labelTxt)+'">'+esc(labelTxt)+'</button>';
-  h+='<div class="ms-dd hidden">';
-  h+='<input class="ms-search" type="search" placeholder="Пошук…">';
-  h+='<div class="ms-actions"><button type="button" data-ms-act="all">Всі</button><button type="button" data-ms-act="none">Жодного</button></div>';
-  opts.forEach(o=>{
-    h+='<label class="ms-opt"><input type="checkbox" value="'+esc(o.v)+'"'+(sel.has(o.v)?" checked":"")+'> <span>'+esc(o.label)+'</span>'+(o.cnt!=null?'<span class="cnt">'+o.cnt+'</span>':'')+'</label>';
-  });
-  h+='</div></div>';
-  return h;
-}
-function msBind(id,onChange){
-  const wrap=document.querySelector('.ms[data-ms="'+id+'"]');
-  if(!wrap)return;
-  const btn=wrap.querySelector('.ms-btn');
-  const dd=wrap.querySelector('.ms-dd');
-  const search=wrap.querySelector('.ms-search');
-  const opts=[...wrap.querySelectorAll('.ms-opt input[type=checkbox]')];
-  const baseLabel=btn.textContent.replace(/: \d+$/,"").replace(/^Всі \(\d+\)$/,"");
-  function getSelected(){return opts.filter(c=>c.checked).map(c=>c.value);}
-  function updateLabel(){
-    const sel=getSelected(),total=opts.length;
-    const txt=sel.length===0?baseLabel:(sel.length===total?"Всі ("+sel.length+")":baseLabel+": "+sel.length);
-    btn.textContent=txt;btn.title=txt;
-  }
-  btn.addEventListener('click',()=>{
-    const open=dd.classList.toggle('hidden')===false;
-    btn.classList.toggle('open',open);
-    if(open){search.value='';opts.forEach(o=>o.closest('.ms-opt').classList.remove('hidden'));search.focus();}
-  });
-  opts.forEach(cb=>{
-    cb.addEventListener('change',()=>{updateLabel();onChange(getSelected());});
-  });
-  wrap.querySelector('[data-ms-act="all"]').addEventListener('click',()=>{opts.forEach(c=>c.checked=true);updateLabel();onChange(getSelected());});
-  wrap.querySelector('[data-ms-act="none"]').addEventListener('click',()=>{opts.forEach(c=>c.checked=false);updateLabel();onChange(getSelected());});
-  search.addEventListener('input',e=>{
-    const q=e.target.value.toLowerCase();
-    opts.forEach(cb=>{cb.closest('.ms-opt').classList.toggle('hidden',!!q&&!cb.nextElementSibling.textContent.toLowerCase().includes(q));});
-  });
-}
-/* ================= ПАНЕЛЬ ФІЛЬТРІВ (спільна для всіх вкладок) ================= */
-function filtersBar(){
-  const A=monthAgg(S.month);
-  const projs=[...new Set([...M.orders.values()].map(o=>o.project))].sort();
-  const projOpts=projs.map(p=>({v:p,label:p}));
-  const stageOpts=CFG.stages.map(s=>({v:s[0],label:s[0]}));
-  const statusOpts=[["new","⚪ Нові"],["carried","🔵 Перехідні"],["wip","🟡 Не завершені"],["done","🟢 Виготовлені"],["queue","⏳ Черга"]].map(s=>({v:s[0],label:s[1]}));
-  const workerOpts=A.workers.map(w=>({v:w,label:shortW(w),cnt:Math.round(A.wTot.get(w)||0)}));
-  let h='<div class="card" style="padding:10px 14px"><div class="toolbar" style="margin-bottom:0">'+
-    '<select id="fMonth" style="border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:6px 9px;font-size:13px">'+
-    M.months.slice().reverse().map(m=>'<option value="'+m+'"'+(m===S.month?" selected":"")+">"+monthLabel(m)+"</option>").join("")+'</select>'+
-    msHtml("fProject",projOpts,S.f.project,"Проєкт")+
-    msHtml("fStage",stageOpts,S.f.stage,"Етап")+
-    msHtml("fStatus",statusOpts,S.f.status,"Статус")+
-    msHtml("fWorker",workerOpts,S.f.worker,"Працівник")+
-    '<input type="search" id="fQ" placeholder="Пошук: №, продукція, проєкт…" value="'+esc(S.f.q)+'">'+
-    '<label><input type="checkbox" id="fCum"'+(S.f.cum?" checked":"")+"> наростаючою</label>"+
-    '<label><input type="checkbox" id="fAll"'+(S.f.allWip?" checked":"")+"> + незавершені без годин</label>"+
-    (S.tab==="report"?'<span class="spacer"></span><button class="btn" data-act="xlsx">⬇ XLSX</button><button class="btn" data-act="csv">⬇ CSV</button><button class="btn" data-act="print">🖨 Друк</button>':"")+
-    '</div></div>';
-  return h;
-}
-function bindFilters(){
-  const m=$("fMonth");if(m)m.addEventListener("change",e=>{S.month=e.target.value;render();});
-  msBind("fProject",v=>{S.f.project=v;renderTabContent();});
-  msBind("fStage",v=>{S.f.stage=v;renderTabContent();});
-  msBind("fStatus",v=>{S.f.status=v;renderTabContent();});
-  msBind("fWorker",v=>{S.f.worker=v;renderTabContent();});
-  const q=$("fQ");if(q)q.addEventListener("input",e=>{S.f.q=e.target.value;renderTabContent();});
-  const c=$("fCum");if(c)c.addEventListener("change",e=>{S.f.cum=e.target.checked;renderTabContent();});
-  const a=$("fAll");if(a)a.addEventListener("change",e=>{S.f.allWip=e.target.checked;renderTabContent();});
-}
-/* ---- ВКЛАДКА: ЗВІТ ---- */
-function reportRows(AF){
-  let rows=AF.orders.map(o=>({o,st:oStat(o,AF.mk)}));
-  const k=S.sort.k,d=S.sort.dir;
-  rows.sort((a,b)=>k==="num"?((+a.o.num||0)-(+b.o.num||0))*d:k==="month"?(a.st.inM-b.st.inM)*d:(a.st.cum-b.st.cum)*d);
-  return rows;
-}
-function rReport(){
-  const AF=filteredAgg(monthAgg(S.month)),rows=reportRows(AF);
-  const anyBefore=AF.orders.some(o=>oStat(o,AF.mk).before>0);
-  const max=Math.max(1,...AF.orders.flatMap(o=>AF.workers.map(w=>(AF.cell.get(o.num)||new Map()).get(w)||0)));
-  const dim=w=>S.f.worker.length>0&&!S.f.worker.includes(w)?" dim":"";
-  let h='<div class="legend"><span>Години: <span class="heatbar"></span> 0→'+fmtH(max)+'</span>'+
-    '<span>⚪ нове · 🔵 перехідне · 🟡 не завершене · 🟢 виготовлено · ⏳ черга</span>'+
-    CFG.stages.map(s=>'<span class="chip" style="--c:'+s[1]+'"><span class="dot"></span>'+s[0]+"</span>").join("")+
-    '<span class="spacer"></span><span>клітинка → розшифровка · № ВЗ → картка · Σ всього — наростаючою до кінця місяця</span></div>';
-  h+='<div class="mxwrap"><table class="mx"><thead><tr><th class="s l0">#</th><th class="s l1">ВЗ</th><th class="s l2">Продукція</th>'+
-    (anyBefore?'<th class="num" title="Години до початку місяця">До міс.</th>':"")+
-    AF.workers.map(w=>'<th class="vh'+dim(w)+'" title="'+esc(w)+'">'+esc(shortW(w))+"</th>").join("")+
-    '<th class="s r1 num" data-act="sort" data-k="month" title="Сортувати">Σ міс.</th><th class="s r0 num" data-act="sort" data-k="total" title="Сортувати">Σ всього</th></tr></thead><tbody>';
-  rows.forEach((r,i)=>{
-    const o=r.o,st=r.st,cm=AF.cell.get(o.num)||new Map();
-    h+='<tr><td class="s l0 num">'+(i+1)+'</td><td class="s l1"><span data-act="order" data-o="'+esc(o.num)+'" style="cursor:pointer;font-weight:700">'+esc(o.num)+"</span>"+badges(st)+"</td>"+
-      '<td class="s l2 prod" title="'+esc(o.product+" · "+o.project)+'"><span class="dot" style="--c:'+(STC[o.stage]||"#94a3b8")+';margin-right:5px"></span>'+esc(o.product||"—")+"</td>"+
-      (anyBefore?'<td class="num">'+(st.before?fmtH(st.before):"")+"</td>":"");
-    AF.workers.forEach(w=>{
-      const v=S.f.cum?cumCell(o,w,AF.mk):(cm.get(w)||0);
-      h+=v?'<td class="cell'+(v/max>.55?" hot":"")+dim(w)+'" data-act="cell" data-o="'+esc(o.num)+'" data-w="'+esc(w)+'" style="'+heat(v,max)+'">'+fmtH(v)+"</td>":'<td class="cell zero'+dim(w)+'"></td>';
-    });
-    h+='<td class="s r1 num"><b>'+(st.inM?fmtH(st.inM):"")+'</b></td><td class="s r0 num">'+(st.cum?fmtH(st.cum):"")+"</td></tr>";
-  });
-  if(AF.noOrderH>0){
-    h+='<tr><td class="s l0">—</td><td class="s l1">—</td><td class="s l2 prod" title="Рядки табеля без № замовлення">Без ВЗ / додаткові роботи</td>'+
-      (anyBefore?"<td></td>":"")+
-      AF.workers.map(w=>{const v=AF.noByW.get(w)||0;return v?'<td class="cell'+dim(w)+'" data-act="extra" data-w="'+esc(w)+'" style="'+heat(v,max)+'">'+fmtH(v)+"</td>":'<td class="cell zero'+dim(w)+'"></td>';}).join("")+
-      '<td class="s r1 num"><b>'+fmtH(AF.noOrderH)+'</b></td><td class="s r0 num">—</td></tr>';
-  }
-  h+='</tbody><tfoot><tr><td class="s l0"></td><td class="s l1"></td><td class="s l2">Разом · ВЗ: '+rows.length+" · працівників: "+AF.workers.length+"</td>"+
-    (anyBefore?"<td></td>":"")+
-    AF.workers.map(w=>'<td class="num'+dim(w)+'">'+fmtH(AF.wTot.get(w)||0)+"</td>").join("")+
-    '<td class="s r1 num">'+fmtH(AF.total)+'</td><td class="s r0 num"></td></tr></tfoot></table></div>';
-  return h;
-}
-function cumCell(o,w,mk){let s=0;for(const r of M.time){if(r.order===o.num&&r.worker===w&&monthKey(r.date)<=mk)s+=r.hours;}return s;}
-/* ---- ВКЛАДКА: ЗАМОВЛЕННЯ ---- */
-function rOrders(){
-  const AF=filteredAgg(monthAgg(S.month));
-  let list=AF.orders.map(o=>({o,st:oStat(o,AF.mk)}));
-  const flt={all:()=>true,wip:r=>r.st.wip,queue:r=>r.st.queue,done:r=>r.st.done,carried:r=>r.st.carried,new:r=>r.st.isNew,worked:r=>r.st.inM>0};
-  list=list.filter(flt[S.of]||flt.all);
-  list.sort((a,b)=>(+b.o.num||0)-(+a.o.num||0));
-  const chips=[["all","Всі ("+AF.orders.length+")"],["worked","З годинами в місяці"],["wip","🟡 В роботі"],["queue","⏳ Черга"],["done","🟢 Виготовлено"],["carried","🔵 Перехідні"],["new","⚪ Нові"]];
-  let h='<div class="card"><div class="toolbar">'+chips.map(c=>'<button class="btn'+(S.of===c[0]?" pri":"")+'" data-act="ofilter" data-v="'+c[0]+'">'+c[1]+"</button>").join("")+"</div>"+
-    '<div class="cards">'+list.map(r=>{const o=r.o,st=r.st,dd=doneDate(o);
-      return'<div class="ocard" data-act="order" data-o="'+esc(o.num)+'"><div class="row"><span class="t">ВЗ '+esc(o.num)+"</span>"+badges(st)+chip(o.stage)+"</div>"+
-        '<div class="p">'+esc(o.product||"—")+'</div><div class="m">'+esc(o.project)+(o.code?" · "+esc(o.code):"")+"</div>"+
-        '<div class="row"><span class="m">Σ місяць: <b>'+fmtH(st.inM)+'</b> · всього: <b>'+fmtH(o.hours)+"</b></span></div>"+
-        '<div class="m">план: '+fmt(o.start)+" → "+fmt(o.end)+(dd?" · завершено: "+fmt(dd):"")+"</div>"+
-        '<div class="m">'+(o.first?"роботи: "+fmt(o.first)+" → "+fmt(o.last)+" · ":"")+"👷 "+o.workers.size+"</div></div>";}).join("")+
-    "</div>"+(list.length?"":'<div class="note">Нічого не знайдено за цими фільтрами.</div>')+"</div>";
-  return h;
-}
-/* ---- ВКЛАДКА: ПРАЦІВНИКИ ---- */
-function normInfo(mk){
-  const[ms,me]=monthBounds(mk);
-  const latest=M.months[M.months.length-1];
-  const end=(mk===latest&&M.maxDate&&M.maxDate<=me)?M.maxDate:me;
-  const wd=workdays(ms,end),wf=workdays(ms,me);
-  return{end,wd,wf,norm:wd*SET.hpd,full:wf*SET.hpd,partial:mk===latest&&end<me};
-}
-function rWorkers(){
-  const AF=filteredAgg(monthAgg(S.month)),ni=normInfo(AF.mk);
-  const days=new Map(),ords=new Map(),projs=new Map();
-  for(const r of M.time){
-    if(r.date<AF.ms||r.date>AF.me)continue;
-    if(S.f.worker.length&&!S.f.worker.includes(r.worker))continue;
-    if(r.order&&!AF.oset.has(r.order))continue;
-    if(!days.has(r.worker))days.set(r.worker,new Set());days.get(r.worker).add(r.date.getTime());
-    if(r.order){if(!ords.has(r.worker))ords.set(r.worker,new Set());ords.get(r.worker).add(r.order);
-      const o=M.orders.get(r.order);if(o){if(!projs.has(r.worker))projs.set(r.worker,new Map());const pm=projs.get(r.worker);pm.set(o.project,(pm.get(o.project)||0)+r.hours);}}}
-  const rows=AF.workers.map(w=>{const h=AF.wTot.get(w)||0,d=(days.get(w)||new Set()).size;
-    const pm=projs.get(w)||new Map();let top="—",tv=0;for(const[p,v]of pm)if(v>tv){tv=v;top=p;}
-    return{w,h,pct:ni.norm?Math.round(h/ni.norm*100):0,n:(ords.get(w)||new Set()).size,d,avg:d?h/d:0,top};}).sort((a,b)=>b.h-a.h);
-  let h='<div class="note">Норма: <b>'+SET.hpd+" год × "+ni.wd+" роб. дні</b> (Пн–Пт"+(SET.holidays.length?", без свят зі списку":"")+"), станом на "+fmt(ni.end)+" = <b>"+ni.norm+" год</b>. Повний місяць: "+SET.hpd+" × "+ni.wf+" = "+ni.full+' год. Відпустки/лікарняні не враховуються. <button class="btn" data-act="method" style="margin-left:8px">ℹ Як рахується</button></div>';
-  h+='<div class="card"><table class="tbl"><thead><tr><th>Працівник</th><th class="num">Год за місяць</th><th style="min-width:130px">% норми</th><th class="num">ВЗ</th><th class="num">Днів</th><th class="num">Год/день</th><th>Основний проєкт</th></tr></thead><tbody>'+
-    rows.map(r=>'<tr data-act="worker" data-w="'+esc(r.w)+'"><td><b>'+esc(r.w)+"</b>"+(M.workers.includes(r.w)?"":" ⚠️")+'</td><td class="num"><b>'+fmtH(r.h)+'</b></td><td><div class="bar"><i style="width:'+Math.min(100,r.pct)+'%"></i></div><span class="muted" style="font-size:11px">'+r.pct+'%</span></td><td class="num">'+r.n+'</td><td class="num">'+r.d+'</td><td class="num">'+fmtH(r.avg)+'</td><td class="muted">'+esc(r.top)+"</td></tr>").join("")+
-    "</tbody></table></div>";
-  return h;
-}
-/* ---- ВКЛАДКА: ПРОЄКТИ ---- */
-function projAgg(AF){
-  const pm=new Map();
-  for(const o of AF.orders){
-    const cm=AF.cell.get(o.num)||new Map();
-    const inM=[...cm.values()].reduce((a,b)=>a+b,0);
-    if(!inM&&!o.hours)continue;
-    if(!pm.has(o.project))pm.set(o.project,{p:o.project,code:o.code,inM:0,total:0,orders:0,worked:0,workers:new Set()});
-    const x=pm.get(o.project);x.inM+=inM;x.total+=o.hours;x.orders++;if(inM)x.worked++;
-    for(const w of cm.keys())x.workers.add(w);
-  }
-  return{AF,list:[...pm.values()].sort((a,b)=>b.inM-a.inM)};
-}
-function rProjects(){
-  const{AF,list}=projAgg(filteredAgg(monthAgg(S.month)));
-  let h='<div class="card"><h2>Проєкти · '+monthLabel(AF.mk)+'</h2><table class="tbl"><thead><tr><th>Проєкт</th><th>Код</th><th class="num">ВЗ (роб./всього)</th><th class="num">Год за місяць</th><th style="min-width:120px">Частка</th><th class="num">Год всього</th><th class="num">👷</th></tr></thead><tbody>'+
-    list.map(x=>'<tr><td><b>'+esc(x.p)+'</b></td><td class="muted">'+esc(x.code)+'</td><td class="num">'+x.worked+"/"+x.orders+'</td><td class="num"><b>'+fmtH(x.inM)+'</b></td><td><div class="bar"><i style="width:'+(AF.total?Math.round(x.inM/AF.total*100):0)+'%"></i></div><span class="muted" style="font-size:11px">'+(AF.total?Math.round(x.inM/AF.total*100):0)+'%</span></td><td class="num">'+fmtH(x.total)+'</td><td class="num">'+x.workers.size+"</td></tr>").join("")+
-    '</tbody></table></div><div class="card"><h3>Парето: години по проєктах + наростаюча частка</h3><canvas id="chPareto" height="240"></canvas></div>';
-  return h;
-}
-function drawPareto(){
-  if(!window.Chart)return;const{AF,list}=projAgg(filteredAgg(monthAgg(S.month)));
-  let acc=0;const cum=list.map(x=>{acc+=x.inM;return AF.total?Math.round(acc/AF.total*100):0;});
-  chartTheme();
-  _charts.p=new Chart($("chPareto"),{data:{labels:list.map(x=>x.p),datasets:[
-    {type:"bar",label:"Години",data:list.map(x=>x.inM),backgroundColor:"rgba(99,102,241,.7)",borderRadius:6,yAxisID:"y"},
-    {type:"line",label:"Наростаюча частка, %",data:cum,borderColor:"#f59e0b",backgroundColor:"#f59e0b",yAxisID:"y2",tension:.3}]},
-    options:{responsive:true,plugins:{legend:{position:"bottom"}},scales:{y:{beginAtZero:true},y2:{position:"right",min:0,max:100,grid:{drawOnChartArea:false}},x:{ticks:{autoSkip:false,maxRotation:60,minRotation:30,font:{size:10}}}}}});
-}
-/* ---- ВКЛАДКА: ДАШБОРД ---- */
-function rDash(){
-  const AF=filteredAgg(monthAgg(S.month)),mk=AF.mk;
-  const stats=AF.orders.map(o=>oStat(o,mk));
-  const doneN=AF.orders.filter(o=>{const d=doneDate(o);return d&&monthKey(d)===mk&&(o.byMonth.get(mk)||0)>0;}).length;
-  const wipAll=AF.orders.filter(o=>o.stage&&o.stage!==CFG.done&&o.stage!==CFG.queue);
-  const queueAll=AF.orders.filter(o=>o.stage===CFG.queue);
-  const newN=stats.filter(s=>s.isNew).length,carN=stats.filter(s=>s.carried).length;
-  const cyc=[...M.orders.values()].filter(o=>o.stage===CFG.done&&o.first&&o.last).map(o=>Math.round((o.last-o.first)/DAY)+1);
-  const avgC=cyc.length?Math.round(cyc.reduce((a,b)=>a+b,0)/cyc.length):0;
-  const kpi=(v,l)=>'<div class="kpi"><div class="v">'+v+'</div><div class="l">'+l+"</div></div>";
-  let h='<div class="kpis">'+kpi(fmtH(AF.total),"год · "+monthLabel(mk))+kpi(AF.workers.length,"активних працівників")+kpi(AF.orders.length,"ВЗ із годинами")+kpi(doneN,"виготовлено в місяці")+kpi(newN,"нових ВЗ")+kpi(carN,"перехідних з минулого")+kpi(wipAll.length,"WIP: в роботі")+kpi(queueAll.length,"у черзі")+(avgC?kpi(avgC+" дн","сер. тривалість робіт"):"")+"</div>";
-  h+='<div class="grid g2"><div class="card"><h3>Години по днях</h3><canvas id="chDay" height="200"></canvas></div>'+
-    '<div class="card"><h3>Воронка етапів</h3><canvas id="chStage" height="200"></canvas></div>'+
-    '<div class="card"><h3>Топ працівників за годинами</h3><canvas id="chW" height="220"></canvas></div>'+
-    '<div class="card"><h3>Динаміка по місяцях</h3><canvas id="chTrend" height="220"></canvas></div></div>';
-  const maxD=Math.max(1,...AF.day.values());
-  const first=new Date(AF.ms),off=(first.getDay()+6)%7;
-  let cal='<div class="cal">'+["Пн","Вт","Ср","Чт","Пт","Сб","Нд"].map(d=>'<div style="text-align:center;font-size:11px;color:var(--muted)">'+d+"</div>").join("");
-  for(let i=0;i<off;i++)cal+="<div></div>";
-  for(let d=1;d<=AF.me.getDate();d++){const v=AF.day.get(d)||0;const wd=new Date(AF.ms.getFullYear(),AF.ms.getMonth(),d).getDay();const we=wd===0||wd===6;
-    cal+='<div class="d'+(we?" we":"")+'" title="'+pad(d)+"."+pad(AF.ms.getMonth()+1)+" — "+fmtH(v)+' год" style="'+heat(v,maxD)+(v/maxD>.55?";color:#fff":"")+'">'+d+"</div>";}
-  h+='<div class="grid g2"><div class="card"><h3>Календар завантаження</h3>'+cal+"</div>";
-  const latest=M.months[M.months.length-1];const ref=(mk===latest&&M.maxDate)?M.maxDate:AF.me;
-  const old=wipAll.filter(o=>o.first).map(o=>({o,age:Math.floor((ref-o.first)/DAY)})).sort((a,b)=>b.age-a.age).slice(0,8);
-  h+='<div class="card"><h3>Найдовші незавершені (WIP aging)</h3><table class="tbl"><thead><tr><th>ВЗ</th><th>Продукція</th><th>Етап</th><th class="num">Днів у роботі</th><th class="num">Σ год</th></tr></thead><tbody>'+
-    (old.map(x=>'<tr data-act="order" data-o="'+esc(x.o.num)+'"><td><b>'+esc(x.o.num)+'</b></td><td class="muted">'+esc(x.o.product||"—")+"</td><td>"+chip(x.o.stage)+'</td><td class="num">'+x.age+'</td><td class="num">'+fmtH(x.o.hours)+"</td></tr>").join("")||'<tr><td colspan="5" class="muted">Немає незавершених з годинами.</td></tr>')+
-    "</tbody></table></div></div>";
-  h+='<div class="grid g2"><div class="card" data-act="extraList" style="cursor:pointer"><h3>🔧 Додаткові роботи (з описом)</h3><div class="v" style="font-size:22px;font-weight:800">'+fmtH(AF.extraH)+' год</div><div class="muted">'+AF.extraWork.length+' записів · клік — перелік</div></div>'+
-    '<div class="card" data-act="noOrderList" style="cursor:pointer"><h3>❓ Без ВЗ / без опису</h3><div class="v" style="font-size:22px;font-weight:800">'+fmtH(AF.noOrderH)+' год</div><div class="muted">'+AF.extraNo.length+' записів · варто рознести по ВЗ</div></div></div>';
-  return h;
-}
-function chartTheme(){if(!window.Chart)return;const cs=getComputedStyle(document.documentElement);Chart.defaults.color=cs.getPropertyValue("--muted").trim();Chart.defaults.borderColor=cs.getPropertyValue("--line").trim();Chart.defaults.font.family="system-ui,sans-serif";}
-function drawDash(){
-  if(!window.Chart)return;chartTheme();
-  const AF=filteredAgg(monthAgg(S.month));
-  const days=[...Array(AF.me.getDate())].map((_,i)=>i+1);
-  _charts.d=new Chart($("chDay"),{type:"bar",data:{labels:days,datasets:[{label:"Години",data:days.map(d=>AF.day.get(d)||0),backgroundColor:days.map(d=>{const w=new Date(AF.ms.getFullYear(),AF.ms.getMonth(),d).getDay();return w===0||w===6?"rgba(148,163,184,.5)":"rgba(99,102,241,.75)";}),borderRadius:4}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}});
-  const sc=CFG.stages.map(s=>AF.orders.filter(o=>o.stage===s[0]).length);
-  const noStage=AF.orders.filter(o=>!o.stage).length;
-  _charts.s=new Chart($("chStage"),{type:"doughnut",data:{labels:[...CFG.stages.map(s=>s[0]),"без етапу"],datasets:[{data:[...sc,noStage],backgroundColor:[...CFG.stages.map(s=>s[1]),"#cbd5e1"],borderWidth:0}]},options:{cutout:"58%",plugins:{legend:{position:"right"}}}});
-  const top=AF.workers.slice().sort((a,b)=>(AF.wTot.get(b)||0)-(AF.wTot.get(a)||0)).slice(0,10);
-  _charts.w=new Chart($("chW"),{type:"bar",data:{labels:top.map(shortW),datasets:[{label:"Години",data:top.map(w=>AF.wTot.get(w)||0),backgroundColor:"rgba(139,92,246,.7)",borderRadius:4}]},options:{indexAxis:"y",plugins:{legend:{display:false}},scales:{x:{beginAtZero:true}}}});
-  const mt=M.months.map(mk=>{let s=0;for(const r of M.time)if(monthKey(r.date)===mk)s+=r.hours;return s;});
-  _charts.t=new Chart($("chTrend"),{type:"line",data:{labels:M.months.map(monthLabel),datasets:[{label:"Години/місяць",data:mt,borderColor:"#6366f1",backgroundColor:"rgba(99,102,241,.15)",fill:true,tension:.3,pointRadius:4}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}});
-}
-/* ---- ВКЛАДКА: ЯКІСТЬ ДАНИХ ---- */
-function rQuality(){
-  const accepted=getAccepted();
-  const visible=M.issues.filter(i=>!accepted.has(issueKey(i)));
-  const n={error:0,warn:0,info:0};visible.forEach(i=>n[i.sev]++);
-  const ic={error:"⛔",warn:"⚠️",info:"ℹ️"},sn={time:"Облік робочого часу",orders:"ВЗ"};
-  let h='<div class="note">Рядки з помилками дат/годин <b>виключені зі звітів</b>: зараз '+M.excluded+" рядк. ("+fmtH(M.excludedH)+' год). Виправте в таблиці за посиланням і натисніть «↻ Оновити». Звіт показує '+fmtH(M.time.reduce((a,r)=>a+r.hours,0))+" год.</div>";
-  if(accepted.size>0){
-    h+='<div class="card" style="background:color-mix(in srgb,var(--ok) 8%,var(--card));border-color:var(--ok)"><h3>✅ Прийнято повідомлень: '+accepted.size+'</h3><p class="muted" style="margin:4px 0">Ці повідомлення приховані. Щоб повернути — натисніть «Показати всі».</p><button class="btn" data-act="showAll">Показати всі</button></div>';
-  }
-  h+='<div class="card"><div class="toolbar"><span class="sev error">⛔ Помилки: '+n.error+'</span><span class="sev warn">⚠️ Попередження: '+n.warn+'</span><span class="sev info">ℹ️ Інфо: '+n.info+"</span></div>";
-  if(visible.length===0){
-    h+='<div class="note" style="background:var(--ok);color:#fff;border-color:var(--ok)">🎉 Всі повідомлення прийнято або помилок немає!</div>';
-  } else {
-    h+='<table class="tbl"><thead><tr><th></th><th>Аркуш</th><th>Рядок</th><th>Повідомлення</th><th>Дії</th></tr></thead><tbody>';
-    visible.forEach(i=>{
-      const canAccept=i.sev!=="error";
-      const col=getColumnForIssue(i);
-      const editLink=i.row?linkCell(i.sheet,i.row,col):"#";
-      h+='<tr><td class="sev '+i.sev+'">'+ic[i.sev]+"</td><td>"+sn[i.sheet]+"</td><td>"+(i.row?'<a href="'+linkSheet(i.sheet,i.row)+'" target="_blank" rel="noopener">№'+i.row+" ↗</a>":"—")+"</td><td>"+esc(i.msg)+"</td><td>";
-      if(canAccept)h+='<button class="btn sm ok" data-act="accept" data-idx="'+M.issues.indexOf(i)+'">✓ Прийняти</button>';
-      if(i.row)h+=' <a href="'+editLink+'" target="_blank" rel="noopener" class="btn sm">✏️ Відредагувати</a>';
-      h+='</td></tr>';
-    });
-    h+="</tbody></table>";
-  }
-  h+="</div>";
-  return h;
-}
-function getColumnForIssue(i){
-  const msg=i.msg.toLowerCase();
-  if(i.sheet==="time"){
-    if(msg.includes("дата"))return"A";
-    if(msg.includes("вз")||msg.includes("замовлен"))return"B";
-    if(msg.includes("працівник"))return"C";
-    if(msg.includes("годин"))return"D";
-    if(msg.includes("дубль"))return"A";
-    if(msg.includes("без вз"))return"B";
-    return"A";
-  }
-  if(i.sheet==="orders"){
-    if(msg.includes("дубль"))return"A";
-    if(msg.includes("продукц"))return"B";
-    if(msg.includes("проєкт"))return"C";
-    if(msg.includes("код"))return"D";
-    if(msg.includes("початк"))return"E";
-    if(msg.includes("завершенн"))return"F";
-    if(msg.includes("етап"))return"G";
-    return"A";
-  }
-  return"A";
-}
-function acceptIssueModal(idx){
-  const i=M.issues[idx];
-  if(!i)return;
-  const consequences={
-    warn:"Це повідомлення зникне з логу, але проблема в таблиці залишиться. Звіт буде формуватися з урахуванням цієї проблеми. Якщо ви не виправите дані в таблиці, це може вплинути на точність звіту.",
-    info:"Це інформаційне повідомлення буде приховано. Воно не впливає на розрахунки, але може бути корисним для контролю якості даних."
-  };
-  openModal("<h2>⚠️ Підтвердження прийняття</h2>"+
-    '<p class="sev '+i.sev+'">'+(i.sev==="warn"?"⚠️ Попередження":"ℹ️ Інформація")+"</p>"+
-    "<p><b>"+esc(i.msg)+"</b></p>"+
-    '<div style="margin:12px 0;padding:10px;background:#fffbeb;border-left:4px solid #f59e0b;border-radius:6px"><b>Наслідки:</b> '+consequences[i.sev]+"</div>"+
-    "<p>Ви впевнені, що хочете прийняти це повідомлення?</p>"+
-    '<p style="margin-top:14px"><button class="btn ok" data-act="confirmAccept" data-idx="'+idx+'">Так, прийняти</button> '+
-    '<button class="btn" data-act="cancelAccept">Скасувати</button></p>');
-}
-/* ---- МОДАЛКИ ---- */
+function heat(v,max){if(!v||!max)return"";return"background:rgba(var(--heat),"+(.09+.8*Math.sqrt(v/max)).toFixed(2)+")";}
+function measure(){document.documentElement.style.setProperty("--topH",$("top").offsetHeight+"px");}
+function emptyState(title,text,actions){return'<div class="empty"><div class="big">🗂️</div><h3>'+esc(title)+"</h3><p>"+esc(text)+"</p><div style='display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px'>"+(actions||"")+"</div></div>";}
+function zeroFilterKeys(){return FKEYS.filter(([k])=>S.sel[k].length===0).map(([k,n])=>n);}
+function filterEmptyBlock(){const z=zeroFilterKeys();
+ if(z.length)return'<div class="card">'+emptyState("Фільтр не містить жодного значення","У «"+z.join("», «")+"» не обрано нічого, тому результат порожній. Оберіть значення або поверніть усі.",
+  z.map(n=>{const k=FKEYS.find(x=>x[1]===n)[0];return'<button class="btn sm pri" type="button" data-act="selAll" data-k="'+k+'">Обрати всі · '+esc(n)+"</button>";}).join("")+'<button class="btn sm" type="button" data-act="reset">Скинути всі фільтри</button>')+"</div>";
+ return'<div class="card">'+emptyState("Нічого не знайдено","За поточною комбінацією фільтрів немає записів у "+monthLabel(S.month)+".",'<button class="btn sm pri" type="button" data-act="reset">Скинути всі фільтри</button>')+"</div>";}
+/* ---------- рендер ---------- */
+function render(){if(!M)return;
+ Object.values(_charts).forEach(c=>{try{c.destroy();}catch(e){}});_charts={};
+ document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab===S.tab));
+ const acc=accepted();
+ const nb=M.issues.filter(i=>i.sev!=="info"&&!acc.has(iKey(i))).length;
+ $("qBadge").classList.toggle("hidden",!nb);$("qBadge").textContent=nb;
+ $("main").innerHTML={report:rReport,orders:rOrders,workers:rWorkers,projects:rProjects,dash:rDash,quality:rQuality}[S.tab]();
+ if(S.tab==="projects")drawPareto();
+ if(S.tab==="dash")drawDash();
+ renderChips();statusText();measure();}
+function statusText(){const t=S.fetchedAt?new Date(S.fetchedAt):null;
+ $("status").innerHTML=(S.demo?"офлайн-знімок · ":S.cached?"кеш · ":"")+(t?fmt(t)+" "+pad(t.getHours())+":"+pad(t.getMinutes()):"")+" · "+M.time.length+" записів"+(M.excluded?" · <span class='sev error'>"+M.excluded+" виключено</span>":"");
+ $("appVersion").textContent="v"+APP_VERSION;}
+/* ---------- панель фільтрів ---------- */
+function msLabel(key){const name=FKEYS.find(k=>k[0]===key)[1],sel=S.sel[key],tot=optsFor(key).length;
+ if(sel.length===0)return name+" · 0";
+ if(sel.length===tot)return name;
+ return name+" · "+sel.length+"/"+tot;}
+function renderFilterBar(){
+ let h='<select id="fMonth" aria-label="Місяць">'+M.months.slice().reverse().map(m=>'<option value="'+m+'"'+(m===S.month?" selected":"")+">"+monthLabel(m)+"</option>").join("")+"</select>";
+ for(const[key,name]of FKEYS){const opts=optsFor(key),sel=S.sel[key];
+  const cls=sel.length===0?" zero":(sel.length<opts.length?" part":"");
+  h+='<div class="ms" data-ms="'+key+'"><button type="button" class="ms-btn'+cls+'" aria-expanded="false">'+esc(msLabel(key))+'</button><div class="ms-dd hidden">'+
+   '<input class="ms-search" type="search" placeholder="Пошук у списку…" aria-label="Пошук"><div class="ms-actions"><button type="button" data-ms-act="all">Обрати всі</button><button type="button" data-ms-act="none">Зняти всі</button></div>'+
+   opts.map(o=>'<label class="ms-opt"><input type="checkbox" data-key="'+key+'" value="'+esc(o.v)+'"'+(sel.includes(o.v)?" checked":"")+'><span class="lb">'+(o.color?'<span class="dot" style="--c:'+o.color+';margin-right:6px"></span>':"")+esc(o.label)+"</span>"+(o.cnt!=null?'<span class="cnt">'+o.cnt+" год</span>":"")+"</label>").join("")+"</div></div>";}
+ h+='<input type="search" id="fQ" placeholder="Пошук: №, продукція, проєкт…" value="'+esc(S.q)+'" aria-label="Пошук">'+
+  '<label class="tgl"><input type="checkbox" id="fCum"'+(S.cum?" checked":"")+"> наростаючою</label>"+
+  '<label class="tgl"><input type="checkbox" id="fAll"'+(S.allWip?" checked":"")+"> + незавершені без годин</label>"+
+  '<button class="btn" type="button" data-act="reset" title="Повернути всі значення у фільтрах">↺ Скинути</button><span class="spacer"></span>'+
+  '<button class="btn" type="button" data-act="saveView">★ Зберегти вигляд</button>'+
+  '<button class="btn" type="button" data-act="xlsx">⬇ XLSX</button><button class="btn" type="button" data-act="csv">⬇ CSV</button><button class="btn" type="button" data-act="print">🖨 Друк</button>';
+ $("fbar").innerHTML=h;}
+function syncMsLabels(){document.querySelectorAll("#fbar .ms").forEach(w=>{const key=w.dataset.ms,btn=w.querySelector(".ms-btn"),tot=w.querySelectorAll("input[type=checkbox]").length;
+ btn.textContent=msLabel(key);btn.classList.toggle("zero",S.sel[key].length===0);btn.classList.toggle("part",S.sel[key].length>0&&S.sel[key].length<tot);});}
+function applyFilters(){for(const[k]of FKEYS)S.allFlag[k]=S.sel[k].length===optsFor(k).length&&optsFor(k).length>0;
+ syncMsLabels();render();}
+function renderChips(){const parts=[];
+ const stLbl=Object.fromEntries(STATUS);
+ for(const[key,name]of FKEYS){if(!narrow(key))continue;
+  if(S.sel[key].length===0){parts.push('<span class="fchip zero">'+name+": нічого не обрано</span>");continue;}
+  for(const v of S.sel[key])parts.push('<span class="fchip">'+name+": "+esc(key==="status"?stLbl[v]:v)+'<button type="button" data-chip-key="'+key+'" data-chip-v="'+esc(v)+'" aria-label="Прибрати">✕</button></span>');}
+ if(S.q.trim())parts.push('<span class="fchip">Пошук: «'+esc(S.q.trim())+'»<button type="button" data-chip-q="1" aria-label="Прибрати">✕</button></span>');
+ if(parts.length)parts.push('<button class="btn sm" type="button" data-act="reset">↺ Скинути все</button>');
+ $("chips").innerHTML=parts.join("");}
+function closeAllMs(){document.querySelectorAll("#fbar .ms-dd").forEach(d=>d.classList.add("hidden"));
+ document.querySelectorAll("#fbar .ms-btn").forEach(b=>{b.classList.remove("open");b.setAttribute("aria-expanded","false");});}
+function resetFilters(){initSel();S.q="";S.cum=false;S.allWip=false;S.qsel.clear();renderFilterBar();render();toast("Фільтри скинуто — показано всі значення");}
+function selectAllKey(k){S.sel[k]=optsFor(k).map(o=>o.v);
+ document.querySelectorAll('#fbar input[data-key="'+k+'"]').forEach(b=>b.checked=true);applyFilters();}
+/* ---------- ЗВІТ ---------- */
+function reportRows(A){const rows=A.orders.map(o=>({o,st:oStat(o,A.mk)}));
+ const k=S.sort.k,d=S.sort.dir;
+ rows.sort((a,b)=>k==="num"?((+a.o.num||0)-(+b.o.num||0))*d:k==="month"?(a.st.inM-b.st.inM)*d:(a.st.cum-b.st.cum)*d);
+ return rows;}
+function rReport(){const A=agg(S.month);
+ if(!A.recs.length&&!A.orders.length)return filterEmptyBlock();
+ const rows=reportRows(A),visW=A.workers;
+ const noSum=visW.reduce((s,w)=>s+(A.noByW.get(w)||0),0);
+ const anyBefore=A.orders.some(o=>oStat(o,A.mk).before>0);
+ const max=Math.max(1,...A.orders.flatMap(o=>visW.map(w=>(A.cell.get(o.num)||new Map()).get(w)||0)));
+ let h='<div class="card">';
+ if(anyNarrow())h+='<div class="note">Фільтри активні: <b>'+fmtH(A.total)+" год</b> із "+fmtH(A.fullTotal)+" год місяця · ВЗ: "+A.orders.length+" · працівників: "+visW.length+'. Панель зверху діє на всі вкладки.</div>';
+ h+='<div class="legend"><span>Години: <span class="heatbar"></span> 0→'+fmtH(max)+'</span><span>⚪ нове · 🔵 перехідне · 🟡 не завершене · 🟢 виготовлено · ⏳ черга</span>'+
+  CFG.stages.map(s=>'<span class="chip" style="--c:'+s[1]+'"><span class="dot"></span>'+s[0]+"</span>").join("")+
+  '<span class="spacer"></span><button class="btn sm" type="button" data-act="colReset" title="Повернути порядок стовпців">↔ Порядок стовпців</button><span>тягніть заголовок працівника, щоб змінити порядок</span></div>';
+ h+='<div class="mxwrap"><table class="mx"><thead><tr><th class="s l0">#</th><th class="s l1">ВЗ</th><th class="s l2">Продукція</th>'+
+  (anyBefore?'<th class="num" title="Години до початку місяця">До міс.</th>':"")+
+  visW.map(w=>'<th class="vh" draggable="true" data-w="'+esc(w)+'" title="'+esc(w)+' — тягніть, щоб переставити">'+esc(shortW(w))+"</th>").join("")+
+  '<th class="s r1 num" data-act="sort" data-k="month" title="Сортувати за годинами місяця">Σ міс.'+(S.sort.k==="month"?(S.sort.dir>0?" ▲":" ▼"):"")+'</th>'+
+  '<th class="s r0 num" data-act="sort" data-k="total" title="Сортувати за сумою всього">Σ всього'+(S.sort.k==="total"?(S.sort.dir>0?" ▲":" ▼"):"")+"</th></tr></thead><tbody>";
+ rows.forEach((r,i)=>{const o=r.o,st=r.st,cm=A.cell.get(o.num)||new Map();
+  h+='<tr><td class="s l0 num">'+(i+1)+'</td><td class="s l1"><span data-act="order" data-o="'+esc(o.num)+'" style="cursor:pointer;font-weight:800">'+esc(o.num)+"</span>"+badges(st)+"</td>"+
+   '<td class="s l2 prod" title="'+esc(o.product+" · "+o.project)+'"><span class="dot" style="--c:'+(STC[o.stage]||"#94a3b8")+';margin-right:5px"></span>'+esc(o.product||"—")+"</td>"+
+   (anyBefore?'<td class="num">'+(st.before?fmtH(st.before):"")+"</td>":"");
+  visW.forEach(w=>{const v=S.f_cum?0:(S.cum?cumCell(o,w,A.mk):(cm.get(w)||0));
+   h+=v?'<td class="cell'+(v/max>.55?" hot":"")+'" data-act="cell" data-o="'+esc(o.num)+'" data-w="'+esc(w)+'" style="'+heat(v,max)+'">'+fmtH(v)+"</td>":'<td class="cell zero">·</td>';});
+  const mSum=visW.reduce((s,w)=>s+(cm.get(w)||0),0);
+  h+='<td class="s r1 num"><b>'+(mSum?fmtH(mSum):"—")+'</b></td><td class="s r0 num">'+(st.cum?fmtH(st.cum):"—")+"</td></tr>";});
+ if(noSum>0){h+='<tr><td class="s l0">—</td><td class="s l1">—</td><td class="s l2 prod" title="Записи табеля без номера замовлення">Без ВЗ / додаткові роботи</td>'+(anyBefore?"<td></td>":"")+
+   visW.map(w=>{const v=A.noByW.get(w)||0;return v?'<td class="cell" data-act="extra" data-w="'+esc(w)+'" style="'+heat(v,max)+'">'+fmtH(v)+"</td>":'<td class="cell zero">·</td>';}).join("")+
+   '<td class="s r1 num"><b>'+fmtH(noSum)+'</b></td><td class="s r0 num">—</td></tr>';}
+ h+='</tbody><tfoot><tr><td class="s l0"></td><td class="s l1"></td><td class="s l2">Разом · ВЗ: '+rows.length+(noSum>0?" + без ВЗ":"")+" · працівників: "+visW.length+"</td>"+(anyBefore?"<td></td>":"")+
+  visW.map(w=>'<td class="num">'+fmtH(A.wTot.get(w)||0)+"</td>").join("")+
+  '<td class="s r1 num">'+fmtH(A.total)+'</td><td class="s r0 num"></td></tr></tfoot></table></div>';
+ if(!rows.length&&noSum<=0)h+='<div style="margin-top:12px">'+emptyState("Порожньо за фільтрами","Немає ВЗ із годинами у цьому місяці за обраними значеннями.",'<button class="btn sm pri" type="button" data-act="reset">Скинути фільтри</button>')+"</div>";
+ return h+"</div>";}
+function cumCell(o,w,mk){let s=0;for(const r of M.time)if(r.order===o.num&&r.worker===w&&monthKey(r.date)<=mk)s+=r.hours;return s;}
+/* ---------- ЗАМОВЛЕННЯ ---------- */
+function rOrders(){const A=agg(S.month);
+ if(!A.orders.length)return filterEmptyBlock();
+ const list=A.orders.map(o=>({o,st:oStat(o,A.mk)})).sort((a,b)=>(+b.o.num||0)-(+a.o.num||0));
+ let h='<div class="card"><div class="note">Картки ВЗ за глобальними фільтрами. Клік по картці — повна картка замовлення. «+ незавершені без годин» додає весь WIP.</div><div class="cards">'+
+  list.map(r=>{const o=r.o,st=r.st,dd=doneDate(o);
+   return'<div class="ocard" style="--c:'+(STC[o.stage]||"#94a3b8")+'" data-act="order" data-o="'+esc(o.num)+'"><div class="row"><span class="t">ВЗ '+esc(o.num)+"</span>"+badges(st)+chip(o.stage)+"</div>"+
+    '<div class="p">'+esc(o.product||"—")+'</div><div class="m">'+esc(o.project)+(o.code?" · "+esc(o.code):"")+"</div>"+
+    '<div class="row"><span class="m">Σ місяць: <b>'+fmtH(st.inM)+'</b> · всього: <b>'+fmtH(o.hours)+"</b></span></div>"+
+    '<div class="m">план: '+fmt(o.start)+" → "+fmt(o.end)+(dd?" · завершено: "+fmt(dd):"")+"</div>"+
+    '<div class="m">'+(o.first?"роботи: "+fmt(o.first)+" → "+fmt(o.last)+" · ":"")+"👷 "+o.workers.size+"</div></div>";}).join("")+"</div></div>";
+ return h;}
+/* ---------- ПРАЦІВНИКИ ---------- */
+function rWorkers(){const A=agg(S.month),ni=normInfo(S.month);
+ if(!A.workers.length)return filterEmptyBlock();
+ const days=new Map(),ords=new Map(),projs=new Map();
+ for(const r of A.recs){
+  if(!days.has(r.worker))days.set(r.worker,new Set());days.get(r.worker).add(r.date.getTime());
+  if(r.order){if(!ords.has(r.worker))ords.set(r.worker,new Set());ords.get(r.worker).add(r.order);
+   const o=M.orders.get(r.order);if(o){if(!projs.has(r.worker))projs.set(r.worker,new Map());const pm=projs.get(r.worker);pm.set(o.project,(pm.get(o.project)||0)+r.hours);}}}
+ const rows=A.workers.map(w=>{const hh=A.wTot.get(w)||0,d=(days.get(w)||new Set()).size;
+  const pm=projs.get(w)||new Map();let top="—",tv=0;for(const[p,v]of pm)if(v>tv){tv=v;top=p;}
+  return{w,h:hh,pct:ni.norm?Math.round(hh/ni.norm*100):0,n:(ords.get(w)||new Set()).size,d,avg:d?hh/d:0,top};}).sort((a,b)=>b.h-a.h);
+ let h='<div class="note">Норма: <b>'+SET.hpd+" год × "+ni.wd+" роб. дні</b> (Пн–Пт), станом на "+fmt(ni.end)+" = <b>"+ni.norm+" год</b>. Повний місяць: "+ni.full+" год. Фільтри зменшують зараховані години. <button class='btn sm' type='button' data-act='method'>ℹ Як рахується</button></div>";
+ h+='<div class="card"><table class="tbl"><thead><tr><th>Працівник</th><th class="num">Год</th><th style="min-width:130px">% норми</th><th class="num">ВЗ</th><th class="num">Днів</th><th class="num">Год/день</th><th>Основний проєкт</th></tr></thead><tbody>'+
+  rows.map(r=>'<tr data-act="worker" data-w="'+esc(r.w)+'"><td><b>'+esc(r.w)+"</b>"+(M.workers.includes(r.w)?"":" ⚠️")+'</td><td class="num"><b>'+fmtH(r.h)+'</b></td><td><div class="bar"><i style="width:'+Math.min(100,r.pct)+'%"></i></div><span class="muted" style="font-size:11px">'+r.pct+'%</span></td><td class="num">'+r.n+'</td><td class="num">'+r.d+'</td><td class="num">'+fmtH(r.avg)+'</td><td class="muted">'+esc(r.top)+"</td></tr>").join("")+
+  "</tbody></table></div>";
+ return h;}
+/* ---------- ПРОЄКТИ ---------- */
+function projAgg(){const A=agg(S.month),pm=new Map();
+ for(const r of A.recs){if(!r.order)continue;const o=M.orders.get(r.order);if(!o)continue;
+  if(!pm.has(o.project))pm.set(o.project,{p:o.project,code:o.code,inM:0,total:0,orders:new Set(),workers:new Set()});
+  const x=pm.get(o.project);x.inM+=r.hours;x.orders.add(o.num);x.workers.add(r.worker);}
+ for(const x of pm.values())for(const n of x.orders)x.total+=(M.orders.get(n)||{hours:0}).hours;
+ return{A,list:[...pm.values()].sort((a,b)=>b.inM-a.inM)};}
+function rProjects(){const{A,list}=projAgg();
+ if(!list.length)return filterEmptyBlock();
+ let h='<div class="card"><h2>Проєкти · '+monthLabel(S.month)+(anyNarrow()?" · за фільтрами":"")+'</h2><table class="tbl"><thead><tr><th>Проєкт</th><th>Код</th><th class="num">ВЗ</th><th class="num">Год за місяць</th><th style="min-width:120px">Частка</th><th class="num">Год всього по цих ВЗ</th><th class="num">👷</th></tr></thead><tbody>'+
+  list.map(x=>'<tr><td><b>'+esc(x.p)+'</b></td><td class="muted">'+esc(x.code)+'</td><td class="num">'+x.orders.size+'</td><td class="num"><b>'+fmtH(x.inM)+'</b></td><td><div class="bar"><i style="width:'+(A.total?Math.round(x.inM/A.total*100):0)+'%"></i></div><span class="muted" style="font-size:11px">'+(A.total?Math.round(x.inM/A.total*100):0)+'%</span></td><td class="num">'+fmtH(x.total)+'</td><td class="num">'+x.workers.size+"</td></tr>").join("")+
+  '</tbody></table></div><div class="card"><h3>Парето: години по проєктах + наростаюча частка</h3><canvas id="chPareto" height="230"></canvas></div>';
+ return h;}
+/* ---------- графіки ---------- */
+function chartTheme(){if(!window.Chart)return;const cs=getComputedStyle(document.documentElement);
+ Chart.defaults.color=cs.getPropertyValue("--muted").trim();Chart.defaults.borderColor=cs.getPropertyValue("--line").trim();Chart.defaults.font.family="system-ui,sans-serif";}
+const barLabels={id:"barLabels",afterDatasetsDraw(c){const m=c.getDatasetMeta(0);if(!m||m.type!=="bar")return;const ctx=c.ctx;ctx.save();ctx.font="700 11px system-ui";ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue("--text").trim();
+ m.data.forEach((el,i)=>{const v=c.data.datasets[0].data[i];if(!v)return;
+  if(c.options.indexAxis==="y"){ctx.textAlign="left";ctx.textBaseline="middle";ctx.fillText(fmtH(v),el.x+6,el.y);}
+  else{ctx.textAlign="center";ctx.textBaseline="bottom";ctx.fillText(fmtH(v),el.x,el.y-4);}});ctx.restore();}};
+const donutCenter={id:"donutCenter",afterDraw(c){if(c.config.type!=="doughnut")return;const t=c.data.datasets[0].data.reduce((a,b)=>a+b,0);
+ const{ctx,chartArea}=c;const x=(chartArea.left+chartArea.right)/2,y=(chartArea.top+chartArea.bottom)/2;ctx.save();ctx.textAlign="center";
+ ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue("--text").trim();ctx.font="800 22px system-ui";ctx.fillText(t,x,y);
+ ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue("--muted").trim();ctx.font="600 11px system-ui";ctx.fillText("ВЗ усього",x,y+16);ctx.restore();}};
+function drawPareto(){if(!window.Chart||!$("chPareto"))return;const{A,list}=projAgg();let acc=0;
+ const cum=list.map(x=>{acc+=x.inM;return A.total?Math.round(acc/A.total*100):0;});chartTheme();
+ _charts.p=new Chart($("chPareto"),{data:{labels:list.map(x=>x.p),datasets:[
+  {type:"bar",label:"Години",data:list.map(x=>x.inM),backgroundColor:list.map((_,i)=>["#4f46e5","#2563eb","#0d9488","#d97706","#db2777","#7c3aed","#16a34a","#94a3b8"][i%8]),borderRadius:6,yAxisID:"y"},
+  {type:"line",label:"Наростаюча частка, %",data:cum,borderColor:"#d97706",backgroundColor:"#d97706",yAxisID:"y2",tension:.3,pointRadius:3}]},
+  options:{responsive:true,layout:{padding:{top:16}},plugins:{legend:{position:"bottom"}},scales:{y:{beginAtZero:true},y2:{position:"right",min:0,max:100,grid:{drawOnChartArea:false}},x:{ticks:{autoSkip:false,maxRotation:60,minRotation:30,font:{size:10}}}}},plugins:[barLabels]});}
+function drawDash(){if(!window.Chart)return;chartTheme();const A=agg(S.month);
+ const days=[...Array(A.me.getDate())].map((_,i)=>i+1);
+ if($("chDay"))_charts.d=new Chart($("chDay"),{type:"bar",data:{labels:days,datasets:[{label:"Години",data:days.map(d=>A.day.get(d)||0),backgroundColor:days.map(d=>{const w=new Date(A.ms.getFullYear(),A.ms.getMonth(),d).getDay();return w===0||w===6?"rgba(148,163,184,.55)":"rgba(79,70,229,.8)";}),borderRadius:4}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}});
+ const pipe=[...M.orders.values()].filter(o=>passOrder(o,S.month));
+ const sc=CFG.stages.map(s=>pipe.filter(o=>o.stage===s[0]).length),noStage=pipe.filter(o=>!o.stage).length;
+ if($("chStage"))_charts.s=new Chart($("chStage"),{type:"doughnut",data:{labels:[...CFG.stages.map(s=>s[0]),"без етапу"],datasets:[{data:[...sc,noStage],backgroundColor:[...CFG.stages.map(s=>s[1]),"#cbd5e1"],borderWidth:0,hoverOffset:8}]},options:{cutout:"62%",plugins:{legend:{position:"right",labels:{boxWidth:10,font:{size:11}}}}},plugins:[donutCenter]});
+ const top=A.workers.slice().sort((a,b)=>(A.wTot.get(b)||0)-(A.wTot.get(a)||0)).slice(0,10);
+ if($("chW"))_charts.w=new Chart($("chW"),{type:"bar",data:{labels:top.map(shortW),datasets:[{label:"Години",data:top.map(w=>A.wTot.get(w)||0),backgroundColor:top.map((_,i)=>["#4f46e5","#2563eb","#0d9488","#d97706","#db2777","#7c3aed","#16a34a","#0ea5e9","#f43f5e","#94a3b8"][i%10]),borderRadius:5}]},options:{indexAxis:"y",layout:{padding:{right:34}},plugins:{legend:{display:false}},scales:{x:{beginAtZero:true}}},plugins:[barLabels]});
+ const mt=M.months.map(mk=>scopeRecords(mk).reduce((s,r)=>s+r.hours,0));
+ if($("chTrend"))_charts.t=new Chart($("chTrend"),{type:"line",data:{labels:M.months.map(monthLabel),datasets:[{label:"Години/місяць",data:mt,borderColor:"#4f46e5",backgroundColor:"rgba(79,70,229,.16)",fill:true,tension:.3,pointRadius:4,pointBackgroundColor:"#4f46e5"}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}});}
+/* ---------- ДАШБОРД ---------- */
+function rDash(){const A=agg(S.month),mk=S.month;
+ const stats=A.orders.map(o=>oStat(o,mk));
+ const doneN=A.orders.filter(o=>{const d=doneDate(o);return d&&monthKey(d)===mk&&(o.byMonth.get(mk)||0)>0;}).length;
+ const pipe=[...M.orders.values()].filter(o=>passOrder(o,mk));
+ const wipAll=pipe.filter(o=>o.stage&&o.stage!==CFG.done&&o.stage!==CFG.queue);
+ const queueAll=pipe.filter(o=>o.stage===CFG.queue);
+ const newN=stats.filter(s=>s.isNew).length,carN=stats.filter(s=>s.carried).length;
+ const cyc=A.orders.filter(o=>o.stage===CFG.done&&o.first&&o.last).map(o=>Math.round((o.last-o.first)/DAY)+1);
+ const avgC=cyc.length?Math.round(cyc.reduce((a,b)=>a+b,0)/cyc.length):0;
+ const kpi=(v,l,c)=>'<div class="kpi" style="--kc:'+c+'"><div class="v">'+v+'</div><div class="l">'+l+"</div></div>";
+ let h='<div class="kpis">'+kpi(fmtH(A.total),"год · "+monthLabel(mk),"#4f46e5")+kpi(A.workers.length,"активних працівників","#2563eb")+kpi(A.orders.length,"ВЗ із годинами","#7c3aed")+kpi(doneN,"виготовлено в місяці","#16a34a")+kpi(newN,"нових ВЗ","#0d9488")+kpi(carN,"перехідних","#0ea5e9")+kpi(wipAll.length,"WIP: в роботі","#d97706")+kpi(queueAll.length,"у черзі","#94a3b8")+(avgC?kpi(avgC+" дн","сер. тривалість робіт","#db2777"):"")+"</div>";
+ if(!A.recs.length)h+=filterEmptyBlock();
+ h+='<div class="grid g2"><div class="card"><h3>Години по днях</h3><canvas id="chDay" height="200"></canvas></div>'+
+  '<div class="card"><h3>Воронка етапів (ВЗ за фільтрами)</h3><canvas id="chStage" height="200"></canvas></div>'+
+  '<div class="card"><h3>Топ працівників за годинами</h3><canvas id="chW" height="220"></canvas></div>'+
+  '<div class="card"><h3>Динаміка по місяцях (за фільтрами)</h3><canvas id="chTrend" height="220"></canvas></div></div>';
+ const maxD=Math.max(1,...A.day.values()),off=(A.ms.getDay()+6)%7;
+ let cal='<div class="cal">'+["Пн","Вт","Ср","Чт","Пт","Сб","Нд"].map(d=>'<div style="text-align:center;font-size:11px;color:var(--muted)">'+d+"</div>").join("");
+ for(let i=0;i<off;i++)cal+="<div></div>";
+ for(let d=1;d<=A.me.getDate();d++){const v=A.day.get(d)||0,wd=new Date(A.ms.getFullYear(),A.ms.getMonth(),d).getDay(),we=wd===0||wd===6;
+  cal+='<div class="d'+(we?" we":"")+'" title="'+pad(d)+"."+pad(A.ms.getMonth()+1)+" — "+fmtH(v)+' год" style="'+heat(v,maxD)+(v/maxD>.55?";color:#fff":"")+'">'+d+"</div>";}
+ h+='<div class="grid g2"><div class="card"><h3>Календар завантаження</h3>'+cal+"</div>";
+ const latest=M.months[M.months.length-1],ref=(mk===latest&&M.maxDate)?M.maxDate:A.me;
+ const old=wipAll.filter(o=>o.first).map(o=>({o,age:Math.floor((ref-o.first)/DAY)})).sort((a,b)=>b.age-a.age).slice(0,8);
+ h+='<div class="card"><h3>Найдовші незавершені (WIP aging)</h3><table class="tbl"><thead><tr><th>ВЗ</th><th>Продукція</th><th>Етап</th><th class="num">Днів</th><th class="num">Σ год</th></tr></thead><tbody>'+
+  (old.map(x=>'<tr data-act="order" data-o="'+esc(x.o.num)+'"><td><b>'+esc(x.o.num)+'</b></td><td class="muted">'+esc(x.o.product||"—")+"</td><td>"+chip(x.o.stage)+'</td><td class="num">'+x.age+'</td><td class="num">'+fmtH(x.o.hours)+"</td></tr>").join("")||'<tr><td colspan="5" class="muted">Немає незавершених з годинами.</td></tr>')+"</tbody></table></div></div>";
+ h+='<div class="grid g2"><div class="card" data-act="extraList" style="cursor:pointer"><h3>🔧 Додаткові роботи (з описом)</h3><div style="font-size:22px;font-weight:800">'+fmtH(A.extraH)+' год</div><div class="muted">'+A.extraWork.length+' записів · клік — перелік</div></div>'+
+  '<div class="card" data-act="noOrderList" style="cursor:pointer"><h3>❓ Без ВЗ / без опису</h3><div style="font-size:22px;font-weight:800">'+fmtH(A.noOrderH)+' год</div><div class="muted">'+A.extraNo.length+' записів · варто рознести по ВЗ</div></div></div>';
+ return h;}
+/* ---------- ЯКІСТЬ ДАНИХ ---------- */
+function issueVisible(i){
+ if(narrow("worker")){
+  if(i.worker){if(!S.sel.worker.includes(i.worker))return false;}
+  else if(i.order){const o=M.orders.get(i.order);if(!o||![...o.workers].some(w=>S.sel.worker.includes(w)))return false;}
+  else return false;}
+ if(narrow("project")||narrow("stage")||narrow("status")){
+  if(!i.order)return false;const o=M.orders.get(i.order);if(!o||!passOrder(o,S.month))return false;}
+ if(S.q.trim()){const q=S.q.trim().toLowerCase();if(!(i.msg+" "+i.worker+" "+i.order).toLowerCase().includes(q))return false;}
+ return true;}
+function rQuality(){const acc=accepted();
+ const all=M.issues.filter(issueVisible);
+ const visible=all.filter(i=>!acc.has(iKey(i)));
+ const hidden=all.filter(i=>acc.has(iKey(i)));
+ const n={error:0,warn:0,info:0};visible.forEach(i=>n[i.sev]++);
+ const ic={error:"⛔",warn:"⚠️",info:"ℹ️"},sn={time:"Облік робочого часу",orders:"ВЗ"};
+ const selKeys=[...S.qsel].filter(k=>visible.some(i=>iKey(i)===k));
+ let h='<div class="note">Виключено зі звітів через помилки: <b>'+M.excluded+" рядк. ("+fmtH(M.excludedH)+" год)</b>. Звіт показує "+fmtH(M.time.reduce((a,r)=>a+r.hours,0))+" год. Виправте в таблиці → «↻ Оновити».</div>";
+ if(anyNarrow())h+='<div class="note warn">Журнал відфільтровано глобальними фільтрами: показано '+all.length+" із "+M.issues.length+' записів. <button class="btn sm" type="button" data-act="reset">Показати весь журнал</button></div>';
+ const needG=["orders","workers"].some(k=>gidOf(k)==null);
+ if(needG)h+='<div class="note warn">Щоб «✏️ Редагувати» відкривало точну клітинку потрібного аркуша, вкажіть <b>gid</b> аркушів «ВЗ» і «Працівники» у <button class="btn sm" type="button" data-act="settings">⚙️ Налаштуваннях</button> — відкрийте аркуш у таблиці й скопіюйте число після <span class="addr">#gid=</span> з адреси. Адресу клітинки також можна скопіювати кнопкою ⧉.</div>';
+ h+='<div class="card"><div class="legend"><span class="sev error">⛔ Помилки: '+n.error+'</span><span class="sev warn">⚠️ Попередження: '+n.warn+'</span><span class="sev info">ℹ️ Інфо: '+n.info+"</span><span class='spacer'></span>"+
+  '<button class="btn sm" type="button" data-act="qselAll">Вибрати всі видимі</button><button class="btn sm" type="button" data-act="qselNone">Зняти вибір</button>'+
+  '<button class="btn sm ok" type="button" data-act="acceptBulk"'+(selKeys.length?"":" disabled")+'>✓ Прийняти вибрані ('+selKeys.length+")</button>"+
+  '<button class="btn sm" type="button" data-act="toggleAccepted">'+(S.showAccepted?"Сховати прийняті":"Показати прийняті ("+hidden.length+")")+"</button></div>";
+ if(!visible.length&&!hidden.length)h+='<div class="note ok">🎉 За поточними фільтрами зауважень немає.</div>';
+ else{
+  h+='<table class="tbl"><thead><tr><th style="width:28px"></th><th></th><th>Аркуш</th><th>Клітинка</th><th>Повідомлення</th><th style="width:210px">Дії</th></tr></thead><tbody>';
+  const rowHtml=(i,isAcc)=>{const k=iKey(i),addr=i.row?(i.col||"A")+i.row:null;
+   return'<tr><td>'+(isAcc?"":'<input type="checkbox" data-qsel="'+esc(k)+'"'+(S.qsel.has(k)?" checked":"")+' aria-label="Вибрати">')+'</td><td class="sev '+i.sev+'">'+ic[i.sev]+"</td><td>"+sn[i.sheet]+"</td><td>"+
+    (addr?'<a href="'+cellUrl(i.sheet,i.col,i.row)+'" target="_blank" rel="noopener" class="addr" title="'+esc(a1(i.sheet,i.col,i.row))+'">'+addr+" ↗</a>":"—")+"</td><td>"+esc(i.msg)+"</td><td style='white-space:nowrap'>"+
+    (isAcc?'<button class="btn sm" type="button" data-act="unaccept" data-k="'+esc(k)+'">↩ Повернути</button>':
+     (i.sev!=="error"?'<button class="btn sm ok" type="button" data-act="accept" data-k="'+esc(k)+'">✓ Прийняти</button>':""))+
+    (i.row?' <a href="'+cellUrl(i.sheet,i.col,i.row)+'" target="_blank" rel="noopener" class="btn sm">✏️ Редагувати</a> <button class="btn sm" type="button" data-act="copyAddr" data-a="'+esc(a1(i.sheet,i.col,i.row))+'" title="Скопіювати адресу клітинки">⧉</button>':"")+
+    "</td></tr>";};
+  visible.forEach(i=>h+=rowHtml(i,false));
+  if(S.showAccepted&&hidden.length){h+='<tr><td colspan="6" style="background:var(--surf);font-weight:700;color:var(--muted)">Прийняті (приховані з логу): '+hidden.length+"</td></tr>";
+   hidden.forEach(i=>h+=rowHtml(i,true));}
+  h+="</tbody></table>";}
+ return h+"</div>";}
+function findIssue(k){return M.issues.find(i=>iKey(i)===k);}
+function acceptKeys(keys){const acc=accepted();const added=[];
+ keys.forEach(k=>{if(!acc.has(k)){acc.add(k);added.push(k);}});
+ if(!added.length)return 0;
+ setAccepted(acc);_undo={type:"accept",keys:added};S.qsel.clear();return added.length;}
+function undoLast(){if(!_undo)return;
+ if(_undo.type==="accept"){const acc=accepted();_undo.keys.forEach(k=>acc.delete(k));setAccepted(acc);toast("Прийняття скасовано");}
+ else if(_undo.type==="view"){const v=getViews();v.splice(Math.min(_undo.index,v.length),0,_undo.view);setViews(v);toast("Вигляд відновлено");viewsDrawer();}
+ _undo=null;render();}
+function confirmAccept(keys){const list=keys.map(findIssue).filter(Boolean);if(!list.length)return;
+ const warns=list.filter(i=>i.sev==="warn").length,infos=list.filter(i=>i.sev==="info").length;
+ openModal("<h2>⚠️ Підтвердження прийняття</h2><p>Ви приймаєте <b>"+list.length+"</b> "+(list.length===1?"повідомлення":"повідомлень")+" (⚠️ "+warns+" · ℹ️ "+infos+").</p>"+
+  '<div style="max-height:180px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:8px;margin:10px 0">'+list.slice(0,40).map(i=>'<div style="font-size:12.5px;padding:3px 0">'+(i.sev==="warn"?"⚠️":"ℹ️")+" "+esc(i.msg)+"</div>").join("")+(list.length>40?'<div class="muted">…та ще '+(list.length-40)+"</div>":"")+"</div>"+
+  '<div class="note warn" style="margin:0 0 12px"><div><b>Наслідки:</b> повідомлення зникнуть з логу, але <b>проблеми в таблиці залишаться</b>. Звіт і далі рахуватиметься з цими даними: години можуть бути віднесені не на те ВЗ, етап може не відповідати реальності, а підсумки — відрізнятись від фактичного стану виробництва. Прийняття зберігається лише у вашому браузері й не впливає на інших користувачів.</div></div>'+
+  '<p style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ok" type="button" data-act="confirmAcceptKeys" data-keys="'+esc(JSON.stringify(keys))+'">Так, прийняти</button> <button class="btn" type="button" data-act="closeModal">Скасувати</button></p>');}
+/* ---------- шторка / модалка ---------- */
+function openDrawer(title,html){$("drawerTitle").textContent=title;$("drawerBody").innerHTML=html;$("drawer").classList.add("on");$("scrim").classList.add("on");}
+function closeDrawer(){$("drawer").classList.remove("on");$("scrim").classList.remove("on");}
 function openModal(html){$("modalBody").innerHTML=html;$("modalWrap").classList.remove("hidden");}
 function closeModal(){$("modalWrap").classList.add("hidden");}
-function journalTable(rows){
-  return'<table class="tbl"><thead><tr><th>Дата</th><th class="num">Год</th><th>Додаткові роботи</th><th>Примітка</th><th>Рядок</th></tr></thead><tbody>'+
-    rows.map(r=>'<tr><td>'+fmt(r.date)+'</td><td class="num"><b>'+fmtH(r.hours)+"</b></td><td>"+esc(r.extra||"—")+"</td><td>"+esc(r.note||"—")+'</td><td><a href="'+linkSheet("time",r.row)+'" target="_blank" rel="noopener">'+r.row+" ↗</a></td></tr>").join("")+"</tbody></table>";
-}
-function cellModal(num,w){
-  const A=monthAgg(S.month),rows=M.time.filter(r=>r.order===num&&r.worker===w&&r.date>=A.ms&&r.date<=A.me).sort((a,b)=>a.date-b.date);
-  const s=rows.reduce((a,r)=>a+r.hours,0);
-  openModal("<h2>ВЗ "+esc(num)+" · "+esc(w)+"</h2><p class='muted'>"+monthLabel(S.month)+" · разом <b>"+fmtH(s)+" год</b></p>"+journalTable(rows));
-}
-function orderModal(num){
-  const o=M.orders.get(num);if(!o)return;const st=oStat(o,S.month),dd=doneDate(o);
-  let h="<h2>ВЗ "+esc(o.num)+" "+badges(st)+"</h2><p><b>"+esc(o.product||"—")+"</b><br><span class='muted'>"+esc(o.project)+(o.code?" · "+esc(o.code):"")+"</span></p><p>"+chip(o.stage)+
-    ' <span class="muted">план: '+fmt(o.start)+" → "+fmt(o.end)+(dd?" · завершення: "+fmt(dd)+(o.factEnd?" (факт)":" (за останніми годинами)"):"")+"</span></p>";
-  h+='<div class="kpis"><div class="kpi"><div class="v">'+fmtH(st.inM)+'</div><div class="l">год за '+monthLabel(S.month)+'</div></div><div class="kpi"><div class="v">'+fmtH(st.before)+'</div><div class="l">год до місяця</div></div><div class="kpi"><div class="v">'+fmtH(o.hours)+'</div><div class="l">год всього</div></div></div>';
-  const ws=[...o.byWorker.entries()].sort((a,b)=>b[1]-a[1]);const mx=ws.length?ws[0][1]:1;
-  h+="<h3>Хто робив (весь час)</h3><table class='tbl'><tbody>"+ws.map(x=>'<tr><td>'+esc(x[0])+'</td><td style="width:40%"><div class="bar"><i style="width:'+Math.round(x[1]/mx*100)+'%"></i></div></td><td class="num"><b>'+fmtH(x[1])+"</b></td></tr>").join("")+"</tbody></table>";
-  const ms=[...o.byMonth.entries()].sort();
-  if(ms.length)h+="<h3>По місяцях</h3><p>"+ms.map(x=>monthLabel(x[0])+": <b>"+fmtH(x[1])+"</b>").join(" · ")+"</p>";
-  const last=M.time.filter(r=>r.order===num).sort((a,b)=>b.date-a.date||b.row-a.row).slice(0,12);
-  if(last.length)h+="<h3>Останні записи</h3>"+journalTable(last);
-  h+="<p>"+(o.row?'<a href="'+linkSheet("orders",o.row)+'" target="_blank" rel="noopener">Відкрити у ВЗ ↗</a>':"⚠️ Цього номера немає у листі ВЗ")+"</p>";
-  openModal(h);
-}
-function workerModal(w){
-  const A=monthAgg(S.month),ni=normInfo(S.month);
-  const rows=M.time.filter(r=>r.worker===w&&r.date>=A.ms&&r.date<=A.me);
-  const byO=new Map();rows.forEach(r=>{const k=r.order||"—";byO.set(k,(byO.get(k)||0)+r.hours);});
-  const maxD=Math.max(1,...A.day.values());
-  let h="<h2>"+esc(w)+"</h2><p class='muted'>"+monthLabel(S.month)+": <b>"+fmtH(A.wTot.get(w)||0)+" год</b> · "+(ni.norm?Math.round((A.wTot.get(w)||0)/ni.norm*100):0)+"% норми ("+ni.norm+" год на "+fmt(ni.end)+")</p>";
-  h+='<div class="cal" style="max-width:360px">';
-  const off=(A.ms.getDay()+6)%7;for(let i=0;i<off;i++)h+="<div></div>";
-  for(let d=1;d<=A.me.getDate();d++){let v=0;rows.forEach(r=>{if(r.date.getDate()===d)v+=r.hours;});
-    h+='<div class="d" title="'+pad(d)+"."+pad(A.ms.getMonth()+1)+": "+fmtH(v)+' год" style="'+heat(v,maxD)+(v/maxD>.55?";color:#fff":"")+'">'+d+"</div>";}
-  h+="</div><h3 style='margin-top:12px'>По замовленнях</h3><table class='tbl'><tbody>"+[...byO.entries()].sort((a,b)=>b[1]-a[1]).map(x=>'<tr><td>'+(x[0]==="—"?"Без ВЗ":"ВЗ "+esc(x[0]))+'</td><td class="num"><b>'+fmtH(x[1])+"</b></td></tr>").join("")+"</tbody></table>";
-  openModal(h);
-}
-function methodModal(){
-  const ni=normInfo(S.month);
-  openModal("<h2>ℹ Як усе рахується</h2>"+
-  "<h3>Матриця</h3><p>Клітинка — години працівника по ВЗ за вибраний місяць. «До міс.» — сума годин до 1-го числа. «Σ всього» — наростаючою з початку обліку до кінця вибраного місяця. Перемикач «наростаючою» показує в клітинках суму до кінця місяця замість місячної.</p>"+
-  "<h3>Статуси</h3><p>⚪ нове — перші години по ВЗ припали на цей місяць; 🔵 перехідне — є години до початку місяця; 🟡 не завершене — етап не «Виготовлено»; 🟢 виготовлено — етап «Виготовлено»; ⏳ черга — етап «Черга».</p>"+
-  "<h3>Завершення</h3><p>Місяць завершення = місяць останніх витрачених годин по ВЗ. Якщо додасте у лист ВЗ стовпець <b>H «Факт. завершення»</b> — він використовується автоматично. Для ВЗ без годин — планова дата завершення.</p>"+
-  "<h3>Норма працівника</h3><p>"+SET.hpd+" год × робочі дні (Пн–Пт"+(SET.holidays.length?", мінус свята зі списку в ⚙️":"")+"). Для поточного місяця норма рахується <b>до дати останнього запису в табелі</b>, а не до кінця місяця: зараз "+SET.hpd+" × "+ni.wd+" = <b>"+ni.norm+" год</b> (станом на "+fmt(ni.end)+"); повний місяць — "+ni.full+" год. Відпустки та лікарняні не враховуються.</p>"+
-  "<h3>Фільтри</h3><p>Панель фільтрів (місяць, проєкт, етап, статус, працівник, пошук) спільна для всіх вкладок і впливає на всі показники: матрицю, замовлення, працівників, проєкти, дашборд.</p>"+
-  "<h3>Додаткові роботи</h3><p>Рядки без № ВЗ потрапляють в окремий рядок матриці «Без ВЗ / додаткові». Якщо в рядку є і ВЗ, і опис додаткових робіт — години йдуть у ВЗ, а опис видно в розшифровці клітинки.</p>"+
-  "<h3>Виключення</h3><p>Рядки з невірною датою (поза "+CFG.yMin+"–"+CFG.yMax+") або некоректними годинами не входять у звіти — див. вкладку «Якість даних».</p>");
-}
-function settingsModal(){
-  const hol=SET.holidays.map(t=>fmt(new Date(t))).join("\n");
-  openModal("<h2>⚙️ Налаштування норми</h2><p class='muted'>Зберігаються у вашому браузері, на дані таблиці не впливають.</p>"+
+function journalTable(rows){return'<table class="tbl"><thead><tr><th>Дата</th><th class="num">Год</th><th>Додаткові роботи</th><th>Примітка</th><th>Рядок</th></tr></thead><tbody>'+
+ rows.map(r=>'<tr><td>'+fmt(r.date)+'</td><td class="num"><b>'+fmtH(r.hours)+"</b></td><td>"+esc(r.extra||"—")+"</td><td>"+esc(r.note||"—")+'</td><td><a href="'+cellUrl("time","A",r.row)+'" target="_blank" rel="noopener">'+r.row+" ↗</a></td></tr>").join("")+"</tbody></table>";}
+function cellDrawer(num,w){const A=agg(S.month);
+ const rows=A.recs.filter(r=>r.order===num&&r.worker===w).sort((a,b)=>a.date-b.date);
+ openDrawer("ВЗ "+num+" · "+w,"<p class='muted'>"+monthLabel(S.month)+" · разом <b>"+fmtH(rows.reduce((a,r)=>a+r.hours,0))+" год</b></p>"+journalTable(rows));}
+function orderDrawer(num){const o=M.orders.get(num);if(!o)return;const st=oStat(o,S.month),dd=doneDate(o);
+ let h="<p><b>"+esc(o.product||"—")+"</b><br><span class='muted'>"+esc(o.project)+(o.code?" · "+esc(o.code):"")+"</span></p><p>"+chip(o.stage)+" "+badges(st)+
+  ' <span class="muted">план: '+fmt(o.start)+" → "+fmt(o.end)+(dd?" · завершення: "+fmt(dd)+(o.factEnd?" (факт)":" (за останніми годинами)"):"")+"</span></p>";
+ h+='<div class="kpis"><div class="kpi" style="--kc:var(--acc)"><div class="v">'+fmtH(st.inM)+'</div><div class="l">год за '+monthLabel(S.month)+'</div></div><div class="kpi" style="--kc:var(--blue)"><div class="v">'+fmtH(st.before)+'</div><div class="l">год до місяця</div></div><div class="kpi" style="--kc:var(--teal)"><div class="v">'+fmtH(o.hours)+'</div><div class="l">год всього</div></div></div>';
+ const ws=[...o.byWorker.entries()].sort((a,b)=>b[1]-a[1]),mx=ws.length?ws[0][1]:1;
+ h+="<h3>Хто робив (весь час)</h3><table class='tbl'><tbody>"+ws.map(x=>'<tr data-act="worker" data-w="'+esc(x[0])+'"><td>'+esc(x[0])+'</td><td style="width:38%"><div class="bar"><i style="width:'+Math.round(x[1]/mx*100)+'%"></i></div></td><td class="num"><b>'+fmtH(x[1])+"</b></td></tr>").join("")+"</tbody></table>";
+ const ms=[...o.byMonth.entries()].sort();
+ if(ms.length)h+="<h3>По місяцях</h3><p>"+ms.map(x=>monthLabel(x[0])+": <b>"+fmtH(x[1])+"</b>").join(" · ")+"</p>";
+ const last=M.time.filter(r=>r.order===num).sort((a,b)=>b.date-a.date||b.row-a.row).slice(0,12);
+ if(last.length)h+="<h3>Останні записи</h3>"+journalTable(last);
+ h+="<p>"+(o.row?'<a class="btn" href="'+cellUrl("orders","A",o.row)+'" target="_blank" rel="noopener">✏️ Відкрити у ВЗ ↗</a>':"⚠️ Цього номера немає у листі ВЗ")+"</p>";
+ openDrawer("ВЗ "+o.num,h);}
+function workerDrawer(w){const A=agg(S.month),ni=normInfo(S.month);
+ const rows=A.recs.filter(r=>r.worker===w),byO=new Map(),dayW=new Map();
+ rows.forEach(r=>{const k=r.order||"—";byO.set(k,(byO.get(k)||0)+r.hours);dayW.set(r.date.getDate(),(dayW.get(r.date.getDate())||0)+r.hours);});
+ const maxD=Math.max(1,...dayW.values());
+ let h="<p class='muted'>"+monthLabel(S.month)+": <b>"+fmtH(A.wTot.get(w)||0)+" год</b> · "+(ni.norm?Math.round((A.wTot.get(w)||0)/ni.norm*100):0)+"% норми ("+ni.norm+" год на "+fmt(ni.end)+")</p><div class='cal'>";
+ const off=(A.ms.getDay()+6)%7;for(let i=0;i<off;i++)h+="<div></div>";
+ for(let d=1;d<=A.me.getDate();d++){const v=dayW.get(d)||0;h+='<div class="d" title="'+pad(d)+"."+pad(A.ms.getMonth()+1)+": "+fmtH(v)+' год" style="'+heat(v,maxD)+(v/maxD>.55?";color:#fff":"")+'">'+d+"</div>";}
+ h+="</div><h3 style='margin-top:14px'>По замовленнях</h3><table class='tbl'><tbody>"+[...byO.entries()].sort((a,b)=>b[1]-a[1]).map(x=>'<tr'+(x[0]!=="—"?' data-act="order" data-o="'+esc(x[0])+'"':"")+'><td>'+(x[0]==="—"?"Без ВЗ":"ВЗ "+esc(x[0]))+'</td><td class="num"><b>'+fmtH(x[1])+"</b></td></tr>").join("")+"</tbody></table>";
+ openDrawer(w,h);}
+function viewsDrawer(){const v=getViews();
+ let h='<p class="muted">Вигляд зберігає місяць, усі фільтри, пошук і порядок стовпців. Перетягуйте за ⠿, щоб змінити порядок.</p>'+
+  '<p><button class="btn pri" type="button" data-act="saveView">★ Зберегти поточний вигляд</button></p>';
+ if(!v.length)h+='<div class="empty"><div class="big">★</div><h3>Ще немає збережених виглядів</h3><p>Налаштуйте фільтри й збережіть комбінацію, щоб повертатись до неї в один клік.</p></div>';
+ else h+=v.map((x,i)=>'<div class="vitem" draggable="true" data-vi="'+i+'"><span class="h">⠿</span><span class="n">'+esc(x.name)+'<div class="d">'+esc(monthLabel(x.month))+" · "+esc(x.summary||"")+'</div></span><button class="btn sm pri" type="button" data-act="applyView" data-i="'+i+'">Застосувати</button><button class="btn sm danger" type="button" data-act="delView" data-i="'+i+'">✕</button></div>').join("");
+ openDrawer("Збережені вигляди",h);}
+function saveViewModal(){const def=monthLabel(S.month)+(anyNarrow()?" · фільтр":"");
+ openModal("<h2>★ Зберегти вигляд</h2><p class='muted'>Зберігається у вашому браузері.</p><p>Назва:<br><input type='text' id='vName' value='"+esc(def)+"' maxlength='60'></p>"+
+  "<p style='margin-top:14px'><button class='btn pri' type='button' data-act='doSaveView'>Зберегти</button> <button class='btn' type='button' data-act='closeModal'>Скасувати</button></p>");
+ setTimeout(()=>{const el=$("vName");if(el){el.focus();el.select();}},30);}
+function viewSummary(){const p=[];for(const[k,n]of FKEYS)if(narrow(k))p.push(n+": "+(S.sel[k].length||"0"));if(S.q.trim())p.push("пошук");return p.join(" · ")||"без фільтрів";}
+function doSaveView(){const name=($("vName").value||"").trim()||monthLabel(S.month);
+ const v=getViews();v.push({name,month:S.month,sel:JSON.parse(JSON.stringify(S.sel)),q:S.q,cum:S.cum,allWip:S.allWip,colOrder:(SET.colOrder||[]).slice(),summary:viewSummary()});
+ setViews(v);closeModal();toast("Вигляд «"+name+"» збережено");viewsDrawer();}
+function applyView(i){const x=getViews()[i];if(!x)return;
+ if(M.months.includes(x.month))S.month=x.month;
+ SET.colOrder=(x.colOrder||[]).slice();store.set("vz_set",SET);
+ S.q=x.q||"";S.cum=!!x.cum;S.allWip=!!x.allWip;S.qsel.clear();
+ for(const[k]of FKEYS){const o=optsFor(k).map(y=>y.v);const sel=(x.sel&&x.sel[k]||[]).filter(v=>o.includes(v));
+  S.sel[k]=sel.length?sel:(x.sel&&x.sel[k]&&x.sel[k].length===0?[]:o);
+  S.allFlag[k]=S.sel[k].length===o.length&&o.length>0;}
+ renderFilterBar();render();closeDrawer();toast("Вигляд «"+x.name+"» застосовано");}
+function delView(i){const v=getViews();const x=v[i];if(!x)return;_undo={type:"view",view:x,index:i};v.splice(i,1);setViews(v);viewsDrawer();toast("Вигляд «"+x.name+"» видалено","Скасувати",undoLast);}
+function methodModal(){const ni=normInfo(S.month);
+ openModal("<h2>ℹ Як усе рахується</h2><h3>Фільтри</h3><p>У кожному списку обрані значення = те, що показується. За замовчуванням обрано всі. Зніміть частину — залишаться лише обрані. Зніміть усі — результат порожній. Фільтри діють на всі вкладки, включно з журналом якості.</p><h3>Без ВЗ / додаткові роботи</h3><p>Рядок показується лише тоді, коли записи без ВЗ проходять фільтри: якщо звузити проєкт, етап або статус — рядок приховується, бо такі записи не належать жодному ВЗ.</p><h3>Матриця</h3><p>Клітинка — години працівника по ВЗ за місяць. «До міс.» — години до 1-го числа. «Σ всього» — наростаючою до кінця місяця.</p><h3>Статуси</h3><p>⚪ нове · 🔵 перехідне · 🟡 не завершене · 🟢 виготовлено · ⏳ черга. Етапи: "+CFG.stages.map(s=>s[0]).join(" → ")+".</p><h3>Норма</h3><p>"+SET.hpd+" год × робочі дні (Пн–Пт"+(SET.holidays.length?", мінус свята":"")+"). Для поточного місяця — до дати останнього запису: "+SET.hpd+" × "+ni.wd+" = <b>"+ni.norm+" год</b> (на "+fmt(ni.end)+"); повний місяць — "+ni.full+" год.</p><h3>Виключення</h3><p>Рядки з невірною датою (поза "+CFG.yMin+"–"+CFG.yMax+") або годинами не входять у звіти.</p>");}
+function settingsModal(){const hol=SET.holidays.map(t=>fmt(new Date(t))).join("\n"),g=SET.gids||{};
+ openModal("<h2>⚙️ Налаштування</h2><p class='muted'>Зберігаються у вашому браузері, на дані таблиці не впливають.</p>"+
   "<p>Годин на день:<br><input type='number' id='setHpd' min='1' max='24' step='0.5' value='"+SET.hpd+"'></p>"+
-  "<p>Святкові/неробочі дати (по одній у рядку, дд.мм.рррр):<br><textarea id='setHol' rows='4' placeholder='25.12.2026'>"+esc(hol)+"</textarea></p>"+
-  "<p><button class='btn pri' data-act='saveSet'>Зберегти</button></p>");
-}
-function listModal(kind){
-  const A=monthAgg(S.month);
-  const rows=(kind==="extra"?A.extraWork:A.extraNo).slice().sort((a,b)=>a.date-b.date);
-  openModal("<h2>"+(kind==="extra"?"🔧 Додаткові роботи (з описом)":"❓ Записи без ВЗ")+" · "+monthLabel(S.month)+"</h2>"+
+  "<p>Святкові/неробочі дати (дд.мм.рррр, по одній у рядку):<br><textarea id='setHol' rows='3' placeholder='25.12.2026'>"+esc(hol)+"</textarea></p>"+
+  "<h3>Калібрування посилань «Редагувати»</h3><p class='muted'>Відкрийте потрібний аркуш у Google-таблиці й скопіюйте число після <span class='addr'>#gid=</span> з адресного рядка. Без gid застосунок відкриває клітинку за назвою аркуша, що працює не в усіх браузерах.</p>"+
+  "<p>Облік робочого часу:<br><input type='text' id='gidTime' value='"+esc(g.time??CFG.gids.time??"")+"'></p>"+
+  "<p>Працівники:<br><input type='text' id='gidWorkers' value='"+esc(g.workers??"")+"' placeholder='напр. 123456789'></p>"+
+  "<p>ВЗ:<br><input type='text' id='gidOrders' value='"+esc(g.orders??"")+"' placeholder='напр. 987654321'></p>"+
+  "<p style='display:flex;gap:8px;flex-wrap:wrap'><button class='btn pri' type='button' data-act='saveSet'>Зберегти</button><button class='btn' type='button' data-act='closeModal'>Скасувати</button></p>");}
+function listModal(kind){const A=agg(S.month);
+ const rows=(kind==="extra"?A.extraWork:A.extraNo).slice().sort((a,b)=>a.date-b.date);
+ openDrawer(kind==="extra"?"Додаткові роботи (з описом)":"Записи без ВЗ","<p class='muted'>"+monthLabel(S.month)+" · "+rows.length+" записів · "+fmtH(rows.reduce((a,r)=>a+r.hours,0))+" год</p>"+
   "<table class='tbl'><thead><tr><th>Дата</th><th>Працівник</th><th>ВЗ</th><th class='num'>Год</th><th>Опис</th></tr></thead><tbody>"+
-  rows.map(r=>"<tr><td>"+fmt(r.date)+"</td><td>"+esc(r.worker)+"</td><td>"+esc(r.order||"—")+'</td><td class="num"><b>'+fmtH(r.hours)+"</b></td><td>"+esc(r.extra||"—")+"</td></tr>").join("")+"</tbody></table>");
-}
-/* ---- ЕКСПОРТ ---- */
-function exportAoa(){
-  const AF=filteredAgg(monthAgg(S.month)),rows=reportRows(AF);
-  const head=["№","ВЗ","Продукція","Проєкт","Етап","Статус","До місяця",...AF.workers,"Разом за місяць","Всього (наростаючою)"];
-  const aoa=[["Відпрацювання годин — "+monthLabel(AF.mk)],["Сформовано: "+fmt(new Date())+" · джерело: Google Sheets"],[],head];
-  rows.forEach((r,i)=>{const o=r.o,st=r.st,cm=AF.cell.get(o.num)||new Map();
-    const stx=[st.isNew?"нове":"",st.carried?"перехідне":"",st.done?"виготовлено":st.queue?"черга":"не завершене"].filter(Boolean).join(", ");
-    aoa.push([i+1,o.num,o.product,o.project,o.stage||"—",stx,st.before||"",...AF.workers.map(w=>cm.get(w)||""),st.inM||"",st.cum||""]);});
-  aoa.push(["","—","Без ВЗ / додаткові роботи","","","","",...AF.workers.map(w=>AF.noByW.get(w)||""),AF.noOrderH,""]);
-  aoa.push(["","Разом","","","","","",...AF.workers.map(w=>AF.wTot.get(w)||0),AF.total,""]);
-  return aoa;
-}
-function exportXlsx(){
-  if(!window.XLSX){toast("Бібліотека XLSX недоступна — експортую CSV");exportCsv();return;}
-  const wb=XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(exportAoa()),"Звіт");
-  const A=monthAgg(S.month);
-  const j=[["Дата","ВЗ","Працівник","Години","Додаткові роботи","Примітка","Рядок у таблиці"]];
-  M.time.filter(r=>r.date>=A.ms&&r.date<=A.me).sort((a,b)=>a.date-b.date||a.row-b.row).forEach(r=>j.push([fmt(r.date),r.order||"",r.worker,r.hours,r.extra,r.note,r.row]));
-  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(j),"Журнал");
-  XLSX.writeFile(wb,"Звіт_"+S.month+".xlsx");toast("XLSX збережено (поточний вигляд звіту)");
-}
-function exportCsv(){
-  const aoa=exportAoa();
-  const csv="\uFEFF"+aoa.map(r=>r.map(v=>{let s=String(v??"");if(typeof v==="number")s=String(v).replace(".",",");return/[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}).join(";")).join("\r\n");
-  dl(new Blob([csv],{type:"text/csv;charset=utf-8"}),"Звіт_"+S.month+".csv");toast("CSV збережено");
-}
+  rows.map(r=>"<tr><td>"+fmt(r.date)+"</td><td>"+esc(r.worker)+"</td><td>"+esc(r.order||"—")+'</td><td class="num"><b>'+fmtH(r.hours)+"</b></td><td>"+esc(r.extra||"—")+"</td></tr>").join("")+"</tbody></table>");}
+/* ---------- експорт ---------- */
+function exportAoa(){const A=agg(S.month),rows=reportRows(A),visW=A.workers;
+ const head=["№","ВЗ","Продукція","Проєкт","Етап","Статус","До місяця",...visW,"Разом за місяць","Всього (наростаючою)"];
+ const aoa=[["Відпрацювання годин — "+monthLabel(S.month)],["Сформовано: "+fmt(new Date())+" · джерело: Google Sheets"+(anyNarrow()?" · за фільтрами":"")],[],head];
+ rows.forEach((r,i)=>{const o=r.o,st=r.st,cm=A.cell.get(o.num)||new Map();
+  const stx=[st.isNew?"нове":"",st.carried?"перехідне":"",st.done?"виготовлено":st.queue?"черга":"не завершене"].filter(Boolean).join(", ");
+  const mSum=visW.reduce((s,w)=>s+(cm.get(w)||0),0);
+  aoa.push([i+1,o.num,o.product,o.project,o.stage||"—",stx,st.before||"",...visW.map(w=>(S.cum?cumCell(o,w,A.mk):(cm.get(w)||0))||""),mSum||"",st.cum||""]);});
+ const noSum=visW.reduce((s,w)=>s+(A.noByW.get(w)||0),0);
+ if(noSum>0)aoa.push(["","—","Без ВЗ / додаткові роботи","","","","",...visW.map(w=>A.noByW.get(w)||""),noSum,""]);
+ aoa.push(["","Разом","","","","","",...visW.map(w=>A.wTot.get(w)||0),A.total,""]);
+ return aoa;}
+function exportXlsx(){if(!window.XLSX){toast("XLSX недоступний — експортую CSV");exportCsv();return;}
+ const wb=XLSX.utils.book_new();
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(exportAoa()),"Звіт");
+ const A=agg(S.month),j=[["Дата","ВЗ","Працівник","Години","Додаткові роботи","Примітка","Рядок"]];
+ A.recs.slice().sort((a,b)=>a.date-b.date||a.row-b.row).forEach(r=>j.push([fmt(r.date),r.order||"",r.worker,r.hours,r.extra,r.note,r.row]));
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(j),"Журнал");
+ XLSX.writeFile(wb,"Звіт_"+S.month+".xlsx");toast("XLSX збережено");}
+function exportCsv(){const csv="\uFEFF"+exportAoa().map(r=>r.map(v=>{let s=String(v??"");if(typeof v==="number")s=String(v).replace(".",",");return/[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}).join(";")).join("\r\n");
+ dl(new Blob([csv],{type:"text/csv;charset=utf-8"}),"Звіт_"+S.month+".csv");toast("CSV збережено");}
 function dl(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);}
-/* ---- СЕРВІС ---- */
+/* ---------- сервіс ---------- */
 let toastT=null;
-function toast(msg){$("toast").textContent=msg;$("toast").classList.remove("hidden");clearTimeout(toastT);toastT=setTimeout(()=>$("toast").classList.add("hidden"),3000);}
-function showBanner(msg){$("banner").innerHTML='<div class="banner">⛔ '+esc(msg)+' <button class="btn" id="btnRetry">Спробувати ще</button> <a class="btn" href="'+BASE+'" target="_blank" rel="noopener">Відкрити таблицю</a></div>';$("btnRetry").onclick=refresh;}
+function toast(msg,actLabel,actFn){const t=$("toast");t.innerHTML=esc(msg)+(actLabel?' <button type="button" id="toastAct">'+esc(actLabel)+"</button>":"");
+ t.classList.remove("hidden");if(actLabel&&actFn)$("toastAct").onclick=()=>{t.classList.add("hidden");actFn();};
+ clearTimeout(toastT);toastT=setTimeout(()=>t.classList.add("hidden"),actLabel?7000:3000);}
+function showBanner(msg,isErr){$("banner").innerHTML='<div class="banner'+(isErr?" err":"")+'">'+esc(msg)+' <button class="btn" type="button" id="btnRetry">Спробувати ще</button> <a class="btn" href="'+BASE+'" target="_blank" rel="noopener">Відкрити таблицю</a></div>';$("btnRetry").onclick=refresh;}
 function hideBanner(){$("banner").innerHTML="";}
-async function refresh(){
-  $("status").innerHTML='<span class="spin">↻</span> завантаження…';
-  try{
-    const[t,w,o]=await Promise.all([fetchSheet(CFG.sheets.time),fetchSheet(CFG.sheets.workers),fetchSheet(CFG.sheets.orders)]);
-    const rows={time:t,workers:w,orders:o};
-    M=buildModel(rows);store.set("vz_cache",{ts:Date.now(),rows});
-    S.fetchedAt=Date.now();S.cached=false;
-    if(!S.month||!M.months.includes(S.month))S.month=M.months[M.months.length-1]||monthKey(new Date());
-    hideBanner();render();toast("Дані оновлено з таблиці");
-  }catch(e){
-    if(M){$("status").textContent="офлайн — показано кеш";showBanner("Не вдалося оновити дані ("+e.message+"). Показано кеш.");statusText();}
-    else{$("status").textContent="помилка завантаження";showBanner("Не вдалося завантажити таблицю. Перевірте, що доступ «Усі, хто має посилання → Читач».");}
-  }
-}
-/* ---- ПОДІЇ ---- */
-$("tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-tab]");if(!b)return;S.tab=b.dataset.tab;render();});
-$("main").addEventListener("click",e=>{
-  const el=e.target.closest("[data-act]");if(!el)return;const a=el.dataset.act;
-  if(a==="cell")cellModal(el.dataset.o,el.dataset.w);
-  else if(a==="order")orderModal(el.dataset.o);
-  else if(a==="worker")workerModal(el.dataset.w);
-  else if(a==="extra"){const A=monthAgg(S.month);openModal("<h2>Без ВЗ · "+esc(el.dataset.w)+"</h2>"+journalTable(A.extraNo.filter(r=>r.worker===el.dataset.w)));}
-  else if(a==="ofilter"){S.of=el.dataset.v;renderTabContent();}
-  else if(a==="sort"){const k=el.dataset.k;S.sort.dir=S.sort.k===k?-S.sort.dir:-1;S.sort.k=k;renderTabContent();}
-  else if(a==="method")methodModal();
-  else if(a==="extraList")listModal("extra");
-  else if(a==="noOrderList")listModal("no");
-  else if(a==="xlsx")exportXlsx();
-  else if(a==="csv")exportCsv();
-  else if(a==="print")window.print();
-  else if(a==="accept")acceptIssueModal(+el.dataset.idx);
-  else if(a==="showAll"){setAccepted(new Set());renderTabContent();toast("Всі повідомлення показано");}
-});
-$("modalBody").addEventListener("click",e=>{
-  const el=e.target.closest("[data-act]");if(!el)return;
-  if(el.dataset.act==="saveSet"){
-    const h=parseNum($("setHpd").value);if(h&&h>0&&h<=24)SET.hpd=h;
-    SET.holidays=$("setHol").value.split("\n").map(s=>parseDate(s.trim())).filter(d=>d&&sane(d)).map(d=>d.getTime());
-    store.set("vz_set",SET);closeModal();renderTabContent();toast("Налаштування збережено");
-  } else if(el.dataset.act==="confirmAccept"){
-    acceptIssue(M.issues[+el.dataset.idx]);closeModal();renderTabContent();toast("Повідомлення прийнято");
-  } else if(el.dataset.act==="cancelAccept"){
-    closeModal();
-  }
-});
+async function refresh(){$("status").innerHTML='<span class="spin">↻</span> завантаження…';
+ try{const[t,w,o]=await Promise.all([fetchSheet(CFG.sheets.time),fetchSheet(CFG.sheets.workers),fetchSheet(CFG.sheets.orders)]);
+  M=buildModel({time:t,workers:w,orders:o});store.set("vz_cache",{ts:Date.now(),rows:{time:t,workers:w,orders:o}});
+  S.fetchedAt=Date.now();S.cached=false;S.demo=false;
+  if(!S.month||!M.months.includes(S.month)){S.month=M.months[M.months.length-1]||monthKey(new Date());initSel();}else reconcileSel();
+  hideBanner();renderFilterBar();render();toast("Дані оновлено з таблиці");discoverGids();
+ }catch(e){
+  if(M){showBanner("Не вдалося оновити ("+e.message+"). Показано "+(S.demo?"вбудований знімок":"кеш")+".");statusText();}
+  else{loadSeed();showBanner("Таблиця недоступна. Показано вбудований знімок даних (грудень 2026).");render();}}}
+function loadSeed(){M=buildModel(seedRaw());S.month=M.months[M.months.length-1]||"2026-12";S.demo=true;S.cached=false;S.fetchedAt=null;initSel();renderFilterBar();}
+/* ---------- вбудований знімок ---------- */
+const SEED_W=["Панян Євгеній","Міщенко Юрій","Ігнатьо Микола","Колісніченко Юрій","Петров Сергій","Носков Андрій","Чубчик Ілля","Балбекін Олег","Мачульський Павло","Лазич Вадим","Атрощенко Роман","Махнов Віталій","Глінський Вадим","Балбекін Сергій","Махнов Олександр","Костюк Микола","Яцків Павло","Знайда Максим","Семко Артем","Стамплевський Михайло"];
+const SEED_O=[[592,"ЩУ ККА_RMC Alps Nano FH 4532Z","Точка м'ясна камера","0030.5026","","04.01.27","Черга"],[591,"ККА RMC Alps Nano FH4532z","Точка м'ясна камера","0030.5026","","04.01.27","Черга"],[590,"ЩУ Alps Сompact 17HP","Айсберг","0029.5026","","","Черга"],[589,"Alps Сompact 17HP","Айсберг","0029.5026","","","Черга"],[588,"ЩУ ВХ_(1ВО)+PJ+BMS","Міда Леваневців","0026.4726","28.12.26","30.12.26","Черга"],[587,"ЩУ Alps Сompact 21HP","Міда Леваневців","0026.4726","","","Черга"],[586,"ЩУ КС_RMC Atlas-2x4NES-14Y(Inv)","Велмарт Чернівці | Реконструкція магазину","0012.3426","07.12.26","","Підключення"],[585,"ЩУ CHILLER 15kW","ХІМПОЛІМЕРПРОМ","0027.4826","","","Черга"],[584,"Alps Сompact 21HP-M","Міда Леваневців","0026.4726","24.12.26","30.12.26","Черга"],[583,"Alps Nano FH 2511Z / ЩУ","Копійка Балта","0025.4726","23.11.26","04.12.26","Виготовлено"],[582,"ЩУ ККА_RMC Alps Nano","Копійка Балта","0025.4726","","","Виготовлено"],[581,"ЩУ ВХ ХМ669К","Копійка Балта","0025.4726","23.11.26","27.11.26","Виготовлено"],[580,"ЩУ Alps Сompact 21HP-M","Копійка Балта","0025.4726","","","Виготовлено"],[579,"Alps Сompact 21HP-M / ЩУ","Копійка Балта","0025.4726","23.11.26","08.12.26","Виготовлено"],[574,"","Тепловий насос АРО-130 НР / ЩУ","0021.4126","","06.01.27","Збирання"],[573,"РБ - LR block 90L","Велмарт Чернівці | Реконструкція магазину","0012.3426","","11.12.26","Черга"],[572,"2 ч. КС_RMC Atlas-2x4CES-9Y(Inv)+4CES-9Y","Велмарт Чернівці | Реконструкція магазину","0012.3426","24.11.26","11.12.26","Збирання"],[571,"ЩУ Alps Сompact 7HP-R26","ІСМ-ТРЕЙД","0023.4426","","","Черга"],[570,"Alps Сompact 7HP-R26","ІСМ-ТРЕЙД","0023.4426","","","Черга"],[569,"РБ - LR block 90L","Велмарт Чернівці | Реконструкція магазину","0012.3426","","11.12.26","Черга"],[568,"2ч. КС_RMC Atlas-2x4NES-14Y(Inv)","Велмарт Чернівці | Реконструкція магазину","0012.3426","03.12.26","11.12.26","Підключення"],[567,"РБ - LR block 200L","Велмарт Чернівці | Реконструкція магазину","0012.3426","","11.12.26","Черга"],[566,"1ч. КС_RMC Atlas-2x4FE-35Y(Inv)+4FE-35Y","Велмарт Чернівці | Реконструкція магазину","0012.3426","23.11.26","11.12.26","Збирання"],[557,"КРА_UR-HSN 8561-110","Хладотехніка","0003.3126","29.12.26","24.12.26","Рама/Корпус"],[556,"КРА_UR-HSN 8561-110","Хладотехніка","0003.3126","30.11.30","16.12.26","Збирання"],[555,"","Тепловий насос АРО-130 НР / ЩУ","0021.4126","23.11.26","06.01.27","Збирання"],[554,"ЩУ КС_RMC Atlas-2x4CES-9Y(Inv)+4CES-9Y","Велмарт Чернівці | Реконструкція магазину","0012.3426","","","Черга"],[552,"ЩУ КС_RMC Atlas-2x4FE-35Y(Inv)+4FE-35Y","Велмарт Чернівці | Реконструкція магазину","0012.3426","","","Черга"],[551,"ЩУ КС_RMC Atlas V20-84Y(INV)+V15-59Y","Велмарт Ужгород","0011.3326","","","Виготовлено"],[550,"ЩУ КС_RMC Atlas V32-93Y(INV)+3xV25-71Y","Велмарт Ужгород","0011.3326","","03.12.26","Черга"],[547,"КС V32-93Y+3xV25-71Y/ЩУ","Велмарт Ужгород","0011.3326","30.10.26","07.12.26","Збирання"],[546,"Щити управління КА","МХП Елизаветівка","0019.4126","","04.12.26","Виготовлено"],[545,"Щити управління КС","МХП Елизаветівка","0019.4126","23.11.26","","Виготовлено"],[544,"ЩУ ВХ","Точка Причорноморське","0021.4126","","","Виготовлено"],[543,"ЩУ Alps 14HP","Точка Причорноморське","0021.4126","","","Виготовлено"],[542,"ЩУ Утилизации","Точка Лиманське","0020.4126","30.11.26","01.12.26","Черга"],[541,"ЩУ Alps14HP","Точка Лиманське","0020.4126","","","Черга"],[540,"Alps Сompact 14HP","Точка Причорноморське","0021.4126","","","Виготовлено"],[539,"Alps Сompact 14HP","Точка Лиманське","0020.4126","30.11.26","25.12.26","Рама/Корпус"],[538,"КС V20-84Y+V15-59Y/ЩУ","Велмарт Ужгород","0011.3326","22.10.26","20.11.26","Виготовлено"],[535,"ЩУ ВХ","Точка Випасне","0022.4126","","","Виготовлено"],[534,"","Точка Випасне","0022.4126","","","Виготовлено"],[533,"ЩУ Alps 14HP","Точка Барабой","0016.3726","","","Виготовлено"],[532,"ЩУ ВХ","Точка Барабой","0016.3726","","","Виготовлено"],[531,"Alps Сompact 14HP","Точка Випасне","0022.4126","","","Виготовлено"],[530,"Alps Сompact 14HP","Точка Барабой","0016.3726","","","Виготовлено"],[519,"ЩУ Alps Сompact 10HP-М","Мережа Сервіс Львів (перша черга-10 шт)","0015.3726","03.12.26","07.12.26","Підключення"],[518,"ЩУ Alps Сompact 10HP-М","Мережа Сервіс Львів (перша черга-10 шт)","0015.3726","01.12.26","07.12.26","Електромонт."],[517,"ЩУ Alps Сompact 10HP-М","Мережа Сервіс Львів (перша черга-10 шт)","0015.3726","30.10.26","04.12.26","Електромонт."],[516,"ЩУ Alps Сompact 10HP-М","Мережа Сервіс Львів (перша черга-10 шт)","0015.3726","26.11.26","07.12.26","Електромонт."],[515,"ЩУ Alps Сompact 10HP-М","Мережа Сервіс Львів (перша черга-10 шт)","0015.3726","24.11.26","03.12.26","Виготовлено"],[514,"ЩУ Alps Сompact 10HP-М","Мережа Сервіс Львів (перша черга-10 шт)","0015.3726","23.11.26","24.11.26","Виготовлено"],[513,"ЩУ Alps Сompact 10HP-М","Мережа Сервіс Львів (перша черга-10 шт)","0015.3726","13.11.26","16.11.26","Виготовлено"],[512,"ЩУ Alps Сompact 10HP-М","Мережа Сервіс Львів (перша черга-10 шт)","0015.3726","12.11.26","13.11.26","Виготовлено"],[511,"ЩУ Alps Сompact 10HP-М","Мережа Сервіс Львів (перша черга-10 шт)","0015.3726","10.11.26","11.11.26","Виготовлено"],[510,"ЩУ Alps Сompact 10HP-М","Мережа Сервіс Львів (перша черга-10 шт)","0015.3726","09.11.26","10.11.26","Виготовлено"],[499,"Alps Сompact 10HP-М","Мережа Сервіс Львів (перша черга-10 шт)","0015.3726","14.12.26","19.12.26","Рама/Корпус"],[498,"Alps Сompact 10HP-М","Мережа Сервіс Львів (перша черга-10 шт)","0015.3726","11.12.26","16.12.26","Рама/Корпус"],[497,"Alps Сompact 10HP-М","Мережа Сервіс Львів (перша черга-10 шт)","0015.3726","04.12.26","10.12.26","Рама/Корпус"],[496,"Alps Сompact 10HP-М","Мережа Сервіс Львів (перша черга-10 шт)","0015.3726","04.12.26","09.12.26","Рама/Корпус"],[495,"Alps Сompact 10HP-М","Мережа Сервіс Львів (перша черга-10 шт)","0015.3726","08.12.26","10.12.26","Виготовлено"],[494,"Alps Сompact 10HP-М","Мережа Сервіс Львів (перша черга-10 шт)","0015.3726","03.12.26","07.12.26","Виготовлено"],[493,"Alps Сompact 10HP-М","Мережа Сервіс Львів (перша черга-10 шт)","0015.3726","30.11.26","02.12.26","Виготовлено"],[492,"Alps Сompact 10HP-М","Мережа Сервіс Львів (перша черга-10 шт)","0015.3726","27.11.26","07.12.26","Виготовлено"],[491,"Alps Сompact 10HP-М","Мережа Сервіс Львів (перша черга-10 шт)","0015.3726","26.11.26","04.12.26","Виготовлено"],[490,"Alps Сompact 10HP-М","Мережа Сервіс Львів (перша черга-10 шт)","0015.3726","25.11.26","03.12.26","Виготовлено"],[482,"ЩУ ВХ","ЄКО Маркет Бориспіль","0014.3626","","","Черга"],[481,"ЩУ/КРА_UR-V35-103Y/ВХ","ЄКО Маркет Бориспіль","0014.3626","","","Черга"],[480,"КРА_RMC_UR-V35-103Y","ЄКО Маркет Бориспіль","0014.3626","","","Черга"],[477,"КС Atlas-2x4HE-25Y","Інсолар","0004.3726","21.01.27","28.01.27","Черга"],[476,"КС Atlas-2x4HE-25Y","Інсолар","0004.3726","13.01.27","20.01.27","Черга"],[475,"КС Atlas-2x4HE-25Y","Інсолар","0004.3726","18.01.27","25.01.27","Черга"],[474,"КС Atlas-2x4HE-25Y","Інсолар","0004.3726","22.01.27","29.01.27","Черга"],[473,"КС Atlas-2x4HE-25Y","Інсолар","0004.3726","14.01.27","21.01.27","Черга"],[472,"КС Atlas-2x4HE-25Y","Інсолар","0004.3726","20.01.27","27.01.27","Черга"],[471,"КС Atlas-2x4HE-25Y","Інсолар","0004.3726","20.01.27","27.01.27","Черга"],[470,"КС Atlas-2x4HE-25Y","Інсолар","0004.3726","12.01.27","19.01.27","Черга"],[469,"КС Atlas-2x4HE-25Y","Інсолар","0004.3726","09.01.27","11.01.27","Черга"],[468,"КС Atlas-2x4HE-25Y","Інсолар","0004.3726","21.12.26","29.12.26","Черга"],[467,"КС Atlas-2x4HE-25Y","Інсолар","0004.3726","06.01.27","13.01.27","Черга"],[466,"КС Atlas-2x4HE-25Y","Інсолар","0004.3726","28.12.26","05.01.27","Черга"],[465,"КС Atlas-2x4HE-25Y","Інсолар","0004.3726","12.12.26","19.01.27","Черга"],[464,"КС Atlas-2x4HE-25Y","Інсолар","0004.3726","04.01.27","11.01.27","Черга"],[463,"КС Atlas-2x4HE-25Y","Інсолар","0004.3726","22.12.26","31.01.27","Черга"],[462,"КС Atlas-2x4HE-25Y","Інсолар","0004.3726","14.12.26","21.12.26","Черга"],[461,"КС Atlas-2x4HE-25Y","Інсолар","0004.3726","12.01.27","19.01.27","Черга"],[460,"КС Atlas-2x4HE-25Y","Інсолар","0004.3726","04.01.27","11.01.27","Черга"],[459,"КС Atlas-2x4HE-25Y","Інсолар","0004.3726","22.12.26","31.12.26","Черга"],[458,"КС Atlas-2x4HE-25Y","Інсолар","0004.3726","14.12.26","21.12.26","Черга"],[456,"КС MCP 2xHSN7461-70","Ласунка","0006.1726","","","Черга"],[455,"ККА_RMC UС-2S-H2500","Фамберрі","0009.3126","","","Черга"],[454,"ККА_RMC UС-2S-H2500","Фамберрі","0009.3126","","","Черга"],[425,"Вын.Пульт PJEZ","Хладотехніка","0003.3126","07.12.26","08.12.26","Збирання"],[424,"Вын.Пульт PJEZ","Хладотехніка","0003.3126","07.12.26","08.12.26","Збирання"],[423,"ЩУ КРА_UR-HSN 8561-110","Хладотехніка","0003.3126","29.11.30","08.12.30","Збирання"],[422,"ЩУ КРА_UR-HSN 8561-110","Хладотехніка","0003.3126","04.12.26","16.12.26","Збирання"],[407,"Alps Сompact 17HP","Айсберг","0010.3126","","","Виготовлено"],[406,"Alps Сompact 17HP","Айсберг","0010.3126","","","Виготовлено"],[405,"ЩУ Alps Сompact 17HP","Айсберг","0010.3126","","","Виготовлено"],[404,"ЩУ Alps Сompact 17HP","Айсберг","0010.3126","","","Виготовлено"],[403,"ЩУ ККА_ UС-2S-H2500","Фамберрі","0009.3126","","","Черга"],[402,"ЩУ ВХ (1ВО)+XW60K","Фамберрі","0009.3126","","","Черга"],[401,"ЩУ ККА_ UС-2S-H2500","Фамберрі","0009.3126","","","Черга"],[360,"КС 4xHGX 66e1750/2х1340","БМ Сервіс","0002.2126","04.11.26","26.11.26","Збирання"],[359,"КС 4xHGX 66e1750/2х1340","БМ Сервіс","0002.2126","30.10.26","25.11.26","Збирання"],[358,"КС 4xHGX 66e1750/2х1340","БМ Сервіс","0002.2126","14.09.26","06.11.26","Виготовлено"],[357,"КС 4xHGX 66e1750/2х1340","БМ Сервіс","0002.2126","14.09.26","06.11.26","Виготовлено"],[356,"КС 4xHGX 66e1750/2х1340","БМ Сервіс","0002.2126","","","Виготовлено"],[355,"КС 4xHGX 66e1750/2х1340","БМ Сервіс","0002.2126","17.08.26","","Виготовлено"],[228,"ЩУ КС Bock 4xMT+2xLT","БМ Сервіс","0002.2126","15.10.26","26.11.26","Електромонт."],[227,"ЩУ КС Bock 4xMT+2xLT","БМ Сервіс","0002.2126","23.09.26","26.11.26","Електромонт."],[226,"ЩУ КС Bock 4xMT+2xLT","БМ Сервіс","0002.2126","11.09.26","06.11.26","Виготовлено"],[225,"ЩУ КС Bock 4xMT+2xLT","БМ Сервіс","0002.2126","03.09.26","06.11.26","Виготовлено"],[224,"ЩУ КС Bock 4xMT+2xLT","БМ Сервіс","0002.2126","","","Виготовлено"],[223,"ЩУ КС Bock 4xMT+2xLT","БМ Сервіс","0002.2126","17.08.26","","Виготовлено"],[206,"ККА AE4450Y-FZ1C","Холод 2 Інжиніринг","0001.0826","","","Виготовлено"],[204,"КС RMC OLIMP TB 250/0","Холод 2 Інжиніринг","0001.0826","","","Виготовлено"],[131,"ЩУ КС OLIMP TB 250/0","Холод 2 Інжиніринг","0001.0826","","","Виготовлено"]];
+const SEED_T=[[1,422,0,1.5],[1,514,0,2.5],[1,515,0,4],[2,515,0,2],[2,517,0,5],[2,574,0,1],[3,546,0,1],[3,545,0,.5],[3,517,0,2],[3,512,0,1.5],[3,516,0,1.5],[3,517,0,1.5],[4,550,0,1],[4,512,0,1.5],[4,516,0,1.5],[4,517,0,2],[4,518,0,1],[4,519,0,1],[1,545,1,8],[2,545,1,6],[2,422,1,2],[3,422,1,8],[4,422,1,8],[1,552,2,8],[2,552,2,8],[3,552,2,8],[4,552,2,8],[1,546,3,8],[2,574,3,8],[3,574,3,8],[4,422,3,8],[1,581,4,4],[1,516,4,4],[2,516,4,8],[3,518,4,8],[4,518,4,3],[4,519,4,5],[2,580,5,8],[3,580,5,2],[3,545,5,4],[4,545,5,7],[1,550,6,8],["02.02.1226",550,6,8],[3,550,6,8],[4,550,6,8],[1,422,7,1.5],[1,550,7,2],[1,555,7,2.5],[1,552,7,2],[2,555,7,8],[3,546,7,1],[3,545,7,.5],[3,574,7,5],[3,550,7,1.5],[4,550,7,2.5],[4,552,7,5.5],[1,552,8,7],[1,582,8,1],[2,582,8,4],[2,510,8,4],[3,511,8,4],[3,513,8,3],[3,545,8,1],[4,513,8,2],[4,514,8,4],[4,512,8,2],[1,555,9,4],[1,"",9,4],[2,555,9,3],[2,"",9,5],[3,555,9,3],[3,"",9,5],[4,555,9,4],[4,"",9,4],[1,556,10,8],[2,556,10,8],[3,556,10,8],[4,556,10,8],[1,547,11,7],[1,568,11,1],[2,568,11,6.5],[2,566,11,1.5],[3,568,11,8],[4,568,11,8],[1,566,12,8],[2,566,12,8],[3,566,12,6],[3,572,12,2],[4,566,12,8],[1,"",13,2],[1,566,13,2],[1,556,13,2],[1,568,13,2],[2,566,13,1],[2,572,13,7],[3,568,13,4],[3,557,13,4],[4,555,13,8],[2,572,14,3],[2,568,14,5],[3,"",14,1],[3,568,14,3],[3,572,14,2],[3,566,14,2],[4,566,14,6],[4,555,14,1],[4,572,14,1],[2,568,15,3],[2,568,15,1],[2,566,15,3],[2,572,15,1],[3,556,15,3],[3,566,15,1],[3,566,15,3],[3,572,15,1,"9кв.м-фарбувальні"],[1,555,16,3,"0,8м.пог-зварювальні"],[1,556,16,4],[1,566,16,1,"4,8м.пог-зварювальні"],[2,556,16,8],[3,556,16,4,"6,2м.пог-зварювальні"],[3,572,16,4],[4,568,16,6,"1,1м.пог-зварювальні"],[4,572,16,2],[1,493,17,5],[1,494,17,3],[2,579,17,2,"","Виконано"],[2,493,17,6],[3,493,17,.5],[3,494,17,.5],[3,579,17,5],[3,495,17,2],[4,495,17,8],[1,490,18,3],[1,491,18,2],[1,583,18,1],[1,492,18,2],[2,492,18,4],[2,583,18,3],[2,490,18,.5],[2,491,18,.5],[3,490,18,3],[3,583,18,1,"","Виконано"],[3,492,18,2],[3,491,18,2],[4,490,18,.5,"","Виконано"],[4,491,18,1,"","Виконано"],[4,492,18,2.5],[4,496,18,4],[1,583,19,1.5],[1,579,19,2],[1,493,19,.5],[1,490,19,1],[1,491,19,1],[2,490,19,1],[2,494,19,2],[2,583,19,1],[2,492,19,2],[3,492,19,1],[3,495,19,2],[3,491,19,3],[4,493,19,1],[4,495,19,1],[4,496,19,2],[4,497,19,2]];
+function seedRaw(){return{workers:SEED_W.map(n=>[n]),orders:SEED_O.map(o=>[o[0],o[1],o[2],o[3],o[4],o[5],o[6],""]),
+ time:[["","","Працівник","","Додаткові роботи","Вартість праці, грн","Примітка"],
+  ...SEED_T.map(r=>[typeof r[0]==="number"?pad(r[0])+".12.2026":r[0],r[1]===""?"":String(r[1]),SEED_W[r[2]],r[3],r[4]||"","",r[5]||""])]};}
+/* ---------- дії ---------- */
+function doAction(el){const a=el.dataset.act;
+ if(a==="cell")cellDrawer(el.dataset.o,el.dataset.w);
+ else if(a==="order")orderDrawer(el.dataset.o);
+ else if(a==="worker")workerDrawer(el.dataset.w);
+ else if(a==="extra"){const A=agg(S.month);openDrawer("Без ВЗ · "+el.dataset.w,journalTable(A.extraNo.filter(r=>r.worker===el.dataset.w)));}
+ else if(a==="sort"){const k=el.dataset.k;S.sort.dir=S.sort.k===k?-S.sort.dir:-1;S.sort.k=k;render();}
+ else if(a==="method")methodModal();
+ else if(a==="settings")settingsModal();
+ else if(a==="extraList")listModal("extra");
+ else if(a==="noOrderList")listModal("no");
+ else if(a==="xlsx")exportXlsx();
+ else if(a==="csv")exportCsv();
+ else if(a==="print")window.print();
+ else if(a==="reset")resetFilters();
+ else if(a==="selAll")selectAllKey(el.dataset.k);
+ else if(a==="colReset"){SET.colOrder=[];store.set("vz_set",SET);render();toast("Порядок стовпців скинуто");}
+ else if(a==="saveView")saveViewModal();
+ else if(a==="doSaveView")doSaveView();
+ else if(a==="applyView")applyView(+el.dataset.i);
+ else if(a==="delView")delView(+el.dataset.i);
+ else if(a==="closeModal")closeModal();
+ else if(a==="accept")confirmAccept([el.dataset.k]);
+ else if(a==="acceptBulk"){const keys=[...S.qsel];if(keys.length)confirmAccept(keys);}
+ else if(a==="confirmAcceptKeys"){let keys=[];try{keys=JSON.parse(el.dataset.keys);}catch(e){}
+  const n=acceptKeys(keys);closeModal();render();if(n)toast("Прийнято "+n+" повідомлень","Скасувати",undoLast);}
+ else if(a==="unaccept"){const acc=accepted();acc.delete(el.dataset.k);setAccepted(acc);render();toast("Повідомлення повернуто в лог");}
+ else if(a==="toggleAccepted"){S.showAccepted=!S.showAccepted;render();}
+ else if(a==="qselAll"){M.issues.filter(issueVisible).forEach(i=>{if(!accepted().has(iKey(i)))S.qsel.add(iKey(i));});render();}
+ else if(a==="qselNone"){S.qsel.clear();render();}
+ else if(a==="copyAddr")copyText(el.dataset.a).then(()=>toast("Адресу скопійовано: "+el.dataset.a+" — вставте в поле імені в таблиці"));}
+/* ---------- події ---------- */
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-tab]");if(!b)return;S.tab=b.dataset.tab;S.qsel.clear();render();});
+$("fbar").addEventListener("click",e=>{
+ const btn=e.target.closest(".ms-btn");
+ if(btn){const w=btn.closest(".ms"),dd=w.querySelector(".ms-dd"),wasOpen=!dd.classList.contains("hidden");closeAllMs();
+  if(!wasOpen){dd.classList.remove("hidden");btn.classList.add("open");btn.setAttribute("aria-expanded","true");
+   const s=w.querySelector(".ms-search");s.value="";w.querySelectorAll(".ms-opt").forEach(o=>o.classList.remove("hidden"));s.focus();}
+  return;}
+ const act=e.target.closest("[data-ms-act]");
+ if(act){const w=act.closest(".ms"),key=w.dataset.ms,boxes=[...w.querySelectorAll("input[type=checkbox]")];
+  boxes.forEach(b=>b.checked=act.dataset.msAct==="all");S.sel[key]=boxes.filter(b=>b.checked).map(b=>b.value);applyFilters();return;}
+ const ex=e.target.closest("[data-act]");if(ex)doAction(ex);});
+$("fbar").addEventListener("change",e=>{const t=e.target;
+ if(t.id==="fMonth"){S.month=t.value;reconcileSel();S.qsel.clear();closeAllMs();renderFilterBar();render();return;}
+ if(t.id==="fCum"){S.cum=t.checked;render();return;}
+ if(t.id==="fAll"){S.allWip=t.checked;render();return;}
+ if(t.matches(".ms-opt input[type=checkbox]")){const w=t.closest(".ms"),key=w.dataset.ms;
+  S.sel[key]=[...w.querySelectorAll("input[type=checkbox]")].filter(b=>b.checked).map(b=>b.value);applyFilters();}});
+let qT=null;
+$("fbar").addEventListener("input",e=>{const t=e.target;
+ if(t.id==="fQ"){clearTimeout(qT);qT=setTimeout(()=>{S.q=t.value;render();},150);return;}
+ if(t.classList.contains("ms-search")){const q=t.value.toLowerCase();
+  t.closest(".ms-dd").querySelectorAll(".ms-opt").forEach(o=>o.classList.toggle("hidden",q&&!o.textContent.toLowerCase().includes(q)));}});
+$("chips").addEventListener("click",e=>{
+ if(e.target.closest("[data-act]")){doAction(e.target.closest("[data-act]"));return;}
+ const b=e.target.closest("[data-chip-key]");
+ if(b){const key=b.dataset.chipKey,v=b.dataset.chipV;
+  S.sel[key]=S.sel[key].filter(x=>x!==v);
+  document.querySelectorAll('#fbar input[data-key="'+key+'"]').forEach(cb=>{if(cb.value===v)cb.checked=false;});
+  applyFilters();return;}
+ if(e.target.closest("[data-chip-q]")){S.q="";const q=$("fQ");if(q)q.value="";render();}});
+document.addEventListener("click",e=>{if(!e.target.closest("#fbar .ms"))closeAllMs();});
+$("main").addEventListener("click",e=>{const el=e.target.closest("[data-act]");if(el){doAction(el);return;}
+ const cb=e.target.closest("input[data-qsel]");if(cb){if(cb.checked)S.qsel.add(cb.dataset.qsel);else S.qsel.delete(cb.dataset.qsel);render();}});
+$("main").addEventListener("dragstart",e=>{const th=e.target.closest("th.vh");if(!th)return;_dragW=th.dataset.w;th.classList.add("dragging");
+ try{e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",_dragW);}catch(x){}});
+$("main").addEventListener("dragover",e=>{const th=e.target.closest("th.vh");if(!th||!_dragW)return;e.preventDefault();
+ document.querySelectorAll("th.vh.dragover").forEach(x=>x.classList.remove("dragover"));th.classList.add("dragover");});
+$("main").addEventListener("dragleave",e=>{const th=e.target.closest("th.vh");if(th)th.classList.remove("dragover");});
+$("main").addEventListener("drop",e=>{const th=e.target.closest("th.vh");if(!th||!_dragW)return;e.preventDefault();
+ const target=th.dataset.w;if(target!==_dragW){const A=agg(S.month);const order=A.workers.slice();
+  const from=order.indexOf(_dragW),to=order.indexOf(target);
+  if(from>=0&&to>=0){order.splice(from,1);order.splice(to,0,_dragW);SET.colOrder=order;store.set("vz_set",SET);}}
+ _dragW=null;render();toast("Порядок стовпців збережено");});
+$("main").addEventListener("dragend",()=>{_dragW=null;document.querySelectorAll("th.vh.dragover,th.vh.dragging").forEach(x=>x.classList.remove("dragover","dragging"));});
+$("drawerBody").addEventListener("click",e=>{const el=e.target.closest("[data-act]");if(el)doAction(el);});
+$("drawerBody").addEventListener("dragstart",e=>{const it=e.target.closest(".vitem");if(!it)return;_dragV=+it.dataset.vi;try{e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",String(_dragV));}catch(x){}});
+$("drawerBody").addEventListener("dragover",e=>{const it=e.target.closest(".vitem");if(!it||_dragV==null)return;e.preventDefault();
+ document.querySelectorAll(".vitem.dragover").forEach(x=>x.classList.remove("dragover"));it.classList.add("dragover");});
+$("drawerBody").addEventListener("drop",e=>{const it=e.target.closest(".vitem");if(!it||_dragV==null)return;e.preventDefault();
+ const to=+it.dataset.vi,v=getViews();if(to!==_dragV&&v[_dragV]){const [x]=v.splice(_dragV,1);v.splice(to,0,x);setViews(v);}
+ _dragV=null;viewsDrawer();});
+$("drawerBody").addEventListener("dragend",()=>{_dragV=null;document.querySelectorAll(".vitem.dragover").forEach(x=>x.classList.remove("dragover"));});
+$("modalBody").addEventListener("click",e=>{const el=e.target.closest("[data-act]");if(!el)return;
+ if(el.dataset.act==="saveSet"){
+  const hh=parseNum($("setHpd").value);if(hh&&hh>0&&hh<=24)SET.hpd=hh;
+  SET.holidays=$("setHol").value.split("\n").map(s=>parseDate(s.trim())).filter(d=>d&&sane(d)).map(d=>d.getTime());
+  SET.gids={time:$("gidTime").value.trim()||null,workers:$("gidWorkers").value.trim()||null,orders:$("gidOrders").value.trim()||null};
+  store.set("vz_set",SET);closeModal();render();toast("Налаштування збережено");}
+ else doAction(el);});
 $("modalClose").onclick=closeModal;$("modalBack").onclick=closeModal;
-document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();});
-// Закриття всіх dropdown при кліку поза (один раз, делегування)
-document.addEventListener("click",e=>{
-  if(!e.target.closest(".ms")){
-    document.querySelectorAll(".ms .ms-dd").forEach(d=>d.classList.add("hidden"));
-    document.querySelectorAll(".ms .ms-btn").forEach(b=>b.classList.remove("open"));
-  }
-});
+$("drawerClose").onclick=closeDrawer;$("scrim").onclick=closeDrawer;
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeModal();closeDrawer();closeAllMs();}});
 $("btnRefresh").onclick=refresh;
 $("btnSettings").onclick=settingsModal;
+$("btnViews").onclick=viewsDrawer;
 $("srcLink").href=BASE;
 function applyTheme(t){document.documentElement.dataset.theme=t;$("btnTheme").textContent=t==="dark"?"☀️":"🌙";store.set("vz_theme",t);if(M)render();}
 $("btnTheme").onclick=()=>applyTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
-/* ---- СТАРТ ---- */
+window.addEventListener("resize",measure);
+/* ---------- старт ---------- */
 (function boot(){
-  const th=store.get("vz_theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
-  document.documentElement.dataset.theme=th;$("btnTheme").textContent=th==="dark"?"☀️":"🌙";
-  const c=store.get("vz_cache");
-  if(c&&c.rows){try{M=buildModel(c.rows);S.month=M.months[M.months.length-1]||monthKey(new Date());S.fetchedAt=c.ts;S.cached=true;render();}catch(e){M=null;}}
-  refresh();
+ const th=store.get("vz_theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
+ document.documentElement.dataset.theme=th;$("btnTheme").textContent=th==="dark"?"☀️":"🌙";
+ const c=store.get("vz_cache");
+ if(c&&c.rows){try{M=buildModel(c.rows);S.month=M.months[M.months.length-1]||monthKey(new Date());S.fetchedAt=c.ts;S.cached=true;initSel();renderFilterBar();render();}catch(e){M=null;}}
+ if(!M){loadSeed();render();}
+ refresh();
 })();
 </script>
 </body>
