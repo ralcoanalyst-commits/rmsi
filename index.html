@@ -13,11 +13,11 @@
 <style>
 :root{
 --bg:#eef1f8;--card:#fff;--surf:#f7f9fd;--text:#0d1526;--muted:#5b6b86;--line:#dde4f0;
---acc:#4f46e5;--acc2:#7c3aed;--blue:#2563eb;--teal:#0d9488;--amber:#d97706;--magenta:#db2777;--violet:#7c3aed;--green:#16a34a;--slate:#94a3b8;
+--acc:#4f46e5;--acc2:#7c3aed;--blue:#2563eb;--teal:#0d9488;--amber:#d97706;--magenta:#db2777;--green:#16a34a;--slate:#94a3b8;
 --ok:#16a34a;--warn:#d97706;--err:#dc2626;--info:#2563eb;--heat:79,70,229;
---r:14px;--sh:0 1px 2px rgba(13,21,38,.06),0 6px 18px rgba(13,21,38,.05);--topH:168px}
+--r:14px;--sh:0 1px 2px rgba(13,21,38,.06),0 6px 18px rgba(13,21,38,.05);--topH:172px}
 [data-theme=dark]{--bg:#080d1a;--card:#111a2e;--surf:#0d1526;--text:#e6ecf7;--muted:#93a4c0;--line:#22304d;
---acc:#7c8cff;--acc2:#a78bfa;--blue:#60a5fa;--teal:#2dd4bf;--amber:#fbbf24;--magenta:#f472b6;--violet:#a78bfa;--green:#4ade80;--slate:#94a3b8;
+--acc:#7c8cff;--acc2:#a78bfa;--blue:#60a5fa;--teal:#2dd4bf;--amber:#fbbf24;--magenta:#f472b6;--green:#4ade80;
 --ok:#4ade80;--warn:#fbbf24;--err:#f87171;--info:#60a5fa;--heat:124,140,255;--sh:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35)}
 *{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--acc) color-mix(in srgb,var(--line) 60%,transparent)}
 ::-webkit-scrollbar{width:11px;height:11px}
@@ -25,16 +25,14 @@
 ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--acc),var(--teal));border-radius:9px;border:2px solid var(--bg)}
 ::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--acc2),var(--magenta))}
 ::-webkit-scrollbar-corner{background:transparent}
-html,body{height:100%}
 body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden}
 body::before{content:"";position:fixed;inset:0;z-index:-2;background:
  radial-gradient(760px 380px at 4% -8%,color-mix(in srgb,var(--acc) 16%,transparent),transparent 68%),
  radial-gradient(680px 340px at 98% -4%,color-mix(in srgb,var(--teal) 14%,transparent),transparent 70%),
  radial-gradient(900px 500px at 60% 108%,color-mix(in srgb,var(--magenta) 9%,transparent),transparent 72%)}
-body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.35;
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.32;
  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E")}
-a{color:var(--acc)}
-button{font:inherit}
+a{color:var(--acc)}button{font:inherit}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:6px}
 #top{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px) saturate(1.3);border-bottom:1px solid var(--line)}
 #top::after{content:"";display:block;height:2px;background:linear-gradient(90deg,var(--acc),var(--blue),var(--teal),var(--amber),var(--magenta),var(--acc));background-size:300% 100%;animation:flow 16s linear infinite}
@@ -50,11 +48,15 @@ header{display:flex;gap:10px;align-items:center;justify-content:space-between;pa
 .btn:active{transform:scale(.97)}
 .btn.icon{padding:6px 9px}
 .btn.pri{background:linear-gradient(100deg,var(--acc),var(--acc2));border-color:transparent;color:#fff;font-weight:600}
-.btn.pri:hover{filter:brightness(1.08);background:linear-gradient(100deg,var(--acc),var(--acc2))}
+.btn.pri:hover{filter:brightness(1.08)}
 .btn.ok{background:var(--ok);border-color:var(--ok);color:#fff;font-weight:600}
 .btn.danger{color:var(--err);border-color:color-mix(in srgb,var(--err) 40%,var(--line))}
 .btn.sm{padding:3px 8px;font-size:11.5px;border-radius:8px}
 .btn[disabled]{opacity:.45;pointer-events:none}
+#syncChip{font-weight:700;font-size:12px;border-radius:999px;padding:5px 12px;cursor:pointer;border:1px solid;display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
+#syncChip.on{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 45%,transparent);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+#syncChip.off{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 45%,transparent);background:color-mix(in srgb,var(--warn) 12%,transparent)}
+#syncChip.busy{color:var(--info);border-color:color-mix(in srgb,var(--info) 45%,transparent);background:color-mix(in srgb,var(--info) 12%,transparent)}
 nav{display:flex;gap:6px;padding:0 16px 8px;overflow-x:auto;max-width:1620px;margin:0 auto}
 nav button{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:6px 14px;font-size:13px;cursor:pointer;white-space:nowrap;transition:all .16s}
 nav button:hover{color:var(--text);border-color:var(--acc)}
@@ -62,7 +64,7 @@ nav button.active{background:linear-gradient(100deg,var(--acc),var(--acc2));bord
 .pill{background:var(--err);color:#fff;border-radius:999px;padding:0 6px;font-size:10.5px;margin-left:5px;font-weight:700}
 #fbar{display:flex;gap:8px;align-items:center;padding:0 16px 9px;max-width:1620px;margin:0 auto;flex-wrap:wrap}
 #fbar select,#fbar input[type=search]{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:6px 9px;font-size:13px}
-#fbar input[type=search]{width:216px}
+#fbar input[type=search]{width:212px}
 #fbar label.tgl{font-size:12px;color:var(--muted);display:flex;gap:5px;align-items:center;white-space:nowrap;cursor:pointer;user-select:none}
 #fbar label.tgl input{accent-color:var(--acc);width:14px;height:14px}
 .spacer{flex:1}
@@ -94,13 +96,11 @@ table.mx{border-collapse:separate;border-spacing:0;font-size:12.5px;width:max-co
 .mx td.num,.mx th.num{text-align:right;font-variant-numeric:tabular-nums}
 .mx td.cell{text-align:center;min-width:34px;cursor:pointer;font-variant-numeric:tabular-nums;transition:filter .12s}
 .mx td.cell:hover{filter:brightness(1.12);outline:2px solid var(--acc);outline-offset:-2px}
-.mx td.cell.zero{cursor:default;color:var(--muted)}
-.mx td.cell.zero:hover{outline:none;filter:none}
+.mx td.cell.zero{cursor:default;color:var(--muted)}.mx td.cell.zero:hover{outline:none;filter:none}
 .mx td.hot{color:#fff;font-weight:700}
 .mx tbody tr:hover td{background:color-mix(in srgb,var(--acc) 4%,var(--card))}
 .mx tfoot td{position:sticky;bottom:0;z-index:6;font-weight:800;border-top:2px solid var(--acc);background:var(--surf)}
-.mx th[data-act]{cursor:pointer}
-.mx th[data-act]:hover{color:var(--acc)}
+.mx th[data-act]{cursor:pointer}.mx th[data-act]:hover{color:var(--acc)}
 .grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
 .kpis{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));margin-bottom:14px}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:11px 13px;box-shadow:var(--sh);animation:rise .4s cubic-bezier(.2,.7,.3,1) both;position:relative;overflow:hidden}
@@ -111,8 +111,7 @@ table.mx{border-collapse:separate;border-spacing:0;font-size:12.5px;width:max-co
 .ocard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;cursor:pointer;box-shadow:var(--sh);transition:border-color .15s,transform .15s;animation:rise .4s cubic-bezier(.2,.7,.3,1) both;position:relative;overflow:hidden}
 .ocard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--kc,var(--acc))}
 .ocard:hover{border-color:var(--acc);transform:translateY(-2px)}
-.ocard .t{font-weight:800}.ocard .p{font-size:12.5px;margin:3px 0}
-.ocard .m{font-size:11.5px;color:var(--muted)}
+.ocard .t{font-weight:800}.ocard .p{font-size:12.5px;margin:3px 0}.ocard .m{font-size:11.5px;color:var(--muted)}
 .ocard .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px}
 .kpi:nth-child(2),.ocard:nth-child(2){animation-delay:.03s}.kpi:nth-child(3),.ocard:nth-child(3){animation-delay:.06s}.kpi:nth-child(4),.ocard:nth-child(4){animation-delay:.09s}.kpi:nth-child(5),.ocard:nth-child(5){animation-delay:.12s}.kpi:nth-child(6),.ocard:nth-child(6){animation-delay:.15s}.kpi:nth-child(7),.ocard:nth-child(7){animation-delay:.18s}.kpi:nth-child(8),.ocard:nth-child(8){animation-delay:.21s}.kpi:nth-child(9),.ocard:nth-child(9){animation-delay:.24s}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -133,21 +132,20 @@ table.tbl{border-collapse:collapse;width:100%;font-size:13px}
 .note.ok{background:color-mix(in srgb,var(--ok) 10%,transparent);border-color:color-mix(in srgb,var(--ok) 32%,transparent)}
 .sev{font-weight:800}.sev.error{color:var(--err)}.sev.warn{color:var(--warn)}.sev.info{color:var(--info)}
 .empty{text-align:center;padding:34px 18px;color:var(--muted)}
-.empty .big{font-size:34px;margin-bottom:8px}
-.empty h3{color:var(--text);font-size:15px}
+.empty .big{font-size:34px;margin-bottom:8px}.empty h3{color:var(--text);font-size:15px}
 #banner{max-width:1620px;margin:10px auto 0;padding:0 16px}
 .banner{background:color-mix(in srgb,var(--warn) 12%,var(--card));border:1px solid var(--warn);border-radius:12px;padding:10px 14px;font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .banner.err{background:color-mix(in srgb,var(--err) 10%,var(--card));border-color:var(--err)}
 #scrim{position:fixed;inset:0;background:rgba(6,10,22,.5);z-index:80;opacity:0;pointer-events:none;transition:opacity .2s}
 #scrim.on{opacity:1;pointer-events:auto}
-#drawer{position:fixed;top:0;right:0;bottom:0;width:min(480px,100%);background:var(--card);border-left:1px solid var(--line);z-index:90;transform:translateX(102%);transition:transform .26s cubic-bezier(.2,.7,.3,1);display:flex;flex-direction:column;box-shadow:-12px 0 40px rgba(6,10,22,.18)}
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--card);border-left:1px solid var(--line);z-index:90;transform:translateX(102%);transition:transform .26s cubic-bezier(.2,.7,.3,1);display:flex;flex-direction:column;box-shadow:-12px 0 40px rgba(6,10,22,.18)}
 #drawer.on{transform:none}
 #drawerHead{display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid var(--line);background:var(--surf)}
 #drawerTitle{font-weight:800;font-size:15px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #drawerBody{padding:16px;overflow:auto;flex:1}
 #modalWrap{position:fixed;inset:0;z-index:110;display:grid;place-items:center;padding:16px}
 #modalBack{position:absolute;inset:0;background:rgba(6,10,22,.55);backdrop-filter:blur(2px)}
-#modal{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;max-width:620px;width:100%;max-height:86vh;overflow:auto;padding:18px;box-shadow:0 24px 60px rgba(6,10,22,.3);animation:rise .22s ease both}
+#modal{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;max-width:640px;width:100%;max-height:86vh;overflow:auto;padding:18px;box-shadow:0 24px 60px rgba(6,10,22,.3);animation:rise .22s ease both}
 #modalClose{position:absolute;top:10px;right:12px;border:none;background:none;font-size:16px;cursor:pointer;color:var(--muted)}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);border-radius:11px;padding:9px 14px;font-size:13px;z-index:130;box-shadow:0 8px 28px rgba(0,0,0,.3);display:flex;gap:12px;align-items:center;max-width:92vw}
 #toast button{border:1px solid color-mix(in srgb,var(--bg) 45%,transparent);background:transparent;color:inherit;border-radius:8px;padding:3px 9px;font-size:12px;cursor:pointer;font-weight:700}
@@ -172,17 +170,20 @@ textarea,input[type=number],input[type=text]{border:1px solid var(--line);backgr
 .ms-opt .cnt{margin-left:auto;color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
 .vitem{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid var(--line);border-radius:11px;margin-bottom:8px;background:var(--surf);cursor:grab}
 .vitem.dragover{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--surf))}
-.vitem .h{color:var(--muted);cursor:grab;font-size:15px}
-.vitem .n{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vitem .h{color:var(--muted);font-size:15px}.vitem .n{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .vitem .d{font-size:11px;color:var(--muted);font-weight:500}
 .addr{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;background:var(--surf);border:1px solid var(--line);border-radius:7px;padding:1px 6px}
+pre.code{background:var(--surf);border:1px solid var(--line);border-radius:11px;padding:11px;font:11.5px/1.5 ui-monospace,Menlo,Consolas,monospace;max-height:290px;overflow:auto;white-space:pre;margin:8px 0}
+.step{display:flex;gap:10px;margin-bottom:11px;align-items:flex-start}
+.step .n{width:24px;height:24px;border-radius:50%;background:linear-gradient(120deg,var(--acc),var(--acc2));color:#fff;display:grid;place-items:center;font-weight:800;font-size:12px;flex:none}
+.step .t{flex:1;font-size:13px}
+.who{font-size:11px;color:var(--muted);font-weight:600}
 @media (max-width:820px){
 #fbar{flex-wrap:nowrap;overflow-x:auto;padding-bottom:8px}
 #fbar input[type=search]{width:158px;flex:none}.ms{flex:none}#fbar .spacer{display:none}
 header{flex-wrap:wrap}.brand{font-size:15px}
 .mxwrap{max-height:calc(100vh - var(--topH) - 90px)}
-.l2{min-width:170px;max-width:170px}.mx .prod{max-width:170px}.l1{min-width:62px;max-width:62px}.l2{left:96px}
-}
+.l2{min-width:170px;max-width:170px;left:96px}.mx .prod{max-width:170px}.l1{min-width:62px;max-width:62px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{#top,#banner,#toast,#modalWrap,#drawer,#scrim,.no-print{display:none!important}main{padding:0;max-width:none}.card{border:none;box-shadow:none;padding:0;margin-bottom:8px}.mxwrap{max-height:none;overflow:visible;border:none}.mx .s,.mx thead th,.mx tfoot td{position:static}.mx{font-size:9px}.mx .vh{height:92px}.kpi,.ocard{animation:none}@page{size:A4 landscape;margin:8mm}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style>
@@ -192,8 +193,9 @@ header{flex-wrap:wrap}.brand{font-size:15px}
 <header>
   <div class="brand"><span class="mark">◆</span> РМСі <span class="muted">· виробничі звіти</span> <span id="appVersion" class="muted" style="font-size:11px"></span></div>
   <div class="hright">
+    <button id="syncChip" class="off" type="button" title="Стан спільних даних">💾 Лише локально</button>
     <span id="status" class="status"></span>
-    <button id="btnViews" class="btn" type="button" title="Збережені вигляди">★ Вигляди</button>
+    <button id="btnViews" class="btn" type="button">★ Вигляди</button>
     <button id="btnRefresh" class="btn" type="button">↻ Оновити</button>
     <button id="btnSettings" class="btn icon" type="button" title="Налаштування" aria-label="Налаштування">⚙️</button>
     <button id="btnTheme" class="btn icon" type="button" title="Тема" aria-label="Тема">🌙</button>
@@ -220,10 +222,13 @@ header{flex-wrap:wrap}.brand{font-size:15px}
 <noscript><div class="card">Потрібен увімкнений JavaScript.</div></noscript>
 <script>
 "use strict";
-const APP_VERSION="1.4.0";
+const APP_VERSION="1.5.0";
 const CFG={sheetId:"1YH-7dovw3qXld6PGjWyMjw5u0SZQImlqV7oEegXCnMo",
  sheets:{time:"Облік робочого часу",workers:"Працівники",orders:"ВЗ"},
- gids:{time:1730898626,workers:null,orders:null},
+ conf:"_Налаштування",
+ gids:{time:1251920869,workers:449878084,orders:1730898626},
+ defaults:{hpd:8,holidays:["25.12.2026","31.12.2026"]},
+ syncUrl:"",syncToken:"rmsi-2026",
  stages:[["Черга","#94a3b8"],["Рама/Корпус","#2563eb"],["Збирання","#7c3aed"],["Обв'язка","#0d9488"],["Електромонт.","#d97706"],["Підключення","#db2777"],["Виготовлено","#16a34a"]],
  done:"Виготовлено",queue:"Черга",yMin:2024,yMax:2035};
 const BASE="https://docs.google.com/spreadsheets/d/"+CFG.sheetId;
@@ -247,21 +252,34 @@ function parseDate(v){if(v==null||v==="")return null;if(v instanceof Date)return
 function parseNum(v){if(typeof v==="number")return isFinite(v)?v:null;const s=String(v??"").trim().replace(/[\s\u00A0]/g,"").replace(",",".");if(!s)return null;const n=Number(s);return isFinite(n)?n:null;}
 function canonOrder(v){const s=String(v??"").trim();if(!s)return"";const n=Number(s.replace(",","."));return(Number.isInteger(n)&&n>0)?String(n):s;}
 const sane=d=>d&&d.getFullYear()>=CFG.yMin&&d.getFullYear()<=CFG.yMax;
-const store={get(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
-let SET=Object.assign({hpd:8,holidays:[],gids:{},colOrder:[]},store.get("vz_set")||{});
-function workdays(a,b){let n=0;const hol=new Set(SET.holidays);for(let d=new Date(a);d<=b;d.setDate(d.getDate()+1)){const w=d.getDay();if(w!==0&&w!==6&&!hol.has(d.getTime()))n++;}return n;}
+const store={get(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}},del(k){try{localStorage.removeItem(k);}catch(e){}}};
+let PREF=Object.assign({theme:null,colOrder:[],name:""},store.get("vz_pref")||{});
+let LOCAL=Object.assign({hpd:null,holidays:null,gids:{}},store.get("vz_local")||{});
+let SET={hpd:CFG.defaults.hpd,holidays:CFG.defaults.holidays.slice(),gids:Object.assign({},CFG.gids)};
+function refreshSettings(){
+ const sh=SYNC.on&&SYNC.state.settings?SYNC.state.settings:null;
+ SET.hpd=(sh&&parseNum(sh.hpd))||parseNum(LOCAL.hpd)||CFG.defaults.hpd;
+ SET.holidays=(sh&&Array.isArray(sh.holidays)?sh.holidays:(Array.isArray(LOCAL.holidays)?LOCAL.holidays:CFG.defaults.holidays)).slice();
+ SET.gids=Object.assign({},CFG.gids,LOCAL.gids||{},(sh&&sh.gids)||{});}
+function workdays(a,b){let n=0;const hol=new Set(SET.holidays);for(let d=new Date(a);d<=b;d.setDate(d.getDate()+1)){const w=d.getDay();if(w!==0&&w!==6&&!hol.has(fmt(d)))n++;}return n;}
 let M=null,_charts={},_undo=null,_dragW=null,_dragV=null;
 const S={month:null,tab:"report",fetchedAt:null,cached:false,demo:false,sort:{k:"num",dir:1},
  sel:{project:[],stage:[],status:[],worker:[]},allFlag:{project:true,stage:true,status:true,worker:true},
  q:"",cum:false,allWip:false,qsel:new Set(),showAccepted:false};
-/* ---------- прийняті повідомлення ---------- */
-const accepted=()=>new Set(store.get("vz_accepted")||[]);
-const setAccepted=s=>store.set("vz_accepted",[...s]);
-const iKey=i=>i.sev+"|"+i.sheet+"|"+(i.row||0)+"|"+i.msg;
+const SYNC={url:null,on:false,busy:false,err:null,state:{accepted:[],settings:null,views:[]},checked:false};
+/* ---------- ключі прийнять ---------- */
+const iKey=i=>i.sev+"|"+i.sheet+"|"+i.msg;
+function normKey(k){const p=String(k).split("|");if(p.length>=4&&/^\d+$/.test(p[2]))return p[0]+"|"+p[1]+"|"+p.slice(3).join("|");return String(k);}
+function localAccepted(){const raw=store.get("vz_accepted")||[];
+ return raw.map(x=>typeof x==="string"?{key:normKey(x),by:PREF.name||"локально",at:""}:{key:normKey(x.key),by:x.by||"",at:x.at||""});}
+function setLocalAccepted(a){store.set("vz_accepted",a);}
+function acceptedList(){return SYNC.on?SYNC.state.accepted:localAccepted();}
+function acceptedSet(){return new Set(acceptedList().map(x=>x.key));}
+function acceptedMeta(k){return acceptedList().find(x=>x.key===k)||null;}
 /* ---------- вигляди ---------- */
-const getViews=()=>store.get("vz_views")||[];
-const setViews=v=>store.set("vz_views",v);
-/* ---------- завантаження ---------- */
+const getViews=()=>SYNC.on?(SYNC.state.views||[]):(store.get("vz_views")||[]);
+const setLocalViews=v=>store.set("vz_views",v);
+/* ---------- завантаження аркушів ---------- */
 function rowsFromGviz(j){if(!j||j.status!=="ok")throw new Error("gviz");return(j.table.rows||[]).map(r=>(r.c||[]).map(c=>(c&&c.v!=null)?c.v:""));}
 function extractJson(t){const a=t.indexOf("{"),b=t.lastIndexOf("}");if(a<0||b<a)throw new Error("не JSON");return JSON.parse(t.slice(a,b+1));}
 async function fetchSheet(name){const url=BASE+"/gviz/tq?tqx=out:json&headers=0&sheet="+encodeURIComponent(name);
@@ -272,14 +290,55 @@ function fetchJsonp(name){return new Promise((res,rej)=>{const cb="__gviz"+Math.
  window[cb]=j=>{try{res(rowsFromGviz(j));}catch(e){rej(e);}finally{clean();}};
  s.onerror=()=>{clean();rej(new Error("network"));};
  s.src=BASE+"/gviz/tq?tqx=out:json;responseHandler:"+cb+"&headers=0&sheet="+encodeURIComponent(name);document.head.appendChild(s);});}
-async function discoverGids(){try{
- if(["time","workers","orders"].every(k=>gidOf(k)!=null))return;
- const r=await fetch(BASE+"/htmlview",{cache:"no-store"});if(!r.ok)return;const h=await r.text();const map={};
- const pats=[/gid=(\d+)[^>]*>\s*([^<]{1,60}?)\s*</g,/"([^"]{1,60})"\s*,\s*"?(?:sheetId|gid)"?\s*[:=]\s*(\d+)/g];
- for(const re of pats){let m;while((m=re.exec(h))){const a=m[1],b=m[2].trim();
-  for(const k in CFG.sheets){if(CFG.sheets[k]===b&&/^\d+$/.test(a))map[k]=a;if(CFG.sheets[k]===a&&/^\d+$/.test(b))map[k]=b;}}}
- if(Object.keys(map).length){SET.gids=Object.assign({},SET.gids,map);store.set("vz_set",SET);}
-}catch(e){}}
+/* ---------- СПІЛЬНИЙ РЕЖИМ ---------- */
+async function discoverSyncUrl(){
+ if(CFG.syncUrl)return CFG.syncUrl;
+ try{const rows=await fetchSheet(CFG.conf);
+  for(const r of rows)if(String(r[0]??"").trim().toLowerCase()==="syncurl"&&r[1])return String(r[1]).trim();}catch(e){}
+ return store.get("vz_sync_url")||null;}
+function syncGet(url,params){return new Promise((res,rej)=>{
+ const cb="__sync"+Math.random().toString(36).slice(2);const s=document.createElement("script");
+ const to=setTimeout(()=>{clean();rej(new Error("timeout"));},20000);
+ function clean(){clearTimeout(to);delete window[cb];s.remove();}
+ window[cb]=j=>{res(j);clean();};
+ s.onerror=()=>{clean();rej(new Error("network"));};
+ const q=new URLSearchParams(Object.assign({},params,{callback:cb,token:CFG.syncToken}));
+ s.src=url+(url.includes("?")?"&":"?")+q.toString();document.head.appendChild(s);});}
+async function syncCall(payload){
+ const url=SYNC.url;if(!url)throw new Error("no url");
+ const body=Object.assign({token:CFG.syncToken,by:PREF.name||"користувач"},payload);
+ try{
+  const r=await fetch(url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body),redirect:"follow"});
+  const t=await r.text();const j=JSON.parse(t);if(!j||j.ok===false)throw new Error(j&&j.error||"bad");return j;
+ }catch(e){
+  const j=await syncGet(url,{action:payload.action,payload:JSON.stringify(body)});
+  if(!j||j.ok===false)throw new Error(j&&j.error||"sync");return j;}}
+async function loadSync(quiet){
+ SYNC.busy=true;paintSyncChip();
+ try{
+  const url=await discoverSyncUrl();
+  if(!url){SYNC.on=false;SYNC.url=null;SYNC.checked=true;SYNC.err=null;refreshSettings();paintSyncChip();return false;}
+  SYNC.url=url;
+  let j;try{const r=await fetch(url+"?action=state&token="+encodeURIComponent(CFG.syncToken),{cache:"no-store"});j=JSON.parse(await r.text());}
+  catch(e){j=await syncGet(url,{action:"state"});}
+  if(!j||j.ok===false)throw new Error(j&&j.error||"state");
+  SYNC.state={accepted:(j.state.accepted||[]).map(x=>({key:normKey(x.key),by:x.by||"",at:x.at||""})),settings:j.state.settings||null,views:j.state.views||[]};
+  SYNC.on=true;SYNC.err=null;SYNC.checked=true;refreshSettings();paintSyncChip();
+  if(!quiet)toast("Спільний режим: прийняття та налаштування однакові для всіх");
+  return true;
+ }catch(e){SYNC.on=false;SYNC.err=String(e.message||e);SYNC.checked=true;refreshSettings();paintSyncChip();return false;}
+ finally{SYNC.busy=false;paintSyncChip();}}
+function paintSyncChip(){const c=$("syncChip");
+ c.className=SYNC.busy?"busy":SYNC.on?"on":"off";
+ c.textContent=SYNC.busy?"↻ Підключення…":SYNC.on?"🌐 Спільно":"💾 Лише локально";
+ c.title=SYNC.on?"Прийняття зауважень і налаштування спільні для всіх користувачів":"Прийняття та налаштування зберігаються лише у вашому браузері. Натисніть, щоб увімкнути спільний режим.";
+ if(M)render();}
+async function pushMutation(payload,rollback){
+ if(!SYNC.on){return true;}
+ try{const j=await syncCall(payload);
+  SYNC.state={accepted:(j.state.accepted||[]).map(x=>({key:normKey(x.key),by:x.by||"",at:x.at||""})),settings:j.state.settings||null,views:j.state.views||[]};
+  refreshSettings();return true;
+ }catch(e){if(rollback)rollback();SYNC.err=String(e.message||e);toast("Не вдалося зберегти спільно: "+SYNC.err,"Повторити",()=>pushMutation(payload,rollback).then(ok=>{if(ok){render();toast("Збережено спільно");}}));render();return false;}}
 /* ---------- модель ---------- */
 function buildModel(raw){
  const Mo={workers:[],orders:new Map(),time:[],issues:[],months:[],minDate:null,maxDate:null,excluded:0,excludedH:0};
@@ -336,7 +395,7 @@ function oStat(o,mk){const[ms,me]=monthBounds(mk);let before=0,cum=0;
  for(const[k,v]of o.byMonth){if(k<mk)before+=v;if(k<=mk)cum+=v;}
  return{before,cum,inM:o.byMonth.get(mk)||0,isNew:!!(o.first&&o.first>=ms&&o.first<=me),carried:before>0,
   done:o.stage===CFG.done,queue:o.stage===CFG.queue,wip:o.stage!==CFG.done&&o.stage!==CFG.queue};}
-/* ---------- фільтри: множина ВКЛЮЧЕНИХ значень ---------- */
+/* ---------- фільтри ---------- */
 function optsFor(key){
  if(key==="project")return[...new Set([...M.orders.values()].map(o=>o.project))].sort().map(p=>({v:p,label:p}));
  if(key==="stage")return CFG.stages.map(s=>({v:s[0],label:s[0],color:s[1]}));
@@ -346,8 +405,7 @@ function optsFor(key){
  return list.map(w=>({v:w,label:w,cnt:fmtH(mw.get(w)||0)}));}
 function initSel(){for(const[k]of FKEYS){S.sel[k]=optsFor(k).map(o=>o.v);S.allFlag[k]=true;}}
 function reconcileSel(){for(const[k]of FKEYS){const o=optsFor(k).map(x=>x.v),prev=S.sel[k]||[];
- if(S.allFlag[k])S.sel[k]=o;
- else if(prev.length===0)S.sel[k]=[];
+ if(S.allFlag[k])S.sel[k]=o;else if(prev.length===0)S.sel[k]=[];
  else{const inter=prev.filter(v=>o.includes(v));S.sel[k]=inter.length?inter:o;}
  S.allFlag[k]=S.sel[k].length===o.length&&o.length>0;}}
 const narrow=k=>!S.allFlag[k];
@@ -356,11 +414,9 @@ function passOrder(o,mk){
  if(!S.sel.project.includes(o.project))return false;
  if(!S.sel.stage.includes(o.stage||""))return false;
  const st=oStat(o,mk);
- if(!STATUS.some(([k])=>S.sel.status.includes(k)&&st[k]))return false;
- return true;}
+ return STATUS.some(([k])=>S.sel.status.includes(k)&&st[k]);}
 function matchQ(r,o){const q=S.q.trim().toLowerCase();if(!q)return true;
- const hay=[r.order||"",o?o.product:"",o?o.project:"",r.worker,r.extra,r.note].join(" ").toLowerCase();
- return hay.includes(q);}
+ return[r.order||"",o?o.product:"",o?o.project:"",r.worker,r.extra,r.note].join(" ").toLowerCase().includes(q);}
 function scopeRecords(mk){const[ms,me]=monthBounds(mk);
  const orderNarrow=narrow("project")||narrow("stage")||narrow("status");
  return M.time.filter(r=>{
@@ -383,7 +439,7 @@ function agg(mk){const recs=scopeRecords(mk);
   if(o.stage&&o.stage!==CFG.done&&!orderSet.has(o.num)&&passOrder(o,mk)&&(!narrow("worker")||[...o.workers].some(w=>S.sel.worker.includes(w)))&&(!S.q.trim()||(o.num+" "+o.product+" "+o.project).toLowerCase().includes(S.q.trim().toLowerCase())))orders.push(o);
  let workers=M.workers.filter(w=>active.has(w));
  [...active].filter(w=>!M.workers.includes(w)).sort().forEach(w=>workers.push(w));
- const co=SET.colOrder||[];
+ const co=PREF.colOrder||[];
  workers.sort((a,b)=>{const ia=co.indexOf(a),ib=co.indexOf(b);return(ia<0?999:ia)-(ib<0?999:ib);});
  let fullTotal=0;const[ms,me]=monthBounds(mk);for(const r of M.time)if(r.date>=ms&&r.date<=me)fullTotal+=r.hours;
  return{mk,ms,me,recs,cell,wTot,day,extraNo,extraWork,total,noOrderH,extraH,orders,workers,noByW,fullTotal};}
@@ -391,15 +447,14 @@ function normInfo(mk){const[ms,me]=monthBounds(mk);const latest=M.months[M.month
  const end=(mk===latest&&M.maxDate&&M.maxDate<=me)?M.maxDate:me;
  const wd=workdays(ms,end),wf=workdays(ms,me);
  return{end,wd,wf,norm:wd*SET.hpd,full:wf*SET.hpd};}
-/* ---------- посилання на клітинку ---------- */
-function gidOf(k){const g=(SET.gids||{})[k];if(g!=null&&String(g).trim()!=="")return String(g).trim();
- return CFG.gids[k]!=null?String(CFG.gids[k]):null;}
+/* ---------- посилання ---------- */
+function gidOf(k){const g=(SET.gids||{})[k];return g!=null&&String(g).trim()!==""?String(g).trim():null;}
 function a1(sheet,col,row){const n=CFG.sheets[sheet];const q=/[\s!'"]/.test(n)?"'"+n.replace(/'/g,"''")+"'":n;return q+"!"+(col||"A")+(row||1);}
 function cellUrl(sheet,col,row){const g=gidOf(sheet),cell=(col||"A")+(row||1);
- if(g!=null)return BASE+"/edit#gid="+g+"&range="+cell;
- return BASE+"/edit#range="+a1(sheet,col,row);}
-function copyText(t){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t);
- const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");}catch(e){}ta.remove();return Promise.resolve();}
+ return g?BASE+"/edit#gid="+g+"&range="+cell:BASE+"/edit#range="+a1(sheet,col,row);}
+function copyText(t){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t).catch(()=>fallbackCopy(t));
+ return Promise.resolve(fallbackCopy(t));}
+function fallbackCopy(t){const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");}catch(e){}ta.remove();}
 /* ---------- спільні елементи ---------- */
 const chip=st=>st?'<span class="chip" style="--c:'+(STC[st]||"#94a3b8")+'"><span class="dot"></span>'+esc(st)+"</span>":'<span class="chip" style="--c:#94a3b8">без етапу</span>';
 function badges(st){let h="";
@@ -415,14 +470,17 @@ function measure(){document.documentElement.style.setProperty("--topH",$("top").
 function emptyState(title,text,actions){return'<div class="empty"><div class="big">🗂️</div><h3>'+esc(title)+"</h3><p>"+esc(text)+"</p><div style='display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px'>"+(actions||"")+"</div></div>";}
 function zeroFilterKeys(){return FKEYS.filter(([k])=>S.sel[k].length===0).map(([k,n])=>n);}
 function filterEmptyBlock(){const z=zeroFilterKeys();
- if(z.length)return'<div class="card">'+emptyState("Фільтр не містить жодного значення","У «"+z.join("», «")+"» не обрано нічого, тому результат порожній. Оберіть значення або поверніть усі.",
+ if(z.length)return'<div class="card">'+emptyState("Фільтр не містить жодного значення","У «"+z.join("», «")+"» не обрано нічого, тому результат порожній.",
   z.map(n=>{const k=FKEYS.find(x=>x[1]===n)[0];return'<button class="btn sm pri" type="button" data-act="selAll" data-k="'+k+'">Обрати всі · '+esc(n)+"</button>";}).join("")+'<button class="btn sm" type="button" data-act="reset">Скинути всі фільтри</button>')+"</div>";
  return'<div class="card">'+emptyState("Нічого не знайдено","За поточною комбінацією фільтрів немає записів у "+monthLabel(S.month)+".",'<button class="btn sm pri" type="button" data-act="reset">Скинути всі фільтри</button>')+"</div>";}
+function syncNotice(){return SYNC.on
+ ?'<div class="note ok">🌐 <b>Спільний режим.</b> Прийняття зауважень, налаштування норми та вигляди однакові для всіх користувачів і зберігаються в Google-таблиці.</div>'
+ :'<div class="note warn">💾 <b>Локальний режим.</b> Прийняття та налаштування видно лише вам. <button class="btn sm pri" type="button" data-act="sync">Увімкнути спільний режим (5 хв, один раз)</button></div>';}
 /* ---------- рендер ---------- */
 function render(){if(!M)return;
  Object.values(_charts).forEach(c=>{try{c.destroy();}catch(e){}});_charts={};
  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab===S.tab));
- const acc=accepted();
+ const acc=acceptedSet();
  const nb=M.issues.filter(i=>i.sev!=="info"&&!acc.has(iKey(i))).length;
  $("qBadge").classList.toggle("hidden",!nb);$("qBadge").textContent=nb;
  $("main").innerHTML={report:rReport,orders:rOrders,workers:rWorkers,projects:rProjects,dash:rDash,quality:rQuality}[S.tab]();
@@ -432,14 +490,11 @@ function render(){if(!M)return;
 function statusText(){const t=S.fetchedAt?new Date(S.fetchedAt):null;
  $("status").innerHTML=(S.demo?"офлайн-знімок · ":S.cached?"кеш · ":"")+(t?fmt(t)+" "+pad(t.getHours())+":"+pad(t.getMinutes()):"")+" · "+M.time.length+" записів"+(M.excluded?" · <span class='sev error'>"+M.excluded+" виключено</span>":"");
  $("appVersion").textContent="v"+APP_VERSION;}
-/* ---------- панель фільтрів ---------- */
 function msLabel(key){const name=FKEYS.find(k=>k[0]===key)[1],sel=S.sel[key],tot=optsFor(key).length;
- if(sel.length===0)return name+" · 0";
- if(sel.length===tot)return name;
- return name+" · "+sel.length+"/"+tot;}
+ if(sel.length===0)return name+" · 0";if(sel.length===tot)return name;return name+" · "+sel.length+"/"+tot;}
 function renderFilterBar(){
  let h='<select id="fMonth" aria-label="Місяць">'+M.months.slice().reverse().map(m=>'<option value="'+m+'"'+(m===S.month?" selected":"")+">"+monthLabel(m)+"</option>").join("")+"</select>";
- for(const[key,name]of FKEYS){const opts=optsFor(key),sel=S.sel[key];
+ for(const[key]of FKEYS){const opts=optsFor(key),sel=S.sel[key];
   const cls=sel.length===0?" zero":(sel.length<opts.length?" part":"");
   h+='<div class="ms" data-ms="'+key+'"><button type="button" class="ms-btn'+cls+'" aria-expanded="false">'+esc(msLabel(key))+'</button><div class="ms-dd hidden">'+
    '<input class="ms-search" type="search" placeholder="Пошук у списку…" aria-label="Пошук"><div class="ms-actions"><button type="button" data-ms-act="all">Обрати всі</button><button type="button" data-ms-act="none">Зняти всі</button></div>'+
@@ -447,16 +502,14 @@ function renderFilterBar(){
  h+='<input type="search" id="fQ" placeholder="Пошук: №, продукція, проєкт…" value="'+esc(S.q)+'" aria-label="Пошук">'+
   '<label class="tgl"><input type="checkbox" id="fCum"'+(S.cum?" checked":"")+"> наростаючою</label>"+
   '<label class="tgl"><input type="checkbox" id="fAll"'+(S.allWip?" checked":"")+"> + незавершені без годин</label>"+
-  '<button class="btn" type="button" data-act="reset" title="Повернути всі значення у фільтрах">↺ Скинути</button><span class="spacer"></span>'+
+  '<button class="btn" type="button" data-act="reset">↺ Скинути</button><span class="spacer"></span>'+
   '<button class="btn" type="button" data-act="saveView">★ Зберегти вигляд</button>'+
   '<button class="btn" type="button" data-act="xlsx">⬇ XLSX</button><button class="btn" type="button" data-act="csv">⬇ CSV</button><button class="btn" type="button" data-act="print">🖨 Друк</button>';
  $("fbar").innerHTML=h;}
 function syncMsLabels(){document.querySelectorAll("#fbar .ms").forEach(w=>{const key=w.dataset.ms,btn=w.querySelector(".ms-btn"),tot=w.querySelectorAll("input[type=checkbox]").length;
  btn.textContent=msLabel(key);btn.classList.toggle("zero",S.sel[key].length===0);btn.classList.toggle("part",S.sel[key].length>0&&S.sel[key].length<tot);});}
-function applyFilters(){for(const[k]of FKEYS)S.allFlag[k]=S.sel[k].length===optsFor(k).length&&optsFor(k).length>0;
- syncMsLabels();render();}
-function renderChips(){const parts=[];
- const stLbl=Object.fromEntries(STATUS);
+function applyFilters(){for(const[k]of FKEYS)S.allFlag[k]=S.sel[k].length===optsFor(k).length&&optsFor(k).length>0;syncMsLabels();render();}
+function renderChips(){const parts=[],stLbl=Object.fromEntries(STATUS);
  for(const[key,name]of FKEYS){if(!narrow(key))continue;
   if(S.sel[key].length===0){parts.push('<span class="fchip zero">'+name+": нічого не обрано</span>");continue;}
   for(const v of S.sel[key])parts.push('<span class="fchip">'+name+": "+esc(key==="status"?stLbl[v]:v)+'<button type="button" data-chip-key="'+key+'" data-chip-v="'+esc(v)+'" aria-label="Прибрати">✕</button></span>');}
@@ -465,14 +518,12 @@ function renderChips(){const parts=[];
  $("chips").innerHTML=parts.join("");}
 function closeAllMs(){document.querySelectorAll("#fbar .ms-dd").forEach(d=>d.classList.add("hidden"));
  document.querySelectorAll("#fbar .ms-btn").forEach(b=>{b.classList.remove("open");b.setAttribute("aria-expanded","false");});}
-function resetFilters(){initSel();S.q="";S.cum=false;S.allWip=false;S.qsel.clear();renderFilterBar();render();toast("Фільтри скинуто — показано всі значення");}
+function resetFilters(){initSel();S.q="";S.cum=false;S.allWip=false;S.qsel.clear();renderFilterBar();render();toast("Фільтри скинуто");}
 function selectAllKey(k){S.sel[k]=optsFor(k).map(o=>o.v);
  document.querySelectorAll('#fbar input[data-key="'+k+'"]').forEach(b=>b.checked=true);applyFilters();}
 /* ---------- ЗВІТ ---------- */
-function reportRows(A){const rows=A.orders.map(o=>({o,st:oStat(o,A.mk)}));
- const k=S.sort.k,d=S.sort.dir;
- rows.sort((a,b)=>k==="num"?((+a.o.num||0)-(+b.o.num||0))*d:k==="month"?(a.st.inM-b.st.inM)*d:(a.st.cum-b.st.cum)*d);
- return rows;}
+function reportRows(A){const rows=A.orders.map(o=>({o,st:oStat(o,A.mk)}));const k=S.sort.k,d=S.sort.dir;
+ rows.sort((a,b)=>k==="num"?((+a.o.num||0)-(+b.o.num||0))*d:k==="month"?(a.st.inM-b.st.inM)*d:(a.st.cum-b.st.cum)*d);return rows;}
 function rReport(){const A=agg(S.month);
  if(!A.recs.length&&!A.orders.length)return filterEmptyBlock();
  const rows=reportRows(A),visW=A.workers;
@@ -480,44 +531,42 @@ function rReport(){const A=agg(S.month);
  const anyBefore=A.orders.some(o=>oStat(o,A.mk).before>0);
  const max=Math.max(1,...A.orders.flatMap(o=>visW.map(w=>(A.cell.get(o.num)||new Map()).get(w)||0)));
  let h='<div class="card">';
- if(anyNarrow())h+='<div class="note">Фільтри активні: <b>'+fmtH(A.total)+" год</b> із "+fmtH(A.fullTotal)+" год місяця · ВЗ: "+A.orders.length+" · працівників: "+visW.length+'. Панель зверху діє на всі вкладки.</div>';
+ if(anyNarrow())h+='<div class="note">Фільтри активні: <b>'+fmtH(A.total)+" год</b> із "+fmtH(A.fullTotal)+" год місяця · ВЗ: "+A.orders.length+" · працівників: "+visW.length+"</div>";
  h+='<div class="legend"><span>Години: <span class="heatbar"></span> 0→'+fmtH(max)+'</span><span>⚪ нове · 🔵 перехідне · 🟡 не завершене · 🟢 виготовлено · ⏳ черга</span>'+
   CFG.stages.map(s=>'<span class="chip" style="--c:'+s[1]+'"><span class="dot"></span>'+s[0]+"</span>").join("")+
-  '<span class="spacer"></span><button class="btn sm" type="button" data-act="colReset" title="Повернути порядок стовпців">↔ Порядок стовпців</button><span>тягніть заголовок працівника, щоб змінити порядок</span></div>';
+  '<span class="spacer"></span><button class="btn sm" type="button" data-act="colReset">↔ Порядок стовпців</button><span>тягніть заголовок працівника</span></div>';
  h+='<div class="mxwrap"><table class="mx"><thead><tr><th class="s l0">#</th><th class="s l1">ВЗ</th><th class="s l2">Продукція</th>'+
   (anyBefore?'<th class="num" title="Години до початку місяця">До міс.</th>':"")+
-  visW.map(w=>'<th class="vh" draggable="true" data-w="'+esc(w)+'" title="'+esc(w)+' — тягніть, щоб переставити">'+esc(shortW(w))+"</th>").join("")+
-  '<th class="s r1 num" data-act="sort" data-k="month" title="Сортувати за годинами місяця">Σ міс.'+(S.sort.k==="month"?(S.sort.dir>0?" ▲":" ▼"):"")+'</th>'+
-  '<th class="s r0 num" data-act="sort" data-k="total" title="Сортувати за сумою всього">Σ всього'+(S.sort.k==="total"?(S.sort.dir>0?" ▲":" ▼"):"")+"</th></tr></thead><tbody>";
+  visW.map(w=>'<th class="vh" draggable="true" data-w="'+esc(w)+'" title="'+esc(w)+'">'+esc(shortW(w))+"</th>").join("")+
+  '<th class="s r1 num" data-act="sort" data-k="month">Σ міс.'+(S.sort.k==="month"?(S.sort.dir>0?" ▲":" ▼"):"")+'</th>'+
+  '<th class="s r0 num" data-act="sort" data-k="total">Σ всього'+(S.sort.k==="total"?(S.sort.dir>0?" ▲":" ▼"):"")+"</th></tr></thead><tbody>";
  rows.forEach((r,i)=>{const o=r.o,st=r.st,cm=A.cell.get(o.num)||new Map();
   h+='<tr><td class="s l0 num">'+(i+1)+'</td><td class="s l1"><span data-act="order" data-o="'+esc(o.num)+'" style="cursor:pointer;font-weight:800">'+esc(o.num)+"</span>"+badges(st)+"</td>"+
    '<td class="s l2 prod" title="'+esc(o.product+" · "+o.project)+'"><span class="dot" style="--c:'+(STC[o.stage]||"#94a3b8")+';margin-right:5px"></span>'+esc(o.product||"—")+"</td>"+
    (anyBefore?'<td class="num">'+(st.before?fmtH(st.before):"")+"</td>":"");
-  visW.forEach(w=>{const v=S.f_cum?0:(S.cum?cumCell(o,w,A.mk):(cm.get(w)||0));
+  visW.forEach(w=>{const v=S.cum?cumCell(o,w,A.mk):(cm.get(w)||0);
    h+=v?'<td class="cell'+(v/max>.55?" hot":"")+'" data-act="cell" data-o="'+esc(o.num)+'" data-w="'+esc(w)+'" style="'+heat(v,max)+'">'+fmtH(v)+"</td>":'<td class="cell zero">·</td>';});
   const mSum=visW.reduce((s,w)=>s+(cm.get(w)||0),0);
   h+='<td class="s r1 num"><b>'+(mSum?fmtH(mSum):"—")+'</b></td><td class="s r0 num">'+(st.cum?fmtH(st.cum):"—")+"</td></tr>";});
- if(noSum>0){h+='<tr><td class="s l0">—</td><td class="s l1">—</td><td class="s l2 prod" title="Записи табеля без номера замовлення">Без ВЗ / додаткові роботи</td>'+(anyBefore?"<td></td>":"")+
+ if(noSum>0){h+='<tr><td class="s l0">—</td><td class="s l1">—</td><td class="s l2 prod">Без ВЗ / додаткові роботи</td>'+(anyBefore?"<td></td>":"")+
    visW.map(w=>{const v=A.noByW.get(w)||0;return v?'<td class="cell" data-act="extra" data-w="'+esc(w)+'" style="'+heat(v,max)+'">'+fmtH(v)+"</td>":'<td class="cell zero">·</td>';}).join("")+
    '<td class="s r1 num"><b>'+fmtH(noSum)+'</b></td><td class="s r0 num">—</td></tr>';}
  h+='</tbody><tfoot><tr><td class="s l0"></td><td class="s l1"></td><td class="s l2">Разом · ВЗ: '+rows.length+(noSum>0?" + без ВЗ":"")+" · працівників: "+visW.length+"</td>"+(anyBefore?"<td></td>":"")+
-  visW.map(w=>'<td class="num">'+fmtH(A.wTot.get(w)||0)+"</td>").join("")+
-  '<td class="s r1 num">'+fmtH(A.total)+'</td><td class="s r0 num"></td></tr></tfoot></table></div>';
- if(!rows.length&&noSum<=0)h+='<div style="margin-top:12px">'+emptyState("Порожньо за фільтрами","Немає ВЗ із годинами у цьому місяці за обраними значеннями.",'<button class="btn sm pri" type="button" data-act="reset">Скинути фільтри</button>')+"</div>";
+  visW.map(w=>'<td class="num">'+fmtH(A.wTot.get(w)||0)+"</td>").join("")+'<td class="s r1 num">'+fmtH(A.total)+'</td><td class="s r0 num"></td></tr></tfoot></table></div>';
+ if(!rows.length&&noSum<=0)h+='<div style="margin-top:12px">'+emptyState("Порожньо за фільтрами","Немає ВЗ із годинами за обраними значеннями.",'<button class="btn sm pri" type="button" data-act="reset">Скинути фільтри</button>')+"</div>";
  return h+"</div>";}
 function cumCell(o,w,mk){let s=0;for(const r of M.time)if(r.order===o.num&&r.worker===w&&monthKey(r.date)<=mk)s+=r.hours;return s;}
 /* ---------- ЗАМОВЛЕННЯ ---------- */
 function rOrders(){const A=agg(S.month);
  if(!A.orders.length)return filterEmptyBlock();
  const list=A.orders.map(o=>({o,st:oStat(o,A.mk)})).sort((a,b)=>(+b.o.num||0)-(+a.o.num||0));
- let h='<div class="card"><div class="note">Картки ВЗ за глобальними фільтрами. Клік по картці — повна картка замовлення. «+ незавершені без годин» додає весь WIP.</div><div class="cards">'+
+ return'<div class="card"><div class="note">Картки ВЗ за глобальними фільтрами. Клік — повна картка. «+ незавершені без годин» додає весь WIP.</div><div class="cards">'+
   list.map(r=>{const o=r.o,st=r.st,dd=doneDate(o);
-   return'<div class="ocard" style="--c:'+(STC[o.stage]||"#94a3b8")+'" data-act="order" data-o="'+esc(o.num)+'"><div class="row"><span class="t">ВЗ '+esc(o.num)+"</span>"+badges(st)+chip(o.stage)+"</div>"+
+   return'<div class="ocard" style="--kc:'+(STC[o.stage]||"#94a3b8")+'" data-act="order" data-o="'+esc(o.num)+'"><div class="row"><span class="t">ВЗ '+esc(o.num)+"</span>"+badges(st)+chip(o.stage)+"</div>"+
     '<div class="p">'+esc(o.product||"—")+'</div><div class="m">'+esc(o.project)+(o.code?" · "+esc(o.code):"")+"</div>"+
     '<div class="row"><span class="m">Σ місяць: <b>'+fmtH(st.inM)+'</b> · всього: <b>'+fmtH(o.hours)+"</b></span></div>"+
     '<div class="m">план: '+fmt(o.start)+" → "+fmt(o.end)+(dd?" · завершено: "+fmt(dd):"")+"</div>"+
-    '<div class="m">'+(o.first?"роботи: "+fmt(o.first)+" → "+fmt(o.last)+" · ":"")+"👷 "+o.workers.size+"</div></div>";}).join("")+"</div></div>";
- return h;}
+    '<div class="m">'+(o.first?"роботи: "+fmt(o.first)+" → "+fmt(o.last)+" · ":"")+"👷 "+o.workers.size+"</div></div>";}).join("")+"</div></div>";}
 /* ---------- ПРАЦІВНИКИ ---------- */
 function rWorkers(){const A=agg(S.month),ni=normInfo(S.month);
  if(!A.workers.length)return filterEmptyBlock();
@@ -529,10 +578,9 @@ function rWorkers(){const A=agg(S.month),ni=normInfo(S.month);
  const rows=A.workers.map(w=>{const hh=A.wTot.get(w)||0,d=(days.get(w)||new Set()).size;
   const pm=projs.get(w)||new Map();let top="—",tv=0;for(const[p,v]of pm)if(v>tv){tv=v;top=p;}
   return{w,h:hh,pct:ni.norm?Math.round(hh/ni.norm*100):0,n:(ords.get(w)||new Set()).size,d,avg:d?hh/d:0,top};}).sort((a,b)=>b.h-a.h);
- let h='<div class="note">Норма: <b>'+SET.hpd+" год × "+ni.wd+" роб. дні</b> (Пн–Пт), станом на "+fmt(ni.end)+" = <b>"+ni.norm+" год</b>. Повний місяць: "+ni.full+" год. Фільтри зменшують зараховані години. <button class='btn sm' type='button' data-act='method'>ℹ Як рахується</button></div>";
+ let h='<div class="note">Норма: <b>'+SET.hpd+" год × "+ni.wd+" роб. дні</b> (Пн–Пт"+(SET.holidays.length?", мінус свята":"")+"), станом на "+fmt(ni.end)+" = <b>"+ni.norm+" год</b>. Повний місяць: "+ni.full+" год. "+(SYNC.on?"Норма спільна для всіх.":"Норма локальна.")+" <button class='btn sm' type='button' data-act='method'>ℹ Як рахується</button></div>";
  h+='<div class="card"><table class="tbl"><thead><tr><th>Працівник</th><th class="num">Год</th><th style="min-width:130px">% норми</th><th class="num">ВЗ</th><th class="num">Днів</th><th class="num">Год/день</th><th>Основний проєкт</th></tr></thead><tbody>'+
-  rows.map(r=>'<tr data-act="worker" data-w="'+esc(r.w)+'"><td><b>'+esc(r.w)+"</b>"+(M.workers.includes(r.w)?"":" ⚠️")+'</td><td class="num"><b>'+fmtH(r.h)+'</b></td><td><div class="bar"><i style="width:'+Math.min(100,r.pct)+'%"></i></div><span class="muted" style="font-size:11px">'+r.pct+'%</span></td><td class="num">'+r.n+'</td><td class="num">'+r.d+'</td><td class="num">'+fmtH(r.avg)+'</td><td class="muted">'+esc(r.top)+"</td></tr>").join("")+
-  "</tbody></table></div>";
+  rows.map(r=>'<tr data-act="worker" data-w="'+esc(r.w)+'"><td><b>'+esc(r.w)+"</b>"+(M.workers.includes(r.w)?"":" ⚠️")+'</td><td class="num"><b>'+fmtH(r.h)+'</b></td><td><div class="bar"><i style="width:'+Math.min(100,r.pct)+'%"></i></div><span class="muted" style="font-size:11px">'+r.pct+'%</span></td><td class="num">'+r.n+'</td><td class="num">'+r.d+'</td><td class="num">'+fmtH(r.avg)+'</td><td class="muted">'+esc(r.top)+"</td></tr>").join("")+"</tbody></table></div>";
  return h;}
 /* ---------- ПРОЄКТИ ---------- */
 function projAgg(){const A=agg(S.month),pm=new Map();
@@ -543,10 +591,9 @@ function projAgg(){const A=agg(S.month),pm=new Map();
  return{A,list:[...pm.values()].sort((a,b)=>b.inM-a.inM)};}
 function rProjects(){const{A,list}=projAgg();
  if(!list.length)return filterEmptyBlock();
- let h='<div class="card"><h2>Проєкти · '+monthLabel(S.month)+(anyNarrow()?" · за фільтрами":"")+'</h2><table class="tbl"><thead><tr><th>Проєкт</th><th>Код</th><th class="num">ВЗ</th><th class="num">Год за місяць</th><th style="min-width:120px">Частка</th><th class="num">Год всього по цих ВЗ</th><th class="num">👷</th></tr></thead><tbody>'+
+ return'<div class="card"><h2>Проєкти · '+monthLabel(S.month)+(anyNarrow()?" · за фільтрами":"")+'</h2><table class="tbl"><thead><tr><th>Проєкт</th><th>Код</th><th class="num">ВЗ</th><th class="num">Год за місяць</th><th style="min-width:120px">Частка</th><th class="num">Год всього по цих ВЗ</th><th class="num">👷</th></tr></thead><tbody>'+
   list.map(x=>'<tr><td><b>'+esc(x.p)+'</b></td><td class="muted">'+esc(x.code)+'</td><td class="num">'+x.orders.size+'</td><td class="num"><b>'+fmtH(x.inM)+'</b></td><td><div class="bar"><i style="width:'+(A.total?Math.round(x.inM/A.total*100):0)+'%"></i></div><span class="muted" style="font-size:11px">'+(A.total?Math.round(x.inM/A.total*100):0)+'%</span></td><td class="num">'+fmtH(x.total)+'</td><td class="num">'+x.workers.size+"</td></tr>").join("")+
-  '</tbody></table></div><div class="card"><h3>Парето: години по проєктах + наростаюча частка</h3><canvas id="chPareto" height="230"></canvas></div>';
- return h;}
+  '</tbody></table></div><div class="card"><h3>Парето: години по проєктах + наростаюча частка</h3><canvas id="chPareto" height="230"></canvas></div>';}
 /* ---------- графіки ---------- */
 function chartTheme(){if(!window.Chart)return;const cs=getComputedStyle(document.documentElement);
  Chart.defaults.color=cs.getPropertyValue("--muted").trim();Chart.defaults.borderColor=cs.getPropertyValue("--line").trim();Chart.defaults.font.family="system-ui,sans-serif";}
@@ -555,7 +602,7 @@ const barLabels={id:"barLabels",afterDatasetsDraw(c){const m=c.getDatasetMeta(0)
   if(c.options.indexAxis==="y"){ctx.textAlign="left";ctx.textBaseline="middle";ctx.fillText(fmtH(v),el.x+6,el.y);}
   else{ctx.textAlign="center";ctx.textBaseline="bottom";ctx.fillText(fmtH(v),el.x,el.y-4);}});ctx.restore();}};
 const donutCenter={id:"donutCenter",afterDraw(c){if(c.config.type!=="doughnut")return;const t=c.data.datasets[0].data.reduce((a,b)=>a+b,0);
- const{ctx,chartArea}=c;const x=(chartArea.left+chartArea.right)/2,y=(chartArea.top+chartArea.bottom)/2;ctx.save();ctx.textAlign="center";
+ const{ctx,chartArea}=c,x=(chartArea.left+chartArea.right)/2,y=(chartArea.top+chartArea.bottom)/2;ctx.save();ctx.textAlign="center";
  ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue("--text").trim();ctx.font="800 22px system-ui";ctx.fillText(t,x,y);
  ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue("--muted").trim();ctx.font="600 11px system-ui";ctx.fillText("ВЗ усього",x,y+16);ctx.restore();}};
 function drawPareto(){if(!window.Chart||!$("chPareto"))return;const{A,list}=projAgg();let acc=0;
@@ -573,14 +620,13 @@ function drawDash(){if(!window.Chart)return;chartTheme();const A=agg(S.month);
  const top=A.workers.slice().sort((a,b)=>(A.wTot.get(b)||0)-(A.wTot.get(a)||0)).slice(0,10);
  if($("chW"))_charts.w=new Chart($("chW"),{type:"bar",data:{labels:top.map(shortW),datasets:[{label:"Години",data:top.map(w=>A.wTot.get(w)||0),backgroundColor:top.map((_,i)=>["#4f46e5","#2563eb","#0d9488","#d97706","#db2777","#7c3aed","#16a34a","#0ea5e9","#f43f5e","#94a3b8"][i%10]),borderRadius:5}]},options:{indexAxis:"y",layout:{padding:{right:34}},plugins:{legend:{display:false}},scales:{x:{beginAtZero:true}}},plugins:[barLabels]});
  const mt=M.months.map(mk=>scopeRecords(mk).reduce((s,r)=>s+r.hours,0));
- if($("chTrend"))_charts.t=new Chart($("chTrend"),{type:"line",data:{labels:M.months.map(monthLabel),datasets:[{label:"Години/місяць",data:mt,borderColor:"#4f46e5",backgroundColor:"rgba(79,70,229,.16)",fill:true,tension:.3,pointRadius:4,pointBackgroundColor:"#4f46e5"}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}});}
+ if($("chTrend"))_charts.t=new Chart($("chTrend"),{type:"line",data:{labels:M.months.map(monthLabel),datasets:[{label:"Години/місяць",data:mt,borderColor:"#4f46e5",backgroundColor:"rgba(79,70,229,.16)",fill:true,tension:.3,pointRadius:4}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}});}
 /* ---------- ДАШБОРД ---------- */
 function rDash(){const A=agg(S.month),mk=S.month;
  const stats=A.orders.map(o=>oStat(o,mk));
  const doneN=A.orders.filter(o=>{const d=doneDate(o);return d&&monthKey(d)===mk&&(o.byMonth.get(mk)||0)>0;}).length;
  const pipe=[...M.orders.values()].filter(o=>passOrder(o,mk));
- const wipAll=pipe.filter(o=>o.stage&&o.stage!==CFG.done&&o.stage!==CFG.queue);
- const queueAll=pipe.filter(o=>o.stage===CFG.queue);
+ const wipAll=pipe.filter(o=>o.stage&&o.stage!==CFG.done&&o.stage!==CFG.queue),queueAll=pipe.filter(o=>o.stage===CFG.queue);
  const newN=stats.filter(s=>s.isNew).length,carN=stats.filter(s=>s.carried).length;
  const cyc=A.orders.filter(o=>o.stage===CFG.done&&o.first&&o.last).map(o=>Math.round((o.last-o.first)/DAY)+1);
  const avgC=cyc.length?Math.round(cyc.reduce((a,b)=>a+b,0)/cyc.length):0;
@@ -604,7 +650,7 @@ function rDash(){const A=agg(S.month),mk=S.month;
  h+='<div class="grid g2"><div class="card" data-act="extraList" style="cursor:pointer"><h3>🔧 Додаткові роботи (з описом)</h3><div style="font-size:22px;font-weight:800">'+fmtH(A.extraH)+' год</div><div class="muted">'+A.extraWork.length+' записів · клік — перелік</div></div>'+
   '<div class="card" data-act="noOrderList" style="cursor:pointer"><h3>❓ Без ВЗ / без опису</h3><div style="font-size:22px;font-weight:800">'+fmtH(A.noOrderH)+' год</div><div class="muted">'+A.extraNo.length+' записів · варто рознести по ВЗ</div></div></div>';
  return h;}
-/* ---------- ЯКІСТЬ ДАНИХ ---------- */
+/* ---------- ЯКІСТЬ ---------- */
 function issueVisible(i){
  if(narrow("worker")){
   if(i.worker){if(!S.sel.worker.includes(i.worker))return false;}
@@ -614,60 +660,65 @@ function issueVisible(i){
   if(!i.order)return false;const o=M.orders.get(i.order);if(!o||!passOrder(o,S.month))return false;}
  if(S.q.trim()){const q=S.q.trim().toLowerCase();if(!(i.msg+" "+i.worker+" "+i.order).toLowerCase().includes(q))return false;}
  return true;}
-function rQuality(){const acc=accepted();
- const all=M.issues.filter(issueVisible);
- const visible=all.filter(i=>!acc.has(iKey(i)));
- const hidden=all.filter(i=>acc.has(iKey(i)));
+function rQuality(){const acc=acceptedSet();
+ const all=M.issues.filter(issueVisible),visible=all.filter(i=>!acc.has(iKey(i))),hidden=all.filter(i=>acc.has(iKey(i)));
  const n={error:0,warn:0,info:0};visible.forEach(i=>n[i.sev]++);
  const ic={error:"⛔",warn:"⚠️",info:"ℹ️"},sn={time:"Облік робочого часу",orders:"ВЗ"};
  const selKeys=[...S.qsel].filter(k=>visible.some(i=>iKey(i)===k));
- let h='<div class="note">Виключено зі звітів через помилки: <b>'+M.excluded+" рядк. ("+fmtH(M.excludedH)+" год)</b>. Звіт показує "+fmtH(M.time.reduce((a,r)=>a+r.hours,0))+" год. Виправте в таблиці → «↻ Оновити».</div>";
- if(anyNarrow())h+='<div class="note warn">Журнал відфільтровано глобальними фільтрами: показано '+all.length+" із "+M.issues.length+' записів. <button class="btn sm" type="button" data-act="reset">Показати весь журнал</button></div>';
- const needG=["orders","workers"].some(k=>gidOf(k)==null);
- if(needG)h+='<div class="note warn">Щоб «✏️ Редагувати» відкривало точну клітинку потрібного аркуша, вкажіть <b>gid</b> аркушів «ВЗ» і «Працівники» у <button class="btn sm" type="button" data-act="settings">⚙️ Налаштуваннях</button> — відкрийте аркуш у таблиці й скопіюйте число після <span class="addr">#gid=</span> з адреси. Адресу клітинки також можна скопіювати кнопкою ⧉.</div>';
+ let h=syncNotice();
+ h+='<div class="note">Виключено зі звітів через помилки: <b>'+M.excluded+" рядк. ("+fmtH(M.excludedH)+" год)</b>. Звіт показує "+fmtH(M.time.reduce((a,r)=>a+r.hours,0))+" год. Виправте в таблиці → «↻ Оновити».</div>";
+ if(anyNarrow())h+='<div class="note warn">Журнал відфільтровано: показано '+all.length+" із "+M.issues.length+' записів. <button class="btn sm" type="button" data-act="reset">Показати весь журнал</button></div>';
  h+='<div class="card"><div class="legend"><span class="sev error">⛔ Помилки: '+n.error+'</span><span class="sev warn">⚠️ Попередження: '+n.warn+'</span><span class="sev info">ℹ️ Інфо: '+n.info+"</span><span class='spacer'></span>"+
   '<button class="btn sm" type="button" data-act="qselAll">Вибрати всі видимі</button><button class="btn sm" type="button" data-act="qselNone">Зняти вибір</button>'+
   '<button class="btn sm ok" type="button" data-act="acceptBulk"'+(selKeys.length?"":" disabled")+'>✓ Прийняти вибрані ('+selKeys.length+")</button>"+
   '<button class="btn sm" type="button" data-act="toggleAccepted">'+(S.showAccepted?"Сховати прийняті":"Показати прийняті ("+hidden.length+")")+"</button></div>";
  if(!visible.length&&!hidden.length)h+='<div class="note ok">🎉 За поточними фільтрами зауважень немає.</div>';
  else{
-  h+='<table class="tbl"><thead><tr><th style="width:28px"></th><th></th><th>Аркуш</th><th>Клітинка</th><th>Повідомлення</th><th style="width:210px">Дії</th></tr></thead><tbody>';
-  const rowHtml=(i,isAcc)=>{const k=iKey(i),addr=i.row?(i.col||"A")+i.row:null;
+  h+='<table class="tbl"><thead><tr><th style="width:28px"></th><th></th><th>Аркуш</th><th>Клітинка</th><th>Повідомлення</th><th style="width:212px">Дії</th></tr></thead><tbody>';
+  const rowHtml=(i,isAcc)=>{const k=iKey(i),addr=i.row?(i.col||"A")+i.row:null,meta=isAcc?acceptedMeta(k):null;
    return'<tr><td>'+(isAcc?"":'<input type="checkbox" data-qsel="'+esc(k)+'"'+(S.qsel.has(k)?" checked":"")+' aria-label="Вибрати">')+'</td><td class="sev '+i.sev+'">'+ic[i.sev]+"</td><td>"+sn[i.sheet]+"</td><td>"+
-    (addr?'<a href="'+cellUrl(i.sheet,i.col,i.row)+'" target="_blank" rel="noopener" class="addr" title="'+esc(a1(i.sheet,i.col,i.row))+'">'+addr+" ↗</a>":"—")+"</td><td>"+esc(i.msg)+"</td><td style='white-space:nowrap'>"+
+    (addr?'<a href="'+cellUrl(i.sheet,i.col,i.row)+'" target="_blank" rel="noopener" class="addr" title="'+esc(a1(i.sheet,i.col,i.row))+'">'+addr+" ↗</a>":"—")+"</td><td>"+esc(i.msg)+
+    (isAcc&&meta?'<div class="who">✓ прийнято: '+esc(meta.by||"—")+(meta.at?" · "+esc(meta.at):"")+(SYNC.on?" · спільно":" · локально")+"</div>":"")+"</td><td style='white-space:nowrap'>"+
     (isAcc?'<button class="btn sm" type="button" data-act="unaccept" data-k="'+esc(k)+'">↩ Повернути</button>':
-     (i.sev!=="error"?'<button class="btn sm ok" type="button" data-act="accept" data-k="'+esc(k)+'">✓ Прийняти</button>':""))+
-    (i.row?' <a href="'+cellUrl(i.sheet,i.col,i.row)+'" target="_blank" rel="noopener" class="btn sm">✏️ Редагувати</a> <button class="btn sm" type="button" data-act="copyAddr" data-a="'+esc(a1(i.sheet,i.col,i.row))+'" title="Скопіювати адресу клітинки">⧉</button>':"")+
-    "</td></tr>";};
+     (i.sev!=="error"?'<button class="btn sm ok" type="button" data-act="accept" data-k="'+esc(k)+'" title="'+(SYNC.on?"Прийняти для всіх":"Прийняти лише у вашому браузері")+'">✓ Прийняти</button>':""))+
+    (i.row?' <a href="'+cellUrl(i.sheet,i.col,i.row)+'" target="_blank" rel="noopener" class="btn sm">✏️ Редагувати</a> <button class="btn sm" type="button" data-act="copyAddr" data-a="'+esc(a1(i.sheet,i.col,i.row))+'" title="Скопіювати адресу">⧉</button>':"")+"</td></tr>";};
   visible.forEach(i=>h+=rowHtml(i,false));
-  if(S.showAccepted&&hidden.length){h+='<tr><td colspan="6" style="background:var(--surf);font-weight:700;color:var(--muted)">Прийняті (приховані з логу): '+hidden.length+"</td></tr>";
-   hidden.forEach(i=>h+=rowHtml(i,true));}
+  if(S.showAccepted&&hidden.length){h+='<tr><td colspan="6" style="background:var(--surf);font-weight:700;color:var(--muted)">Прийняті (приховані з логу): '+hidden.length+"</td></tr>";hidden.forEach(i=>h+=rowHtml(i,true));}
   h+="</tbody></table>";}
  return h+"</div>";}
 function findIssue(k){return M.issues.find(i=>iKey(i)===k);}
-function acceptKeys(keys){const acc=accepted();const added=[];
- keys.forEach(k=>{if(!acc.has(k)){acc.add(k);added.push(k);}});
- if(!added.length)return 0;
- setAccepted(acc);_undo={type:"accept",keys:added};S.qsel.clear();return added.length;}
-function undoLast(){if(!_undo)return;
- if(_undo.type==="accept"){const acc=accepted();_undo.keys.forEach(k=>acc.delete(k));setAccepted(acc);toast("Прийняття скасовано");}
- else if(_undo.type==="view"){const v=getViews();v.splice(Math.min(_undo.index,v.length),0,_undo.view);setViews(v);toast("Вигляд відновлено");viewsDrawer();}
- _undo=null;render();}
+function snapshotAccepted(){return SYNC.on?SYNC.state.accepted.slice():localAccepted();}
+function restoreAccepted(snap){if(SYNC.on)SYNC.state.accepted=snap;else setLocalAccepted(snap);}
+function addAccepted(keys){const by=PREF.name||"користувач",at=fmt(new Date())+" "+pad(new Date().getHours())+":"+pad(new Date().getMinutes());
+ const list=snapshotAccepted(),have=new Set(list.map(x=>x.key));const added=[];
+ keys.forEach(k=>{if(!have.has(k)){list.push({key:k,by,at});have.add(k);added.push(k);}});
+ restoreAccepted(list);return added;}
+function removeAccepted(keys){const set=new Set(keys);restoreAccepted(snapshotAccepted().filter(x=>!set.has(x.key)));}
+async function doAccept(keys){
+ const snap=snapshotAccepted();const added=addAccepted(keys);
+ if(!added.length){toast("Ці зауваження вже прийняті");return;}
+ S.qsel.clear();_undo={type:"accept",keys:added};render();
+ toast((SYNC.on?"Прийнято спільно: ":"Прийнято локально: ")+added.length,"Скасувати",()=>doUnaccept(added,true));
+ if(SYNC.on){const ok=await pushMutation({action:"accept",keys:added},()=>restoreAccepted(snap));if(ok)render();}}
+async function doUnaccept(keys,isUndo){
+ const snap=snapshotAccepted();removeAccepted(keys);render();
+ toast(isUndo?"Прийняття скасовано":"Повернуто в лог: "+keys.length);
+ if(SYNC.on){const ok=await pushMutation({action:"unaccept",keys},()=>restoreAccepted(snap));if(ok)render();}}
 function confirmAccept(keys){const list=keys.map(findIssue).filter(Boolean);if(!list.length)return;
  const warns=list.filter(i=>i.sev==="warn").length,infos=list.filter(i=>i.sev==="info").length;
- openModal("<h2>⚠️ Підтвердження прийняття</h2><p>Ви приймаєте <b>"+list.length+"</b> "+(list.length===1?"повідомлення":"повідомлень")+" (⚠️ "+warns+" · ℹ️ "+infos+").</p>"+
-  '<div style="max-height:180px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:8px;margin:10px 0">'+list.slice(0,40).map(i=>'<div style="font-size:12.5px;padding:3px 0">'+(i.sev==="warn"?"⚠️":"ℹ️")+" "+esc(i.msg)+"</div>").join("")+(list.length>40?'<div class="muted">…та ще '+(list.length-40)+"</div>":"")+"</div>"+
-  '<div class="note warn" style="margin:0 0 12px"><div><b>Наслідки:</b> повідомлення зникнуть з логу, але <b>проблеми в таблиці залишаться</b>. Звіт і далі рахуватиметься з цими даними: години можуть бути віднесені не на те ВЗ, етап може не відповідати реальності, а підсумки — відрізнятись від фактичного стану виробництва. Прийняття зберігається лише у вашому браузері й не впливає на інших користувачів.</div></div>'+
+ openModal("<h2>⚠️ Підтвердження прийняття</h2><p>Ви приймаєте <b>"+list.length+"</b> зауважень (⚠️ "+warns+" · ℹ️ "+infos+").</p>"+
+  (SYNC.on?'<div class="note ok" style="margin:0 0 10px">🌐 Зміна буде <b>спільною для всіх користувачів</b> і збережеться в Google-таблиці.</div>':'<div class="note warn" style="margin:0 0 10px">💾 Зміна буде <b>лише у вашому браузері</b>. Інші користувачі далі бачитимуть ці зауваження. <button class="btn sm" type="button" data-act="sync">Увімкнути спільний режим</button></div>')+
+  '<div style="max-height:170px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:8px;margin:10px 0">'+list.slice(0,40).map(i=>'<div style="font-size:12.5px;padding:3px 0">'+(i.sev==="warn"?"⚠️":"ℹ️")+" "+esc(i.msg)+"</div>").join("")+(list.length>40?'<div class="muted">…та ще '+(list.length-40)+"</div>":"")+"</div>"+
+  '<div class="note warn" style="margin:0 0 12px"><div><b>Наслідки:</b> зауваження зникнуть з логу, але <b>проблеми в таблиці залишаться</b>. Звіт і далі рахуватиметься з цими даними: години можуть бути віднесені не на те ВЗ, етап може не відповідати реальності, підсумки — відрізнятись від фактичного стану виробництва.</div></div>'+
   '<p style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ok" type="button" data-act="confirmAcceptKeys" data-keys="'+esc(JSON.stringify(keys))+'">Так, прийняти</button> <button class="btn" type="button" data-act="closeModal">Скасувати</button></p>');}
-/* ---------- шторка / модалка ---------- */
+/* ---------- шторки / модалки ---------- */
 function openDrawer(title,html){$("drawerTitle").textContent=title;$("drawerBody").innerHTML=html;$("drawer").classList.add("on");$("scrim").classList.add("on");}
 function closeDrawer(){$("drawer").classList.remove("on");$("scrim").classList.remove("on");}
 function openModal(html){$("modalBody").innerHTML=html;$("modalWrap").classList.remove("hidden");}
 function closeModal(){$("modalWrap").classList.add("hidden");}
 function journalTable(rows){return'<table class="tbl"><thead><tr><th>Дата</th><th class="num">Год</th><th>Додаткові роботи</th><th>Примітка</th><th>Рядок</th></tr></thead><tbody>'+
  rows.map(r=>'<tr><td>'+fmt(r.date)+'</td><td class="num"><b>'+fmtH(r.hours)+"</b></td><td>"+esc(r.extra||"—")+"</td><td>"+esc(r.note||"—")+'</td><td><a href="'+cellUrl("time","A",r.row)+'" target="_blank" rel="noopener">'+r.row+" ↗</a></td></tr>").join("")+"</tbody></table>";}
-function cellDrawer(num,w){const A=agg(S.month);
- const rows=A.recs.filter(r=>r.order===num&&r.worker===w).sort((a,b)=>a.date-b.date);
+function cellDrawer(num,w){const A=agg(S.month),rows=A.recs.filter(r=>r.order===num&&r.worker===w).sort((a,b)=>a.date-b.date);
  openDrawer("ВЗ "+num+" · "+w,"<p class='muted'>"+monthLabel(S.month)+" · разом <b>"+fmtH(rows.reduce((a,r)=>a+r.hours,0))+" год</b></p>"+journalTable(rows));}
 function orderDrawer(num){const o=M.orders.get(num);if(!o)return;const st=oStat(o,S.month),dd=doneDate(o);
  let h="<p><b>"+esc(o.product||"—")+"</b><br><span class='muted'>"+esc(o.project)+(o.code?" · "+esc(o.code):"")+"</span></p><p>"+chip(o.stage)+" "+badges(st)+
@@ -681,8 +732,7 @@ function orderDrawer(num){const o=M.orders.get(num);if(!o)return;const st=oStat(
  if(last.length)h+="<h3>Останні записи</h3>"+journalTable(last);
  h+="<p>"+(o.row?'<a class="btn" href="'+cellUrl("orders","A",o.row)+'" target="_blank" rel="noopener">✏️ Відкрити у ВЗ ↗</a>':"⚠️ Цього номера немає у листі ВЗ")+"</p>";
  openDrawer("ВЗ "+o.num,h);}
-function workerDrawer(w){const A=agg(S.month),ni=normInfo(S.month);
- const rows=A.recs.filter(r=>r.worker===w),byO=new Map(),dayW=new Map();
+function workerDrawer(w){const A=agg(S.month),ni=normInfo(S.month),rows=A.recs.filter(r=>r.worker===w),byO=new Map(),dayW=new Map();
  rows.forEach(r=>{const k=r.order||"—";byO.set(k,(byO.get(k)||0)+r.hours);dayW.set(r.date.getDate(),(dayW.get(r.date.getDate())||0)+r.hours);});
  const maxD=Math.max(1,...dayW.values());
  let h="<p class='muted'>"+monthLabel(S.month)+": <b>"+fmtH(A.wTot.get(w)||0)+" год</b> · "+(ni.norm?Math.round((A.wTot.get(w)||0)/ni.norm*100):0)+"% норми ("+ni.norm+" год на "+fmt(ni.end)+")</p><div class='cal'>";
@@ -691,48 +741,182 @@ function workerDrawer(w){const A=agg(S.month),ni=normInfo(S.month);
  h+="</div><h3 style='margin-top:14px'>По замовленнях</h3><table class='tbl'><tbody>"+[...byO.entries()].sort((a,b)=>b[1]-a[1]).map(x=>'<tr'+(x[0]!=="—"?' data-act="order" data-o="'+esc(x[0])+'"':"")+'><td>'+(x[0]==="—"?"Без ВЗ":"ВЗ "+esc(x[0]))+'</td><td class="num"><b>'+fmtH(x[1])+"</b></td></tr>").join("")+"</tbody></table>";
  openDrawer(w,h);}
 function viewsDrawer(){const v=getViews();
- let h='<p class="muted">Вигляд зберігає місяць, усі фільтри, пошук і порядок стовпців. Перетягуйте за ⠿, щоб змінити порядок.</p>'+
-  '<p><button class="btn pri" type="button" data-act="saveView">★ Зберегти поточний вигляд</button></p>';
- if(!v.length)h+='<div class="empty"><div class="big">★</div><h3>Ще немає збережених виглядів</h3><p>Налаштуйте фільтри й збережіть комбінацію, щоб повертатись до неї в один клік.</p></div>';
- else h+=v.map((x,i)=>'<div class="vitem" draggable="true" data-vi="'+i+'"><span class="h">⠿</span><span class="n">'+esc(x.name)+'<div class="d">'+esc(monthLabel(x.month))+" · "+esc(x.summary||"")+'</div></span><button class="btn sm pri" type="button" data-act="applyView" data-i="'+i+'">Застосувати</button><button class="btn sm danger" type="button" data-act="delView" data-i="'+i+'">✕</button></div>').join("");
+ let h='<p class="muted">'+(SYNC.on?"🌐 Вигляди спільні для всіх.":"💾 Вигляди лише у вашому браузері.")+' Зберігають місяць, фільтри, пошук. Перетягуйте за ⠿.</p><p><button class="btn pri" type="button" data-act="saveView">★ Зберегти поточний вигляд</button></p>';
+ if(!v.length)h+='<div class="empty"><div class="big">★</div><h3>Ще немає збережених виглядів</h3><p>Налаштуйте фільтри й збережіть комбінацію.</p></div>';
+ else h+=v.map((x,i)=>'<div class="vitem" draggable="true" data-vi="'+i+'"><span class="h">⠿</span><span class="n">'+esc(x.name)+'<div class="d">'+esc(monthLabel(x.month))+" · "+esc(x.summary||"")+(x.by?" · "+esc(x.by):"")+'</div></span><button class="btn sm pri" type="button" data-act="applyView" data-i="'+i+'">Застосувати</button><button class="btn sm danger" type="button" data-act="delView" data-i="'+i+'">✕</button></div>').join("");
  openDrawer("Збережені вигляди",h);}
 function saveViewModal(){const def=monthLabel(S.month)+(anyNarrow()?" · фільтр":"");
- openModal("<h2>★ Зберегти вигляд</h2><p class='muted'>Зберігається у вашому браузері.</p><p>Назва:<br><input type='text' id='vName' value='"+esc(def)+"' maxlength='60'></p>"+
+ openModal("<h2>★ Зберегти вигляд</h2><p class='muted'>"+(SYNC.on?"Буде видно всім користувачам.":"Лише у вашому браузері.")+"</p><p>Назва:<br><input type='text' id='vName' value='"+esc(def)+"' maxlength='60'></p>"+
   "<p style='margin-top:14px'><button class='btn pri' type='button' data-act='doSaveView'>Зберегти</button> <button class='btn' type='button' data-act='closeModal'>Скасувати</button></p>");
  setTimeout(()=>{const el=$("vName");if(el){el.focus();el.select();}},30);}
 function viewSummary(){const p=[];for(const[k,n]of FKEYS)if(narrow(k))p.push(n+": "+(S.sel[k].length||"0"));if(S.q.trim())p.push("пошук");return p.join(" · ")||"без фільтрів";}
-function doSaveView(){const name=($("vName").value||"").trim()||monthLabel(S.month);
- const v=getViews();v.push({name,month:S.month,sel:JSON.parse(JSON.stringify(S.sel)),q:S.q,cum:S.cum,allWip:S.allWip,colOrder:(SET.colOrder||[]).slice(),summary:viewSummary()});
- setViews(v);closeModal();toast("Вигляд «"+name+"» збережено");viewsDrawer();}
+async function doSaveView(){const name=($("vName").value||"").trim()||monthLabel(S.month);
+ const view={name,month:S.month,sel:JSON.parse(JSON.stringify(S.sel)),q:S.q,cum:S.cum,allWip:S.allWip,summary:viewSummary(),by:PREF.name||""};
+ const snap=getViews().slice();const v=snap.concat([view]);
+ if(SYNC.on)SYNC.state.views=v;else setLocalViews(v);
+ closeModal();viewsDrawer();toast("Вигляд «"+name+"» збережено");
+ if(SYNC.on){const ok=await pushMutation({action:"view",view},()=>{SYNC.state.views=snap;viewsDrawer();});if(ok)viewsDrawer();}}
 function applyView(i){const x=getViews()[i];if(!x)return;
  if(M.months.includes(x.month))S.month=x.month;
- SET.colOrder=(x.colOrder||[]).slice();store.set("vz_set",SET);
  S.q=x.q||"";S.cum=!!x.cum;S.allWip=!!x.allWip;S.qsel.clear();
- for(const[k]of FKEYS){const o=optsFor(k).map(y=>y.v);const sel=(x.sel&&x.sel[k]||[]).filter(v=>o.includes(v));
-  S.sel[k]=sel.length?sel:(x.sel&&x.sel[k]&&x.sel[k].length===0?[]:o);
+ for(const[k]of FKEYS){const o=optsFor(k).map(y=>y.v),sel=((x.sel&&x.sel[k])||[]).filter(v=>o.includes(v));
+  S.sel[k]=sel.length?sel:((x.sel&&x.sel[k]&&x.sel[k].length===0)?[]:o);
   S.allFlag[k]=S.sel[k].length===o.length&&o.length>0;}
  renderFilterBar();render();closeDrawer();toast("Вигляд «"+x.name+"» застосовано");}
-function delView(i){const v=getViews();const x=v[i];if(!x)return;_undo={type:"view",view:x,index:i};v.splice(i,1);setViews(v);viewsDrawer();toast("Вигляд «"+x.name+"» видалено","Скасувати",undoLast);}
+async function delView(i){const v=getViews().slice(),x=v[i];if(!x)return;const snap=v.slice();v.splice(i,1);
+ if(SYNC.on)SYNC.state.views=v;else setLocalViews(v);
+ viewsDrawer();toast("Вигляд «"+x.name+"» видалено","Скасувати",async()=>{if(SYNC.on){SYNC.state.views=snap;await pushMutation({action:"view",view:x});}else setLocalViews(snap);viewsDrawer();render();});
+ if(SYNC.on)await pushMutation({action:"delview",name:x.name},()=>{SYNC.state.views=snap;viewsDrawer();});}
 function methodModal(){const ni=normInfo(S.month);
- openModal("<h2>ℹ Як усе рахується</h2><h3>Фільтри</h3><p>У кожному списку обрані значення = те, що показується. За замовчуванням обрано всі. Зніміть частину — залишаться лише обрані. Зніміть усі — результат порожній. Фільтри діють на всі вкладки, включно з журналом якості.</p><h3>Без ВЗ / додаткові роботи</h3><p>Рядок показується лише тоді, коли записи без ВЗ проходять фільтри: якщо звузити проєкт, етап або статус — рядок приховується, бо такі записи не належать жодному ВЗ.</p><h3>Матриця</h3><p>Клітинка — години працівника по ВЗ за місяць. «До міс.» — години до 1-го числа. «Σ всього» — наростаючою до кінця місяця.</p><h3>Статуси</h3><p>⚪ нове · 🔵 перехідне · 🟡 не завершене · 🟢 виготовлено · ⏳ черга. Етапи: "+CFG.stages.map(s=>s[0]).join(" → ")+".</p><h3>Норма</h3><p>"+SET.hpd+" год × робочі дні (Пн–Пт"+(SET.holidays.length?", мінус свята":"")+"). Для поточного місяця — до дати останнього запису: "+SET.hpd+" × "+ni.wd+" = <b>"+ni.norm+" год</b> (на "+fmt(ni.end)+"); повний місяць — "+ni.full+" год.</p><h3>Виключення</h3><p>Рядки з невірною датою (поза "+CFG.yMin+"–"+CFG.yMax+") або годинами не входять у звіти.</p>");}
-function settingsModal(){const hol=SET.holidays.map(t=>fmt(new Date(t))).join("\n"),g=SET.gids||{};
- openModal("<h2>⚙️ Налаштування</h2><p class='muted'>Зберігаються у вашому браузері, на дані таблиці не впливають.</p>"+
+ openModal("<h2>ℹ Як усе рахується</h2><h3>Спільний режим</h3><p>"+(SYNC.on?"Прийняття зауважень, норма і вигляди зберігаються в Google-таблиці й однакові для всіх.":"Прийняття та норма зберігаються лише у вашому браузері. Увімкніть спільний режим, щоб усі бачили одне й те саме.")+"</p><h3>Фільтри</h3><p>Обрані значення = те, що показується. За замовчуванням обрано всі. Зніміть усі — результат порожній. Діють на всі вкладки.</p><h3>Без ВЗ</h3><p>Рядок показується лише коли записи без ВЗ проходять фільтри; звуження проєкту/етапу/статусу його приховує.</p><h3>Матриця</h3><p>Клітинка — години працівника по ВЗ за місяць. «До міс.» — до 1-го числа. «Σ всього» — наростаючою.</p><h3>Етапи</h3><p>"+CFG.stages.map(s=>s[0]).join(" → ")+".</p><h3>Норма</h3><p>"+SET.hpd+" год × робочі дні (Пн–Пт"+(SET.holidays.length?", мінус свята: "+SET.holidays.join(", "):"")+"). Для поточного місяця — до дати останнього запису: "+SET.hpd+" × "+ni.wd+" = <b>"+ni.norm+" год</b> (на "+fmt(ni.end)+"); повний місяць — "+ni.full+" год.</p>");}
+function settingsModal(){const hol=SET.holidays.join("\n"),g=SET.gids||{};
+ openModal("<h2>⚙️ Налаштування</h2>"+(SYNC.on?'<div class="note ok" style="margin:0 0 10px">🌐 Зміни застосуються <b>для всіх користувачів</b>.</div>':'<div class="note warn" style="margin:0 0 10px">💾 Зміни лише у вашому браузері. <button class="btn sm" type="button" data-act="sync">Увімкнути спільний режим</button></div>')+
+  "<p>Ваше ім'я (підпис у журналі прийнять):<br><input type='text' id='setName' value='"+esc(PREF.name)+"' placeholder='напр. Олег · адміністратор'></p>"+
   "<p>Годин на день:<br><input type='number' id='setHpd' min='1' max='24' step='0.5' value='"+SET.hpd+"'></p>"+
-  "<p>Святкові/неробочі дати (дд.мм.рррр, по одній у рядку):<br><textarea id='setHol' rows='3' placeholder='25.12.2026'>"+esc(hol)+"</textarea></p>"+
-  "<h3>Калібрування посилань «Редагувати»</h3><p class='muted'>Відкрийте потрібний аркуш у Google-таблиці й скопіюйте число після <span class='addr'>#gid=</span> з адресного рядка. Без gid застосунок відкриває клітинку за назвою аркуша, що працює не в усіх браузерах.</p>"+
-  "<p>Облік робочого часу:<br><input type='text' id='gidTime' value='"+esc(g.time??CFG.gids.time??"")+"'></p>"+
-  "<p>Працівники:<br><input type='text' id='gidWorkers' value='"+esc(g.workers??"")+"' placeholder='напр. 123456789'></p>"+
-  "<p>ВЗ:<br><input type='text' id='gidOrders' value='"+esc(g.orders??"")+"' placeholder='напр. 987654321'></p>"+
+  "<p>Святкові/неробочі дати (дд.мм.рррр, по одній у рядку):<br><textarea id='setHol' rows='3'>"+esc(hol)+"</textarea></p>"+
+  "<h3>GID аркушів (посилання «Редагувати»)</h3><p class='muted'>Число після <span class='addr'>#gid=</span> в адресі аркуша. Значення за замовчуванням уже правильні.</p>"+
+  "<p>Облік робочого часу:<br><input type='text' id='gidTime' value='"+esc(g.time??"")+"'></p>"+
+  "<p>Працівники:<br><input type='text' id='gidWorkers' value='"+esc(g.workers??"")+"'></p>"+
+  "<p>ВЗ:<br><input type='text' id='gidOrders' value='"+esc(g.orders??"")+"'></p>"+
   "<p style='display:flex;gap:8px;flex-wrap:wrap'><button class='btn pri' type='button' data-act='saveSet'>Зберегти</button><button class='btn' type='button' data-act='closeModal'>Скасувати</button></p>");}
-function listModal(kind){const A=agg(S.month);
- const rows=(kind==="extra"?A.extraWork:A.extraNo).slice().sort((a,b)=>a.date-b.date);
+async function saveSettings(){
+ PREF.name=($("setName").value||"").trim();store.set("vz_pref",PREF);
+ const hh=parseNum($("setHpd").value)||CFG.defaults.hpd;
+ const holidays=$("setHol").value.split("\n").map(s=>s.trim()).filter(s=>parseDate(s)).map(s=>fmt(parseDate(s)));
+ const gids={time:$("gidTime").value.trim()||null,workers:$("gidWorkers").value.trim()||null,orders:$("gidOrders").value.trim()||null};
+ const settings={hpd:hh,holidays,gids};
+ if(SYNC.on){const snap=SYNC.state.settings;SYNC.state.settings=settings;refreshSettings();closeModal();render();toast("Налаштування збережено спільно");
+  await pushMutation({action:"settings",settings},()=>{SYNC.state.settings=snap;refreshSettings();render();});}
+ else{LOCAL={hpd:hh,holidays,gids};store.set("vz_local",LOCAL);refreshSettings();closeModal();render();toast("Налаштування збережено локально");}}
+function listDrawer(kind){const A=agg(S.month),rows=(kind==="extra"?A.extraWork:A.extraNo).slice().sort((a,b)=>a.date-b.date);
  openDrawer(kind==="extra"?"Додаткові роботи (з описом)":"Записи без ВЗ","<p class='muted'>"+monthLabel(S.month)+" · "+rows.length+" записів · "+fmtH(rows.reduce((a,r)=>a+r.hours,0))+" год</p>"+
   "<table class='tbl'><thead><tr><th>Дата</th><th>Працівник</th><th>ВЗ</th><th class='num'>Год</th><th>Опис</th></tr></thead><tbody>"+
   rows.map(r=>"<tr><td>"+fmt(r.date)+"</td><td>"+esc(r.worker)+"</td><td>"+esc(r.order||"—")+'</td><td class="num"><b>'+fmtH(r.hours)+"</b></td><td>"+esc(r.extra||"—")+"</td></tr>").join("")+"</tbody></table>");}
+/* ---------- СПІЛЬНИЙ РЕЖИМ: майстер ---------- */
+const APPS_SCRIPT=[
+"/** РМСі · спільне сховище зауважень і налаштувань. Вставте у Розширення → Apps Script */",
+"const DATA_SHEET = '_СпільніДані';",
+"const CONF_SHEET = '_Налаштування';",
+"const TOKEN = 'rmsi-2026';",
+"",
+"function ss(){ return SpreadsheetApp.getActiveSpreadsheet(); }",
+"function dataSheet(){",
+"  var s = ss().getSheetByName(DATA_SHEET);",
+"  if(!s){ s = ss().insertSheet(DATA_SHEET); s.appendRow(['type','key','payload','by','at']); s.setFrozenRows(1); }",
+"  return s;",
+"}",
+"function confSheet(){",
+"  var s = ss().getSheetByName(CONF_SHEET);",
+"  if(!s){ s = ss().insertSheet(CONF_SHEET); s.appendRow(['key','value']); s.setFrozenRows(1); }",
+"  return s;",
+"}",
+"/** Запустіть ОДИН раз після розгортання: створює аркуші й публікує адресу для всіх */",
+"function setup(){",
+"  dataSheet(); confSheet();",
+"  var url = ScriptApp.getService().getUrl();",
+"  var c = confSheet(), v = c.getDataRange().getValues(), found = false;",
+"  for(var i=0;i<v.length;i++){ if(String(v[i][0]).toLowerCase()==='syncurl'){ c.getRange(i+1,2).setValue(url); found=true; } }",
+"  if(!found) c.appendRow(['syncUrl', url]);",
+"  return url;",
+"}",
+"function readState(){",
+"  var v = dataSheet().getDataRange().getValues(), accepted=[], views=[], settings=null;",
+"  for(var i=1;i<v.length;i++){",
+"    var t=String(v[i][0]), k=String(v[i][1]), p=String(v[i][2]||'');",
+"    if(t==='accept') accepted.push({key:k, by:String(v[i][3]||''), at:String(v[i][4]||'')});",
+"    else if(t==='view'){ try{ views.push(JSON.parse(p)); }catch(e){} }",
+"    else if(t==='settings'){ try{ settings=JSON.parse(p); }catch(e){} }",
+"  }",
+"  return {accepted:accepted, views:views, settings:settings};",
+"}",
+"function rowsOf(type,key){",
+"  var sh=dataSheet(), v=sh.getDataRange().getValues(), out=[];",
+"  for(var i=1;i<v.length;i++){ if(String(v[i][0])===type && (key==null || String(v[i][1])===key)) out.push(i+1); }",
+"  return out;",
+"}",
+"function delRows(list){ var sh=dataSheet(); list.sort(function(a,b){return b-a;}); for(var i=0;i<list.length;i++) sh.deleteRow(list[i]); }",
+"function upsert(type,key,payload,by){",
+"  var r=rowsOf(type,key), now=Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd.MM.yyyy HH:mm');",
+"  if(r.length){ dataSheet().getRange(r[0],1,1,5).setValues([[type,key,payload,by,now]]); delRows(r.slice(1)); }",
+"  else dataSheet().appendRow([type,key,payload,by,now]);",
+"}",
+"function mutate(b){",
+"  if(String(b.token)!==TOKEN) return {ok:false, error:'token'};",
+"  var lock=LockService.getScriptLock(); lock.waitLock(20000);",
+"  try{",
+"    var by=String(b.by||''), a=String(b.action||'');",
+"    if(a==='accept'){",
+"      var have={}; rowsOf('accept').forEach(function(r){ have[String(dataSheet().getRange(r,2).getValue())]=1; });",
+"      var now=Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd.MM.yyyy HH:mm'), rows=[];",
+"      (b.keys||[]).forEach(function(k){ if(!have[k]) rows.push(['accept',k,'',by,now]); });",
+"      if(rows.length) dataSheet().getRange(dataSheet().getLastRow()+1,1,rows.length,5).setValues(rows);",
+"    } else if(a==='unaccept'){",
+"      var del=[]; (b.keys||[]).forEach(function(k){ del=del.concat(rowsOf('accept',k)); }); delRows(del);",
+"    } else if(a==='settings'){ upsert('settings','global',JSON.stringify(b.settings||{}),by); }",
+"    else if(a==='view'){ upsert('view',String(b.view.name),JSON.stringify(b.view),by); }",
+"    else if(a==='delview'){ delRows(rowsOf('view',String(b.name))); }",
+"    else if(a==='reset'){ var sh=dataSheet(); if(sh.getLastRow()>1) sh.deleteRows(2,sh.getLastRow()-1); }",
+"  } finally { lock.releaseLock(); }",
+"  return {ok:true, state:readState()};",
+"}",
+"function out(obj, cb){",
+"  var json=JSON.stringify(obj);",
+"  if(cb) return ContentService.createTextOutput(cb+'('+json+')').setMimeType(ContentService.MimeType.JAVASCRIPT);",
+"  return ContentService.createTextOutput(json).setMimeType(ContentService.MimeType.JSON);",
+"}",
+"function doGet(e){",
+"  var p=(e&&e.parameter)||{}, res;",
+"  try{",
+"    if(p.action && p.action!=='state'){ var b=p.payload?JSON.parse(p.payload):{}; b.token=p.token||b.token; res=mutate(b); }",
+"    else res={ok:true, state:readState()};",
+"  }catch(err){ res={ok:false, error:String(err)}; }",
+"  return out(res, p.callback);",
+"}",
+"function doPost(e){",
+"  var b={}; try{ b=JSON.parse(e.postData.contents); }catch(err){}",
+"  var res; try{ res=mutate(b); }catch(err){ res={ok:false, error:String(err)}; }",
+"  return out(res);",
+"}"
+].join("\n");
+function syncDrawer(){
+ const localAcc=localAccepted(),hasLocal=localAcc.length||LOCAL.hpd||LOCAL.holidays||(LOCAL.gids&&Object.keys(LOCAL.gids).length);
+ let h="";
+ if(SYNC.on){
+  h+='<div class="note ok">🌐 <b>Спільний режим увімкнено.</b> Усі користувачі бачать одні й ті самі прийняття та налаштування. Джерело: аркуш «'+CFG.conf+'» у вашій таблиці.</div>';
+  h+='<div class="card" style="box-shadow:none"><h3>Стан</h3><p class="muted" style="word-break:break-all">'+esc(SYNC.url||"")+"</p>"+
+   "<p>Прийнято спільно: <b>"+SYNC.state.accepted.length+"</b> · виглядів: <b>"+(SYNC.state.views||[]).length+"</b> · норма: <b>"+SET.hpd+" год</b></p>"+
+   '<p style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" data-act="syncReload">↻ Перечитати спільні дані</button><button class="btn" type="button" data-act="syncOff">Вимкнути на цьому пристрої</button></p></div>';
+  if(localAcc.length)h+='<div class="note warn">У цьому браузері лишилось '+localAcc.length+' локальних прийнять. <button class="btn sm pri" type="button" data-act="migrate">Перенести у спільні</button></div>';
+ }else{
+  h+='<div class="note warn">💾 Зараз усе локально. Щоб прийняття та налаштування були спільними — зробіть ці кроки <b>один раз</b>. Далі нікому нічого налаштовувати не потрібно.</div>';
+  h+='<div class="step"><span class="n">1</span><span class="t">Відкрийте таблицю → <b>Розширення → Apps Script</b>. Видаліть усе й вставте код нижче. Збережіть (💾).</span></div>';
+  h+='<pre class="code" id="asCode">'+esc(APPS_SCRIPT)+"</pre>";
+  h+='<p><button class="btn pri" type="button" data-act="copyScript">⧉ Скопіювати код</button></p>';
+  h+='<div class="step"><span class="n">2</span><span class="t"><b>Розгорнути → Нове розгортання</b> → тип <b>Веб-застосунок</b> → «Виконувати як: <b>Я</b>» → «Хто має доступ: <b>Усі</b>» → <b>Розгорнути</b>. Дозвольте доступ.</span></div>';
+  h+='<div class="step"><span class="n">3</span><span class="t">У редакторі виберіть функцію <span class="addr">setup</span> і натисніть <b>▶ Виконати</b>. Вона створить аркуші «'+CFG.conf+'», «_СпільніДані» і сама запише адресу для всіх.</span></div>';
+  h+='<div class="step"><span class="n">4</span><span class="t">Поверніться сюди й натисніть <b>Перевірити</b>. Готово — в усіх користувачів режим увімкнеться автоматично при наступному оновленні.</span></div>';
+  h+='<p style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" type="button" data-act="syncRetry">↻ Перевірити підключення</button><a class="btn" href="'+BASE+'" target="_blank" rel="noopener">Відкрити таблицю ↗</a></p>';
+  h+='<h3 style="margin-top:16px">Або підключити вручну</h3><p class="muted">Якщо аркуш «'+CFG.conf+'» ще не створено, вставте адресу веб-застосунку (закінчується на <span class="addr">/exec</span>):</p>';
+  h+='<p><input type="text" id="syncUrlInput" placeholder="https://script.google.com/macros/s/…/exec" value="'+esc(store.get("vz_sync_url")||"")+'"></p>';
+  h+='<p><button class="btn" type="button" data-act="syncManual">Підключити цей пристрій</button></p>';
+  if(SYNC.err)h+='<div class="note err">Остання помилка: '+esc(SYNC.err)+"</div>";
+  if(hasLocal)h+='<div class="note">Після підключення можна перенести те, що ви вже зробили локально: '+localAcc.length+' прийнять'+(LOCAL.hpd?", норма "+LOCAL.hpd+" год":"")+'.</div>';
+ }
+ h+='<h3 style="margin-top:16px">Що стає спільним</h3><ul style="font-size:13px;color:var(--muted);padding-left:18px"><li>Прийняті зауваження (+ хто і коли прийняв)</li><li>Норма годин/день і святкові дати</li><li>GID аркушів для посилань «Редагувати»</li><li>Збережені вигляди фільтрів</li></ul><p class="muted" style="font-size:12.5px">Особистими лишаються: тема оформлення, порядок стовпців і ваше ім’я.</p>';
+ openDrawer("🌐 Спільний режим",h);}
+async function migrateLocal(){
+ const la=localAccepted();const keys=la.map(x=>x.key);
+ const settings={hpd:LOCAL.hpd||SET.hpd,holidays:LOCAL.holidays||SET.holidays,gids:Object.assign({},SET.gids,LOCAL.gids||{})};
+ if(!SYNC.on){toast("Спершу увімкніть спільний режим");return;}
+ const snap=snapshotAccepted();addAccepted(keys);render();
+ let ok=await pushMutation({action:"accept",keys},()=>restoreAccepted(snap));
+ if(ok&&keys.length){setLocalAccepted([]);}
+ if(ok){await pushMutation({action:"settings",settings});}
+ if(ok){LOCAL={hpd:null,holidays:null,gids:{}};store.set("vz_local",LOCAL);refreshSettings();render();syncDrawer();toast("Локальні дані перенесено у спільні");}}
 /* ---------- експорт ---------- */
 function exportAoa(){const A=agg(S.month),rows=reportRows(A),visW=A.workers;
  const head=["№","ВЗ","Продукція","Проєкт","Етап","Статус","До місяця",...visW,"Разом за місяць","Всього (наростаючою)"];
- const aoa=[["Відпрацювання годин — "+monthLabel(S.month)],["Сформовано: "+fmt(new Date())+" · джерело: Google Sheets"+(anyNarrow()?" · за фільтрами":"")],[],head];
+ const aoa=[["Відпрацювання годин — "+monthLabel(S.month)],["Сформовано: "+fmt(new Date())+" · Google Sheets"+(anyNarrow()?" · за фільтрами":"")],[],head];
  rows.forEach((r,i)=>{const o=r.o,st=r.st,cm=A.cell.get(o.num)||new Map();
   const stx=[st.isNew?"нове":"",st.carried?"перехідне":"",st.done?"виготовлено":st.queue?"черга":"не завершене"].filter(Boolean).join(", ");
   const mSum=visW.reduce((s,w)=>s+(cm.get(w)||0),0);
@@ -742,8 +926,7 @@ function exportAoa(){const A=agg(S.month),rows=reportRows(A),visW=A.workers;
  aoa.push(["","Разом","","","","","",...visW.map(w=>A.wTot.get(w)||0),A.total,""]);
  return aoa;}
 function exportXlsx(){if(!window.XLSX){toast("XLSX недоступний — експортую CSV");exportCsv();return;}
- const wb=XLSX.utils.book_new();
- XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(exportAoa()),"Звіт");
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(exportAoa()),"Звіт");
  const A=agg(S.month),j=[["Дата","ВЗ","Працівник","Години","Додаткові роботи","Примітка","Рядок"]];
  A.recs.slice().sort((a,b)=>a.date-b.date||a.row-b.row).forEach(r=>j.push([fmt(r.date),r.order||"",r.worker,r.hours,r.extra,r.note,r.row]));
  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(j),"Журнал");
@@ -755,7 +938,7 @@ function dl(blob,name){const a=document.createElement("a");a.href=URL.createObje
 let toastT=null;
 function toast(msg,actLabel,actFn){const t=$("toast");t.innerHTML=esc(msg)+(actLabel?' <button type="button" id="toastAct">'+esc(actLabel)+"</button>":"");
  t.classList.remove("hidden");if(actLabel&&actFn)$("toastAct").onclick=()=>{t.classList.add("hidden");actFn();};
- clearTimeout(toastT);toastT=setTimeout(()=>t.classList.add("hidden"),actLabel?7000:3000);}
+ clearTimeout(toastT);toastT=setTimeout(()=>t.classList.add("hidden"),actLabel?7000:3200);}
 function showBanner(msg,isErr){$("banner").innerHTML='<div class="banner'+(isErr?" err":"")+'">'+esc(msg)+' <button class="btn" type="button" id="btnRetry">Спробувати ще</button> <a class="btn" href="'+BASE+'" target="_blank" rel="noopener">Відкрити таблицю</a></div>';$("btnRetry").onclick=refresh;}
 function hideBanner(){$("banner").innerHTML="";}
 async function refresh(){$("status").innerHTML='<span class="spin">↻</span> завантаження…';
@@ -763,12 +946,13 @@ async function refresh(){$("status").innerHTML='<span class="spin">↻</span> з
   M=buildModel({time:t,workers:w,orders:o});store.set("vz_cache",{ts:Date.now(),rows:{time:t,workers:w,orders:o}});
   S.fetchedAt=Date.now();S.cached=false;S.demo=false;
   if(!S.month||!M.months.includes(S.month)){S.month=M.months[M.months.length-1]||monthKey(new Date());initSel();}else reconcileSel();
-  hideBanner();renderFilterBar();render();toast("Дані оновлено з таблиці");discoverGids();
+  hideBanner();renderFilterBar();render();toast("Дані оновлено з таблиці");
+  await loadSync(true);renderFilterBar();render();
  }catch(e){
   if(M){showBanner("Не вдалося оновити ("+e.message+"). Показано "+(S.demo?"вбудований знімок":"кеш")+".");statusText();}
-  else{loadSeed();showBanner("Таблиця недоступна. Показано вбудований знімок даних (грудень 2026).");render();}}}
+  else{loadSeed();showBanner("Таблиця недоступна. Показано вбудований знімок (грудень 2026).");render();}}}
 function loadSeed(){M=buildModel(seedRaw());S.month=M.months[M.months.length-1]||"2026-12";S.demo=true;S.cached=false;S.fetchedAt=null;initSel();renderFilterBar();}
-/* ---------- вбудований знімок ---------- */
+/* ---------- знімок ---------- */
 const SEED_W=["Панян Євгеній","Міщенко Юрій","Ігнатьо Микола","Колісніченко Юрій","Петров Сергій","Носков Андрій","Чубчик Ілля","Балбекін Олег","Мачульський Павло","Лазич Вадим","Атрощенко Роман","Махнов Віталій","Глінський Вадим","Балбекін Сергій","Махнов Олександр","Костюк Микола","Яцків Павло","Знайда Максим","Семко Артем","Стамплевський Михайло"];
 const SEED_O=[[592,"ЩУ ККА_RMC Alps Nano FH 4532Z","Точка м'ясна камера","0030.5026","","04.01.27","Черга"],[591,"ККА RMC Alps Nano FH4532z","Точка м'ясна камера","0030.5026","","04.01.27","Черга"],[590,"ЩУ Alps Сompact 17HP","Айсберг","0029.5026","","","Черга"],[589,"Alps Сompact 17HP","Айсберг","0029.5026","","","Черга"],[588,"ЩУ ВХ_(1ВО)+PJ+BMS","Міда Леваневців","0026.4726","28.12.26","30.12.26","Черга"],[587,"ЩУ Alps Сompact 21HP","Міда Леваневців","0026.4726","","","Черга"],[586,"ЩУ КС_RMC Atlas-2x4NES-14Y(Inv)","Велмарт Чернівці | Реконструкція магазину","0012.3426","07.12.26","","Підключення"],[585,"ЩУ CHILLER 15kW","ХІМПОЛІМЕРПРОМ","0027.4826","","","Черга"],[584,"Alps Сompact 21HP-M","Міда Леваневців","0026.4726","24.12.26","30.12.26","Черга"],[583,"Alps Nano FH 2511Z / ЩУ","Копійка Балта","0025.4726","23.11.26","04.12.26","Виготовлено"],[582,"ЩУ ККА_RMC Alps Nano","Копійка Балта","0025.4726","","","Виготовлено"],[581,"ЩУ ВХ ХМ669К","Копійка Балта","0025.4726","23.11.26","27.11.26","Виготовлено"],[580,"ЩУ Alps Сompact 21HP-M","Копійка Балта","0025.4726","","","Виготовлено"],[579,"Alps Сompact 21HP-M / ЩУ","Копійка Балта","0025.4726","23.11.26","08.12.26","Виготовлено"],[574,"","Тепловий насос АРО-130 НР / ЩУ","0021.4126","","06.01.27","Збирання"],[573,"РБ - LR block 90L","Велмарт Чернівці | Реконструкція магазину","0012.3426","","11.12.26","Черга"],[572,"2 ч. КС_RMC Atlas-2x4CES-9Y(Inv)+4CES-9Y","Велмарт Чернівці | Реконструкція магазину","0012.3426","24.11.26","11.12.26","Збирання"],[571,"ЩУ Alps Сompact 7HP-R26","ІСМ-ТРЕЙД","0023.4426","","","Черга"],[570,"Alps Сompact 7HP-R26","ІСМ-ТРЕЙД","0023.4426","","","Черга"],[569,"РБ - LR block 90L","Велмарт Чернівці | Реконструкція магазину","0012.3426","","11.12.26","Черга"],[568,"2ч. КС_RMC Atlas-2x4NES-14Y(Inv)","Велмарт Чернівці | Реконструкція магазину","0012.3426","03.12.26","11.12.26","Підключення"],[567,"РБ - LR block 200L","Велмарт Чернівці | Реконструкція магазину","0012.3426","","11.12.26","Черга"],[566,"1ч. КС_RMC Atlas-2x4FE-35Y(Inv)+4FE-35Y","Велмарт Чернівці | Реконструкція магазину","0012.3426","23.11.26","11.12.26","Збирання"],[557,"КРА_UR-HSN 8561-110","Хладотехніка","0003.3126","29.12.26","24.12.26","Рама/Корпус"],[556,"КРА_UR-HSN 8561-110","Хладотехніка","0003.3126","30.11.30","16.12.26","Збирання"],[555,"","Тепловий насос АРО-130 НР / ЩУ","0021.4126","23.11.26","06.01.27","Збирання"],[554,"ЩУ КС_RMC Atlas-2x4CES-9Y(Inv)+4CES-9Y","Велмарт Чернівці | Реконструкція магазину","0012.3426","","","Черга"],[552,"ЩУ КС_RMC Atlas-2x4FE-35Y(Inv)+4FE-35Y","Велмарт Чернівці | Реконструкція магазину","0012.3426","","","Черга"],[551,"ЩУ КС_RMC Atlas V20-84Y(INV)+V15-59Y","Велмарт Ужгород","0011.3326","","","Виготовлено"],[550,"ЩУ КС_RMC Atlas V32-93Y(INV)+3xV25-71Y","Велмарт Ужгород","0011.3326","","03.12.26","Черга"],[547,"КС V32-93Y+3xV25-71Y/ЩУ","Велмарт Ужгород","0011.3326","30.10.26","07.12.26","Збирання"],[546,"Щити управління КА","МХП Елизаветівка","0019.4126","","04.12.26","Виготовлено"],[545,"Щити управління КС","МХП Елизаветівка","0019.4126","23.11.26","","Виготовлено"],[544,"ЩУ ВХ","Точка Причорноморське","0021.4126","","","Виготовлено"],[543,"ЩУ Alps 14HP","Точка Причорноморське","0021.4126","","","Виготовлено"],[542,"ЩУ Утилизации","Точка Лиманське","0020.4126","30.11.26","01.12.26","Черга"],[541,"ЩУ Alps14HP","Точка Лиманське","0020.4126","","","Черга"],[540,"Alps Сompact 14HP","Точка Причорноморське","0021.4126","","","Виготовлено"],[539,"Alps Сompact 14HP","Точка Лиманське","0020.4126","30.11.26","25.12.26","Рама/Корпус"],[538,"КС V20-84Y+V15-59Y/ЩУ","Велмарт Ужгород","0011.3326","22.10.26","20.11.26","Виготовлено"],[535,"ЩУ ВХ","Точка Випасне","0022.4126","","","Виготовлено"],[534,"","Точка Випасне","0022.4126","","","Виготовлено"],[533,"ЩУ Alps 14HP","Точка Барабой","0016.3726","","","Виготовлено"],[532,"ЩУ ВХ","Точка Барабой","0016.3726","","","Виготовлено"],[531,"Alps Сompact 14HP","Точка Випасне","0022.4126","","","Виготовлено"],[530,"Alps Сompact 14HP","Точка Барабой","0016.3726","","","Виготовлено"],[519,"ЩУ Alps Сompact 10HP-М","Мережа Сервіс Львів (перша черга-10 шт)","0015.3726","03.12.26","07.12.26","Підключення"],[518,"ЩУ Alps Сompact 10HP-М","Мережа Сервіс Львів (перша черга-10 шт)","0015.3726","01.12.26","07.12.26","Електромонт."],[517,"ЩУ Alps Сompact 10HP-М","Мережа Сервіс Львів (перша черга-10 шт)","0015.3726","30.10.26","04.12.26","Електромонт."],[516,"ЩУ Alps Сompact 10HP-М","Мережа Сервіс Львів (перша черга-10 шт)","0015.3726","26.11.26","07.12.26","Електромонт."],[515,"ЩУ Alps Сompact 10HP-М","Мережа Сервіс Львів (перша черга-10 шт)","0015.3726","24.11.26","03.12.26","Виготовлено"],[514,"ЩУ Alps Сompact 10HP-М","Мережа Сервіс Львів (перша черга-10 шт)","0015.3726","23.11.26","24.11.26","Виготовлено"],[513,"ЩУ Alps Сompact 10HP-М","Мережа Сервіс Львів (перша черга-10 шт)","0015.3726","13.11.26","16.11.26","Виготовлено"],[512,"ЩУ Alps Сompact 10HP-М","Мережа Сервіс Львів (перша черга-10 шт)","0015.3726","12.11.26","13.11.26","Виготовлено"],[511,"ЩУ Alps Сompact 10HP-М","Мережа Сервіс Львів (перша черга-10 шт)","0015.3726","10.11.26","11.11.26","Виготовлено"],[510,"ЩУ Alps Сompact 10HP-М","Мережа Сервіс Львів (перша черга-10 шт)","0015.3726","09.11.26","10.11.26","Виготовлено"],[499,"Alps Сompact 10HP-М","Мережа Сервіс Львів (перша черга-10 шт)","0015.3726","14.12.26","19.12.26","Рама/Корпус"],[498,"Alps Сompact 10HP-М","Мережа Сервіс Львів (перша черга-10 шт)","0015.3726","11.12.26","16.12.26","Рама/Корпус"],[497,"Alps Сompact 10HP-М","Мережа Сервіс Львів (перша черга-10 шт)","0015.3726","04.12.26","10.12.26","Рама/Корпус"],[496,"Alps Сompact 10HP-М","Мережа Сервіс Львів (перша черга-10 шт)","0015.3726","04.12.26","09.12.26","Рама/Корпус"],[495,"Alps Сompact 10HP-М","Мережа Сервіс Львів (перша черга-10 шт)","0015.3726","08.12.26","10.12.26","Виготовлено"],[494,"Alps Сompact 10HP-М","Мережа Сервіс Львів (перша черга-10 шт)","0015.3726","03.12.26","07.12.26","Виготовлено"],[493,"Alps Сompact 10HP-М","Мережа Сервіс Львів (перша черга-10 шт)","0015.3726","30.11.26","02.12.26","Виготовлено"],[492,"Alps Сompact 10HP-М","Мережа Сервіс Львів (перша черга-10 шт)","0015.3726","27.11.26","07.12.26","Виготовлено"],[491,"Alps Сompact 10HP-М","Мережа Сервіс Львів (перша черга-10 шт)","0015.3726","26.11.26","04.12.26","Виготовлено"],[490,"Alps Сompact 10HP-М","Мережа Сервіс Львів (перша черга-10 шт)","0015.3726","25.11.26","03.12.26","Виготовлено"],[482,"ЩУ ВХ","ЄКО Маркет Бориспіль","0014.3626","","","Черга"],[481,"ЩУ/КРА_UR-V35-103Y/ВХ","ЄКО Маркет Бориспіль","0014.3626","","","Черга"],[480,"КРА_RMC_UR-V35-103Y","ЄКО Маркет Бориспіль","0014.3626","","","Черга"],[477,"КС Atlas-2x4HE-25Y","Інсолар","0004.3726","21.01.27","28.01.27","Черга"],[476,"КС Atlas-2x4HE-25Y","Інсолар","0004.3726","13.01.27","20.01.27","Черга"],[475,"КС Atlas-2x4HE-25Y","Інсолар","0004.3726","18.01.27","25.01.27","Черга"],[474,"КС Atlas-2x4HE-25Y","Інсолар","0004.3726","22.01.27","29.01.27","Черга"],[473,"КС Atlas-2x4HE-25Y","Інсолар","0004.3726","14.01.27","21.01.27","Черга"],[472,"КС Atlas-2x4HE-25Y","Інсолар","0004.3726","20.01.27","27.01.27","Черга"],[471,"КС Atlas-2x4HE-25Y","Інсолар","0004.3726","20.01.27","27.01.27","Черга"],[470,"КС Atlas-2x4HE-25Y","Інсолар","0004.3726","12.01.27","19.01.27","Черга"],[469,"КС Atlas-2x4HE-25Y","Інсолар","0004.3726","09.01.27","11.01.27","Черга"],[468,"КС Atlas-2x4HE-25Y","Інсолар","0004.3726","21.12.26","29.12.26","Черга"],[467,"КС Atlas-2x4HE-25Y","Інсолар","0004.3726","06.01.27","13.01.27","Черга"],[466,"КС Atlas-2x4HE-25Y","Інсолар","0004.3726","28.12.26","05.01.27","Черга"],[465,"КС Atlas-2x4HE-25Y","Інсолар","0004.3726","12.12.26","19.01.27","Черга"],[464,"КС Atlas-2x4HE-25Y","Інсолар","0004.3726","04.01.27","11.01.27","Черга"],[463,"КС Atlas-2x4HE-25Y","Інсолар","0004.3726","22.12.26","31.01.27","Черга"],[462,"КС Atlas-2x4HE-25Y","Інсолар","0004.3726","14.12.26","21.12.26","Черга"],[461,"КС Atlas-2x4HE-25Y","Інсолар","0004.3726","12.01.27","19.01.27","Черга"],[460,"КС Atlas-2x4HE-25Y","Інсолар","0004.3726","04.01.27","11.01.27","Черга"],[459,"КС Atlas-2x4HE-25Y","Інсолар","0004.3726","22.12.26","31.12.26","Черга"],[458,"КС Atlas-2x4HE-25Y","Інсолар","0004.3726","14.12.26","21.12.26","Черга"],[456,"КС MCP 2xHSN7461-70","Ласунка","0006.1726","","","Черга"],[455,"ККА_RMC UС-2S-H2500","Фамберрі","0009.3126","","","Черга"],[454,"ККА_RMC UС-2S-H2500","Фамберрі","0009.3126","","","Черга"],[425,"Вын.Пульт PJEZ","Хладотехніка","0003.3126","07.12.26","08.12.26","Збирання"],[424,"Вын.Пульт PJEZ","Хладотехніка","0003.3126","07.12.26","08.12.26","Збирання"],[423,"ЩУ КРА_UR-HSN 8561-110","Хладотехніка","0003.3126","29.11.30","08.12.30","Збирання"],[422,"ЩУ КРА_UR-HSN 8561-110","Хладотехніка","0003.3126","04.12.26","16.12.26","Збирання"],[407,"Alps Сompact 17HP","Айсберг","0010.3126","","","Виготовлено"],[406,"Alps Сompact 17HP","Айсберг","0010.3126","","","Виготовлено"],[405,"ЩУ Alps Сompact 17HP","Айсберг","0010.3126","","","Виготовлено"],[404,"ЩУ Alps Сompact 17HP","Айсберг","0010.3126","","","Виготовлено"],[403,"ЩУ ККА_ UС-2S-H2500","Фамберрі","0009.3126","","","Черга"],[402,"ЩУ ВХ (1ВО)+XW60K","Фамберрі","0009.3126","","","Черга"],[401,"ЩУ ККА_ UС-2S-H2500","Фамберрі","0009.3126","","","Черга"],[360,"КС 4xHGX 66e1750/2х1340","БМ Сервіс","0002.2126","04.11.26","26.11.26","Збирання"],[359,"КС 4xHGX 66e1750/2х1340","БМ Сервіс","0002.2126","30.10.26","25.11.26","Збирання"],[358,"КС 4xHGX 66e1750/2х1340","БМ Сервіс","0002.2126","14.09.26","06.11.26","Виготовлено"],[357,"КС 4xHGX 66e1750/2х1340","БМ Сервіс","0002.2126","14.09.26","06.11.26","Виготовлено"],[356,"КС 4xHGX 66e1750/2х1340","БМ Сервіс","0002.2126","","","Виготовлено"],[355,"КС 4xHGX 66e1750/2х1340","БМ Сервіс","0002.2126","17.08.26","","Виготовлено"],[228,"ЩУ КС Bock 4xMT+2xLT","БМ Сервіс","0002.2126","15.10.26","26.11.26","Електромонт."],[227,"ЩУ КС Bock 4xMT+2xLT","БМ Сервіс","0002.2126","23.09.26","26.11.26","Електромонт."],[226,"ЩУ КС Bock 4xMT+2xLT","БМ Сервіс","0002.2126","11.09.26","06.11.26","Виготовлено"],[225,"ЩУ КС Bock 4xMT+2xLT","БМ Сервіс","0002.2126","03.09.26","06.11.26","Виготовлено"],[224,"ЩУ КС Bock 4xMT+2xLT","БМ Сервіс","0002.2126","","","Виготовлено"],[223,"ЩУ КС Bock 4xMT+2xLT","БМ Сервіс","0002.2126","17.08.26","","Виготовлено"],[206,"ККА AE4450Y-FZ1C","Холод 2 Інжиніринг","0001.0826","","","Виготовлено"],[204,"КС RMC OLIMP TB 250/0","Холод 2 Інжиніринг","0001.0826","","","Виготовлено"],[131,"ЩУ КС OLIMP TB 250/0","Холод 2 Інжиніринг","0001.0826","","","Виготовлено"]];
 const SEED_T=[[1,422,0,1.5],[1,514,0,2.5],[1,515,0,4],[2,515,0,2],[2,517,0,5],[2,574,0,1],[3,546,0,1],[3,545,0,.5],[3,517,0,2],[3,512,0,1.5],[3,516,0,1.5],[3,517,0,1.5],[4,550,0,1],[4,512,0,1.5],[4,516,0,1.5],[4,517,0,2],[4,518,0,1],[4,519,0,1],[1,545,1,8],[2,545,1,6],[2,422,1,2],[3,422,1,8],[4,422,1,8],[1,552,2,8],[2,552,2,8],[3,552,2,8],[4,552,2,8],[1,546,3,8],[2,574,3,8],[3,574,3,8],[4,422,3,8],[1,581,4,4],[1,516,4,4],[2,516,4,8],[3,518,4,8],[4,518,4,3],[4,519,4,5],[2,580,5,8],[3,580,5,2],[3,545,5,4],[4,545,5,7],[1,550,6,8],["02.02.1226",550,6,8],[3,550,6,8],[4,550,6,8],[1,422,7,1.5],[1,550,7,2],[1,555,7,2.5],[1,552,7,2],[2,555,7,8],[3,546,7,1],[3,545,7,.5],[3,574,7,5],[3,550,7,1.5],[4,550,7,2.5],[4,552,7,5.5],[1,552,8,7],[1,582,8,1],[2,582,8,4],[2,510,8,4],[3,511,8,4],[3,513,8,3],[3,545,8,1],[4,513,8,2],[4,514,8,4],[4,512,8,2],[1,555,9,4],[1,"",9,4],[2,555,9,3],[2,"",9,5],[3,555,9,3],[3,"",9,5],[4,555,9,4],[4,"",9,4],[1,556,10,8],[2,556,10,8],[3,556,10,8],[4,556,10,8],[1,547,11,7],[1,568,11,1],[2,568,11,6.5],[2,566,11,1.5],[3,568,11,8],[4,568,11,8],[1,566,12,8],[2,566,12,8],[3,566,12,6],[3,572,12,2],[4,566,12,8],[1,"",13,2],[1,566,13,2],[1,556,13,2],[1,568,13,2],[2,566,13,1],[2,572,13,7],[3,568,13,4],[3,557,13,4],[4,555,13,8],[2,572,14,3],[2,568,14,5],[3,"",14,1],[3,568,14,3],[3,572,14,2],[3,566,14,2],[4,566,14,6],[4,555,14,1],[4,572,14,1],[2,568,15,3],[2,568,15,1],[2,566,15,3],[2,572,15,1],[3,556,15,3],[3,566,15,1],[3,566,15,3],[3,572,15,1,"9кв.м-фарбувальні"],[1,555,16,3,"0,8м.пог-зварювальні"],[1,556,16,4],[1,566,16,1,"4,8м.пог-зварювальні"],[2,556,16,8],[3,556,16,4,"6,2м.пог-зварювальні"],[3,572,16,4],[4,568,16,6,"1,1м.пог-зварювальні"],[4,572,16,2],[1,493,17,5],[1,494,17,3],[2,579,17,2,"","Виконано"],[2,493,17,6],[3,493,17,.5],[3,494,17,.5],[3,579,17,5],[3,495,17,2],[4,495,17,8],[1,490,18,3],[1,491,18,2],[1,583,18,1],[1,492,18,2],[2,492,18,4],[2,583,18,3],[2,490,18,.5],[2,491,18,.5],[3,490,18,3],[3,583,18,1,"","Виконано"],[3,492,18,2],[3,491,18,2],[4,490,18,.5,"","Виконано"],[4,491,18,1,"","Виконано"],[4,492,18,2.5],[4,496,18,4],[1,583,19,1.5],[1,579,19,2],[1,493,19,.5],[1,490,19,1],[1,491,19,1],[2,490,19,1],[2,494,19,2],[2,583,19,1],[2,492,19,2],[3,492,19,1],[3,495,19,2],[3,491,19,3],[4,493,19,1],[4,495,19,1],[4,496,19,2],[4,497,19,2]];
@@ -784,14 +968,23 @@ function doAction(el){const a=el.dataset.act;
  else if(a==="sort"){const k=el.dataset.k;S.sort.dir=S.sort.k===k?-S.sort.dir:-1;S.sort.k=k;render();}
  else if(a==="method")methodModal();
  else if(a==="settings")settingsModal();
- else if(a==="extraList")listModal("extra");
- else if(a==="noOrderList")listModal("no");
+ else if(a==="saveSet")saveSettings();
+ else if(a==="sync")syncDrawer();
+ else if(a==="syncReload")loadSync(false).then(()=>{renderFilterBar();render();syncDrawer();});
+ else if(a==="syncRetry")loadSync(false).then(ok=>{renderFilterBar();render();syncDrawer();if(!ok)toast("Поки не підключено. Перевірте кроки 2–3.");});
+ else if(a==="syncOff"){store.del("vz_sync_url");SYNC.on=false;SYNC.url=null;refreshSettings();renderFilterBar();render();syncDrawer();toast("Спільний режим вимкнено на цьому пристрої");}
+ else if(a==="syncManual"){const u=($("syncUrlInput").value||"").trim();if(!/\/exec/.test(u)){toast("Адреса має закінчуватись на /exec");return;}
+  store.set("vz_sync_url",u);SYNC.url=u;loadSync(false).then(ok=>{renderFilterBar();render();syncDrawer();if(!ok)toast("Не вдалося підключитись: "+(SYNC.err||""));});}
+ else if(a==="copyScript")copyText(APPS_SCRIPT).then(()=>toast("Код скопійовано — вставте в Apps Script"));
+ else if(a==="migrate")migrateLocal();
+ else if(a==="extraList")listDrawer("extra");
+ else if(a==="noOrderList")listDrawer("no");
  else if(a==="xlsx")exportXlsx();
  else if(a==="csv")exportCsv();
  else if(a==="print")window.print();
  else if(a==="reset")resetFilters();
  else if(a==="selAll")selectAllKey(el.dataset.k);
- else if(a==="colReset"){SET.colOrder=[];store.set("vz_set",SET);render();toast("Порядок стовпців скинуто");}
+ else if(a==="colReset"){PREF.colOrder=[];store.set("vz_pref",PREF);render();toast("Порядок стовпців скинуто");}
  else if(a==="saveView")saveViewModal();
  else if(a==="doSaveView")doSaveView();
  else if(a==="applyView")applyView(+el.dataset.i);
@@ -799,13 +992,12 @@ function doAction(el){const a=el.dataset.act;
  else if(a==="closeModal")closeModal();
  else if(a==="accept")confirmAccept([el.dataset.k]);
  else if(a==="acceptBulk"){const keys=[...S.qsel];if(keys.length)confirmAccept(keys);}
- else if(a==="confirmAcceptKeys"){let keys=[];try{keys=JSON.parse(el.dataset.keys);}catch(e){}
-  const n=acceptKeys(keys);closeModal();render();if(n)toast("Прийнято "+n+" повідомлень","Скасувати",undoLast);}
- else if(a==="unaccept"){const acc=accepted();acc.delete(el.dataset.k);setAccepted(acc);render();toast("Повідомлення повернуто в лог");}
+ else if(a==="confirmAcceptKeys"){let keys=[];try{keys=JSON.parse(el.dataset.keys);}catch(e){}closeModal();doAccept(keys);}
+ else if(a==="unaccept")doUnaccept([el.dataset.k]);
  else if(a==="toggleAccepted"){S.showAccepted=!S.showAccepted;render();}
- else if(a==="qselAll"){M.issues.filter(issueVisible).forEach(i=>{if(!accepted().has(iKey(i)))S.qsel.add(iKey(i));});render();}
+ else if(a==="qselAll"){const acc=acceptedSet();M.issues.filter(issueVisible).forEach(i=>{if(!acc.has(iKey(i)))S.qsel.add(iKey(i));});render();}
  else if(a==="qselNone"){S.qsel.clear();render();}
- else if(a==="copyAddr")copyText(el.dataset.a).then(()=>toast("Адресу скопійовано: "+el.dataset.a+" — вставте в поле імені в таблиці"));}
+ else if(a==="copyAddr")copyText(el.dataset.a).then(()=>toast("Адресу скопійовано: "+el.dataset.a));}
 /* ---------- події ---------- */
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-tab]");if(!b)return;S.tab=b.dataset.tab;S.qsel.clear();render();});
 $("fbar").addEventListener("click",e=>{
@@ -830,59 +1022,55 @@ $("fbar").addEventListener("input",e=>{const t=e.target;
  if(t.classList.contains("ms-search")){const q=t.value.toLowerCase();
   t.closest(".ms-dd").querySelectorAll(".ms-opt").forEach(o=>o.classList.toggle("hidden",q&&!o.textContent.toLowerCase().includes(q)));}});
 $("chips").addEventListener("click",e=>{
- if(e.target.closest("[data-act]")){doAction(e.target.closest("[data-act]"));return;}
+ const act=e.target.closest("[data-act]");if(act){doAction(act);return;}
  const b=e.target.closest("[data-chip-key]");
- if(b){const key=b.dataset.chipKey,v=b.dataset.chipV;
-  S.sel[key]=S.sel[key].filter(x=>x!==v);
-  document.querySelectorAll('#fbar input[data-key="'+key+'"]').forEach(cb=>{if(cb.value===v)cb.checked=false;});
-  applyFilters();return;}
+ if(b){const key=b.dataset.chipKey,v=b.dataset.chipV;S.sel[key]=S.sel[key].filter(x=>x!==v);
+  document.querySelectorAll('#fbar input[data-key="'+key+'"]').forEach(cb=>{if(cb.value===v)cb.checked=false;});applyFilters();return;}
  if(e.target.closest("[data-chip-q]")){S.q="";const q=$("fQ");if(q)q.value="";render();}});
 document.addEventListener("click",e=>{if(!e.target.closest("#fbar .ms"))closeAllMs();});
 $("main").addEventListener("click",e=>{const el=e.target.closest("[data-act]");if(el){doAction(el);return;}
  const cb=e.target.closest("input[data-qsel]");if(cb){if(cb.checked)S.qsel.add(cb.dataset.qsel);else S.qsel.delete(cb.dataset.qsel);render();}});
-$("main").addEventListener("dragstart",e=>{const th=e.target.closest("th.vh");if(!th)return;_dragW=th.dataset.w;th.classList.add("dragging");
- try{e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",_dragW);}catch(x){}});
+$("main").addEventListener("dragstart",e=>{const th=e.target.closest("th.vh");if(!th)return;_dragW=th.dataset.w;th.classList.add("dragging");try{e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",_dragW);}catch(x){}});
 $("main").addEventListener("dragover",e=>{const th=e.target.closest("th.vh");if(!th||!_dragW)return;e.preventDefault();
  document.querySelectorAll("th.vh.dragover").forEach(x=>x.classList.remove("dragover"));th.classList.add("dragover");});
 $("main").addEventListener("dragleave",e=>{const th=e.target.closest("th.vh");if(th)th.classList.remove("dragover");});
 $("main").addEventListener("drop",e=>{const th=e.target.closest("th.vh");if(!th||!_dragW)return;e.preventDefault();
- const target=th.dataset.w;if(target!==_dragW){const A=agg(S.month);const order=A.workers.slice();
-  const from=order.indexOf(_dragW),to=order.indexOf(target);
-  if(from>=0&&to>=0){order.splice(from,1);order.splice(to,0,_dragW);SET.colOrder=order;store.set("vz_set",SET);}}
+ const target=th.dataset.w;if(target!==_dragW){const order=agg(S.month).workers.slice(),from=order.indexOf(_dragW),to=order.indexOf(target);
+  if(from>=0&&to>=0){order.splice(from,1);order.splice(to,0,_dragW);PREF.colOrder=order;store.set("vz_pref",PREF);}}
  _dragW=null;render();toast("Порядок стовпців збережено");});
 $("main").addEventListener("dragend",()=>{_dragW=null;document.querySelectorAll("th.vh.dragover,th.vh.dragging").forEach(x=>x.classList.remove("dragover","dragging"));});
 $("drawerBody").addEventListener("click",e=>{const el=e.target.closest("[data-act]");if(el)doAction(el);});
 $("drawerBody").addEventListener("dragstart",e=>{const it=e.target.closest(".vitem");if(!it)return;_dragV=+it.dataset.vi;try{e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",String(_dragV));}catch(x){}});
 $("drawerBody").addEventListener("dragover",e=>{const it=e.target.closest(".vitem");if(!it||_dragV==null)return;e.preventDefault();
  document.querySelectorAll(".vitem.dragover").forEach(x=>x.classList.remove("dragover"));it.classList.add("dragover");});
-$("drawerBody").addEventListener("drop",e=>{const it=e.target.closest(".vitem");if(!it||_dragV==null)return;e.preventDefault();
- const to=+it.dataset.vi,v=getViews();if(to!==_dragV&&v[_dragV]){const [x]=v.splice(_dragV,1);v.splice(to,0,x);setViews(v);}
- _dragV=null;viewsDrawer();});
+$("drawerBody").addEventListener("drop",async e=>{const it=e.target.closest(".vitem");if(!it||_dragV==null)return;e.preventDefault();
+ const to=+it.dataset.vi,v=getViews().slice();
+ if(to!==_dragV&&v[_dragV]){const [x]=v.splice(_dragV,1);v.splice(to,0,x);
+  if(SYNC.on){SYNC.state.views=v;viewsDrawer();for(const view of v)await pushMutation({action:"view",view});}
+  else{setLocalViews(v);viewsDrawer();}}
+ _dragV=null;});
 $("drawerBody").addEventListener("dragend",()=>{_dragV=null;document.querySelectorAll(".vitem.dragover").forEach(x=>x.classList.remove("dragover"));});
-$("modalBody").addEventListener("click",e=>{const el=e.target.closest("[data-act]");if(!el)return;
- if(el.dataset.act==="saveSet"){
-  const hh=parseNum($("setHpd").value);if(hh&&hh>0&&hh<=24)SET.hpd=hh;
-  SET.holidays=$("setHol").value.split("\n").map(s=>parseDate(s.trim())).filter(d=>d&&sane(d)).map(d=>d.getTime());
-  SET.gids={time:$("gidTime").value.trim()||null,workers:$("gidWorkers").value.trim()||null,orders:$("gidOrders").value.trim()||null};
-  store.set("vz_set",SET);closeModal();render();toast("Налаштування збережено");}
- else doAction(el);});
+$("modalBody").addEventListener("click",e=>{const el=e.target.closest("[data-act]");if(el)doAction(el);});
 $("modalClose").onclick=closeModal;$("modalBack").onclick=closeModal;
 $("drawerClose").onclick=closeDrawer;$("scrim").onclick=closeDrawer;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeModal();closeDrawer();closeAllMs();}});
 $("btnRefresh").onclick=refresh;
 $("btnSettings").onclick=settingsModal;
 $("btnViews").onclick=viewsDrawer;
+$("syncChip").onclick=syncDrawer;
 $("srcLink").href=BASE;
-function applyTheme(t){document.documentElement.dataset.theme=t;$("btnTheme").textContent=t==="dark"?"☀️":"🌙";store.set("vz_theme",t);if(M)render();}
+function applyTheme(t){document.documentElement.dataset.theme=t;$("btnTheme").textContent=t==="dark"?"☀️":"🌙";PREF.theme=t;store.set("vz_pref",PREF);if(M)render();}
 $("btnTheme").onclick=()=>applyTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
 window.addEventListener("resize",measure);
 /* ---------- старт ---------- */
 (function boot(){
- const th=store.get("vz_theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
+ const th=PREF.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
  document.documentElement.dataset.theme=th;$("btnTheme").textContent=th==="dark"?"☀️":"🌙";
+ refreshSettings();paintSyncChip();
  const c=store.get("vz_cache");
  if(c&&c.rows){try{M=buildModel(c.rows);S.month=M.months[M.months.length-1]||monthKey(new Date());S.fetchedAt=c.ts;S.cached=true;initSel();renderFilterBar();render();}catch(e){M=null;}}
  if(!M){loadSeed();render();}
+ loadSync(true).then(()=>{if(M){renderFilterBar();render();}});
  refresh();
 })();
 </script>
