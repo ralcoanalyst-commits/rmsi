@@ -384,18 +384,29 @@ function ctlSimple(){return '<div class="bar"><span class="muted">Вибрано
 function ctlPlan(){
   const all=monthsList(),act=activeMonths();
   const blocks=[...new Set(ST.workers.map(blockOf))].sort();
-  return '<div class="bar">'+
-   '<select id="cFocus" title="Фокус на працівнику"><option value="">👥 всі працівники</option>'+ST.workers.map(w=>'<option value="'+esc(w)+'"'+(PREF.focus===w?" selected":"")+">"+esc(w)+"</option>").join("")+"</select>"+
-   '<select id="cBlock"><option value="">🧩 всі блоки</option>'+blocks.map(b=>'<option value="'+esc(b)+'"'+(PREF.block===b?" selected":"")+">"+esc(b)+"</option>").join("")+"</select>"+
-   '<input type="search" id="cQ" placeholder="Пошук ВЗ / продукції…" value="'+esc(PREF.q||"")+'">'+
-   '<select id="cDens" title="Щільність сітки"><option value="s"'+(PREF.density==="s"?" selected":"")+">щільно</option><option value="m"'+(PREF.density==="m"?" selected":"")+">нормально</option><option value="l"'+(PREF.density==="l"?" selected":"")+">просторо</option></select>"+
-   '<select id="cColor" title="Чим фарбувати картки"><option value="project"'+(PREF.colorBy==="project"?" selected":"")+">🎨 за проєктом</option><option value="stage"'+(PREF.colorBy==="stage"?" selected":"")+">🎨 за етапом</option></select>"+
-   '<label class="tg"><input type="checkbox" id="cPast"'+(PREF.showPast?" checked":"")+"> минуле</label>"+
-   '<label class="tg"><input type="checkbox" id="cWE"'+(PREF.showWE?" checked":"")+"> вихідні</label>"+
-   '<button class="btn" data-a="back">＋міс ←</button><button class="btn" data-a="fwd">＋міс →</button>'+
-   '<button class="btn" data-a="today">Сьогодні</button><button class="btn" data-a="resetView">↺ вигляд</button>'+
-   '<span class="spacer"></span><button class="btn" data-a="xlsx">⬇ XLSX</button><button class="btn" data-a="print">🖨</button></div>'+
-   '<div class="months"><span class="muted" style="font-size:11px">Місяці:</span>'+all.map(m=>'<label class="mchip'+(act.includes(m)?" on":"")+'"><input type="checkbox" data-m="'+m+'"'+(act.includes(m)?" checked":"")+"> "+ml(m)+"</label>").join("")+"</div>";
+  let h='<div class="bar">';
+  h+='<select id="cFocus" title="Фокус на працівнику"><option value="">👥 всі працівники</option>';
+  ST.workers.forEach(w=>{h+='<option value="'+esc(w)+'"'+(PREF.focus===w?' selected':'')+'>'+esc(w)+'</option>';});
+  h+='</select>';
+  h+='<select id="cBlock"><option value="">🧩 всі блоки</option>';
+  blocks.forEach(b=>{h+='<option value="'+esc(b)+'"'+(PREF.block===b?' selected':'')+'>'+esc(b)+'</option>';});
+  h+='</select>';
+  h+='<input type="search" id="cQ" placeholder="Пошук ВЗ / продукції…" value="'+esc(PREF.q||'')+'">';
+  h+='<select id="cDens" title="Щільність сітки">';
+  [['s','щільно'],['m','нормально'],['l','просторо']].forEach(o=>{h+='<option value="'+o[0]+'"'+(PREF.density===o[0]?' selected':'')+'>'+o[1]+'</option>';});
+  h+='</select>';
+  h+='<select id="cColor" title="Чим фарбувати картки">';
+  [['project','🎨 за проєктом'],['stage','🎨 за етапом']].forEach(o=>{h+='<option value="'+o[0]+'"'+(PREF.colorBy===o[0]?' selected':'')+'>'+o[1]+'</option>';});
+  h+='</select>';
+  h+='<label class="tg"><input type="checkbox" id="cPast"'+(PREF.showPast?' checked':'')+'> минуле</label>';
+  h+='<label class="tg"><input type="checkbox" id="cWE"'+(PREF.showWE?' checked':'')+'> вихідні</label>';
+  h+='<button class="btn" data-a="back">＋міс ←</button><button class="btn" data-a="fwd">＋міс →</button>';
+  h+='<button class="btn" data-a="today">Сьогодні</button><button class="btn" data-a="resetView">↺ вигляд</button>';
+  h+='<span class="spacer"></span><button class="btn" data-a="xlsx">⬇ XLSX</button><button class="btn" data-a="print">🖨</button>';
+  h+='</div><div class="months"><span class="muted" style="font-size:11px">Місяці:</span>';
+  all.forEach(m=>{h+='<label class="mchip'+(act.includes(m)?' on':'')+'"><input type="checkbox" data-m="'+m+'"'+(act.includes(m)?' checked':'')+'> '+ml(m)+'</label>';});
+  h+='</div>';
+  return h;
 }
 function paletteHTML(){
   const w=PREF.focus,q=(PREF.q||"").toLowerCase();
