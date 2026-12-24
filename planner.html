@@ -204,7 +204,8 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const p2=n=>String(n).padStart(2,"0");
 const iso=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate());
-const dt=s=>{const[a,b,c]=String(s).split("-").map(Number);return new Date(a,b-1,c);};
+const dt=s=>{const m=String(s??"").match(/^(\d{4})-(\d{2})-(\d{2})/);return m?new Date(+m[1],+m[2]-1,+m[3]):new Date(NaN);};
+const nd=v=>{const m=String(v??"").match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return m[0];const t=dd(v);return t?iso(t):"";};
 const dd=v=>{if(v instanceof Date)return isNaN(v)?null:v;const m=String(v??"").match(/^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{2,4})/);if(!m)return null;let y=+m[3];if(y<100)y+=2000;const t=new Date(y,+m[2]-1,+m[1]);return isNaN(t)?null:t;};
 const fdate=d=>d?p2(d.getDate())+"."+p2(d.getMonth()+1)+"."+d.getFullYear():"—";
 const mk=d=>d.getFullYear()+"-"+p2(d.getMonth()+1);
@@ -261,8 +262,13 @@ function localState(){return{План:store.g("pl_plan")||[],Компетенц�
   Відсутність:store.g("pl_abs")||[],ВЗ_доп:store.g("pl_extra")||[],Доступ:store.g("pl_acc")||[],Налаштування:store.g("pl_set")||[],log:store.g("pl_log")||[]};}
 function saveLocal(){store.s("pl_plan",ST.plan);store.s("pl_comp",ST.comp);store.s("pl_blocks",ST.blocks);store.s("pl_abs",ST.abs);
   store.s("pl_extra",ST.extra);store.s("pl_acc",ST.access);store.s("pl_set",ST.settings);store.s("pl_log",ST.log.slice(0,200));}
-function ingest(s){ST.plan=s.План||[];ST.comp=s.Компетенції||[];ST.blocks=s.Блоки||[];ST.abs=s.Відсутність||[];
-  ST.extra=s.ВЗ_доп||[];ST.access=s.Доступ||[];ST.settings=s.Налаштування||[];ST.log=s.log||[];}
+function ingest(s){
+  ST.plan=(s.План||[]).map(p=>Object.assign({},p,{date:nd(p.date)})).filter(p=>p.worker&&p.date);
+  ST.comp=s.Компетенції||[];ST.blocks=s.Блоки||[];
+  ST.abs=(s.Відсутність||[]).map(a=>Object.assign({},a,{from:nd(a.from),to:nd(a.to)}));
+  ST.extra=(s.ВЗ_доп||[]).map(e=>Object.assign({},e,{deadline:nd(e.deadline),kitDate:nd(e.kitDate)}));
+  ST.access=s.Доступ||[];ST.settings=s.Налаштування||[];ST.log=s.log||[];
+}
 async function api(action,extra){
   if(!CFG.api)throw new Error("немає адреси скрипта");
   const body=Object.assign({action,token:CFG.token,by:store.g("pl_name")||"Адміністратор"},extra||{});
