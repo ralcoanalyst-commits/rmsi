@@ -52,6 +52,7 @@ nav button.active{background:linear-gradient(100deg,var(--acc),var(--acc2));bord
 .btn.pri{background:linear-gradient(100deg,var(--acc),var(--acc2));border-color:transparent;color:#fff;font-weight:600}
 .btn.ok{background:var(--ok);border-color:var(--ok);color:#fff;font-weight:600}
 .btn.sm{padding:2px 7px;font-size:11px;border-radius:7px}
+.btn.act{border-color:var(--acc);color:var(--acc);background:color-mix(in srgb,var(--acc) 9%,var(--card));font-weight:700}
 .btn.inf{padding:0;width:17px;height:17px;border-radius:50%;justify-content:center;font-size:10.5px;font-weight:800;color:var(--acc);border-color:color-mix(in srgb,var(--acc) 45%,transparent);background:color-mix(in srgb,var(--acc) 10%,transparent);flex:none}
 .btn[disabled]{opacity:.45;pointer-events:none}
 #syncChip,#meChip{font-weight:700;font-size:11px;border-radius:999px;padding:3px 10px;cursor:pointer;border:1px solid;white-space:nowrap}
@@ -69,6 +70,7 @@ nav button.active{background:linear-gradient(100deg,var(--acc),var(--acc2));bord
 #chips:empty{display:none}
 .fchip{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:1px 5px 1px 9px;font-size:11px;font-weight:600;background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--acc);border:1px solid color-mix(in srgb,var(--acc) 32%,transparent)}
 .fchip.zero{background:color-mix(in srgb,var(--err) 12%,transparent);color:var(--err);border-color:color-mix(in srgb,var(--err) 35%,transparent)}
+.fchip.sort{background:color-mix(in srgb,var(--teal) 13%,transparent);color:var(--teal);border-color:color-mix(in srgb,var(--teal) 38%,transparent)}
 .fchip button{border:none;background:none;color:inherit;cursor:pointer;font-size:11px;padding:0 3px;border-radius:50%;line-height:1}
 .menu{position:relative;flex:none}
 .menu-dd{position:absolute;top:calc(100% + 4px);right:0;min-width:170px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgba(13,21,38,.18);z-index:80;padding:5px}
@@ -93,10 +95,10 @@ table.mx{border-collapse:separate;border-spacing:0;font-size:12px;width:max-cont
 .mx .vh.dragging{opacity:.4}
 .mx .s{position:sticky;z-index:5}.mx thead .s{z-index:8}
 .l0{left:0;min-width:30px;max-width:30px;color:var(--muted);font-size:10.5px}
-.l1{left:30px;min-width:66px;max-width:66px;position:relative}
-.l2{left:96px;min-width:250px;max-width:250px;border-right:2px solid var(--line)}
-.r1{right:64px;min-width:64px;border-left:2px solid var(--line)}
-.r0{right:0;min-width:64px}
+.l1{left:30px;min-width:70px;max-width:70px;position:relative}
+.l2{left:100px;min-width:250px;max-width:250px;border-right:2px solid var(--line)}
+.r1{right:66px;min-width:66px;border-left:2px solid var(--line)}
+.r0{right:0;min-width:66px}
 .mx thead .l2,.mx tfoot .l2,.mx thead .r1,.mx tfoot .r1{border-color:var(--acc)}
 .mx .ra{position:absolute;left:0;top:3px;bottom:3px;width:3px;border-radius:0 3px 3px 0;background:var(--c,var(--acc))}
 .mx .prod{cursor:pointer}
@@ -116,7 +118,11 @@ table.mx{border-collapse:separate;border-spacing:0;font-size:12px;width:max-cont
 .mx tfoot td{position:sticky;bottom:0;z-index:6;font-weight:800;border-top:2px solid var(--acc);background:var(--surf)}
 .mx tfoot .fw{display:block;font-size:11.5px}
 .mx tfoot .fb{display:block;height:3px;border-radius:2px;margin-top:2px;background:linear-gradient(90deg,var(--acc),var(--teal))}
-.mx th[data-act]{cursor:pointer}.mx th[data-act]:hover{color:var(--acc)}
+.mx th[data-act]{cursor:pointer;user-select:none}
+.mx th[data-act]:hover{color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--surf))}
+.mx th.sorted{color:var(--teal);background:color-mix(in srgb,var(--teal) 12%,var(--surf))}
+.sa{opacity:.4;font-size:9px;margin-left:2px;font-weight:400}
+.mx th.sorted .sa{opacity:1;font-size:10px}
 .grid{display:grid;gap:12px}.g2{grid-template-columns:repeat(auto-fit,minmax(330px,1fr))}
 .kpis{display:grid;gap:9px;grid-template-columns:repeat(auto-fit,minmax(146px,1fr));margin-bottom:12px}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;box-shadow:var(--sh);position:relative;overflow:hidden}
@@ -259,7 +265,7 @@ textarea,input[type=number],input[type=text]{border:1px solid var(--line);backgr
 <noscript><div class="card">Потрібен увімкнений JavaScript.</div></noscript>
 <script>
 "use strict";
-const APP_VERSION="1.7.1";
+const APP_VERSION="1.7.2";
 const CFG={sheetId:"1YH-7dovw3qXld6PGjWyMjw5u0SZQImlqV7oEegXCnMo",
  sheets:{time:"Облік робочого часу",workers:"Працівники",orders:"ВЗ"},
  conf:"_Налаштування",
@@ -274,6 +280,7 @@ const MUA=["Січень","Лютий","Березень","Квітень","Тр
 const STC=Object.fromEntries(CFG.stages),DAY=864e5;
 const STATUS=[["new","⚪ Нові"],["carried","🔵 Перехідні"],["wip","🟡 Не завершені"],["done","🟢 Виготовлені"],["queue","⏳ Черга"]];
 const FKEYS=[["project","Проєкт"],["stage","Етап"],["status","Статус"],["worker","Працівник"]];
+const SORTS={num:"за номером ВЗ",month:"за годинами місяця",total:"за сумою всього"};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad=n=>String(n).padStart(2,"0");
@@ -319,16 +326,27 @@ const acceptedMeta=k=>acceptedList().find(x=>x.key===k)||null;
 const getViews=()=>SYNC.on?(SYNC.state.views||[]):(store.get("vz_views")||[]);
 const setLocalViews=v=>store.set("vz_views",v);
 function projColor(p){let h=0;const k=String(p||"—");for(let i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))>>>0;return HUES[h%HUES.length];}
-/* ---------- підказки (за кліком на ⓘ) ---------- */
+/* ---------- сортування: 3 стани ---------- */
+function sortArrow(k){return S.sort.k===k?'<span class="sa">'+(S.sort.dir>0?"▲":"▼")+"</span>":'<span class="sa">↕</span>';}
+function cycleSort(k){
+ if(k==="num"){S.sort={k:"num",dir:1};toast("Типовий порядок — за номером ВЗ");}
+ else if(S.sort.k!==k){S.sort={k,dir:-1};toast("Сортування "+SORTS[k]+" ↓ (більше → менше)");}
+ else if(S.sort.dir===-1){S.sort={k,dir:1};toast("Сортування "+SORTS[k]+" ↑ (менше → більше)");}
+ else{S.sort={k:"num",dir:1};toast("Сортування скинуто — типовий порядок");}
+ render();}
+function resetSort(){if(S.sort.k==="num"&&S.sort.dir===1){toast("Уже типовий порядок");return;}
+ S.sort={k:"num",dir:1};render();toast("Сортування скинуто — за номером ВЗ");}
+/* ---------- підказки ---------- */
 const INFO={
- matrix:{t:"Як користуватись матрицею",h:"<p><b>Клітинка</b> — години працівника по ВЗ за вибраний місяць. Чим насиченіший фон — тим більше годин.</p><p><b>Наведення</b> на назву обладнання або номер ВЗ — коротке зведення. <b>Клік</b> — повна картка.</p><p><b>Σ міс.</b> — сума по ВЗ за місяць. <b>Σ всього</b> — з початку обліку до кінця вибраного місяця.</p><p><b>Порядок стовпців</b> можна змінити: тягніть заголовок працівника. «↔ стовпці» повертає типовий порядок.</p><p>Заголовки «Σ міс.» і «Σ всього» сортують таблицю.</p>"},
+ matrix:{t:"Як користуватись матрицею",h:"<p><b>Клітинка</b> — години працівника по ВЗ за вибраний місяць. Чим насиченіший фон — тим більше годин.</p><p><b>Наведення</b> на назву обладнання або номер ВЗ — коротке зведення. <b>Клік</b> — повна картка.</p><p><b>Σ міс.</b> — сума по ВЗ за місяць. <b>Σ всього</b> — з початку обліку до кінця вибраного місяця.</p><p><b>Порядок стовпців</b>: тягніть заголовок працівника. «↔ стовпці» повертає типовий порядок.</p>"},
+ sort:{t:"Сортування рядків",h:"<p>Клік по заголовку <b>Σ міс.</b> або <b>Σ всього</b> перемикає три стани:</p><p>1️⃣ <b>▼</b> більше → менше<br>2️⃣ <b>▲</b> менше → більше<br>3️⃣ <b>скидання</b> — типовий порядок за номером ВЗ.</p><p>Щоб одразу повернути типовий порядок: клік по заголовку <b>ВЗ</b>, або кнопка <b>«↕ типовий порядок»</b> над таблицею, або хрестик на бірці сортування, або загальне <b>↺</b> на панелі.</p><p>Значок <b>↕</b> біля заголовка означає «можна сортувати», <b>▼/▲</b> — активне сортування.</p>"},
  badges:{t:"Статуси ВЗ",h:"<p>⚪ <b>нове</b> — перші години по ВЗ припали на вибраний місяць.</p><p>🔵 <b>перехідне</b> — є години до початку місяця (доробок).</p><p>🟡 <b>не завершене</b> — етап не «Виготовлено», переходить далі.</p><p>🟢 <b>виготовлено</b> — етап «Виготовлено».</p><p>⏳ <b>черга</b> — етап «Черга».</p><p>Кольорова риска біля номера ВЗ — колір проєкту.</p>"},
  toggles:{t:"Перемикачі панелі",h:"<p><b>Σ нарост.</b> — клітинки показують суму годин з початку обліку до кінця вибраного місяця, а не лише за місяць.</p><p><b>+WIP</b> — додає в матрицю незавершені ВЗ, по яких у вибраному місяці не було жодної години. Так видно весь портфель у роботі, включно із «завислими» замовленнями.</p>"},
  before:{t:"«Год до місяця»",h:"<p>Години, витрачені на це ВЗ <b>до 1-го числа вибраного місяця</b> — тобто доробок, який перейшов із попередніх місяців.</p><p>Разом із годинами вибраного місяця дає «всього».</p>"},
  share:{t:"«Частка» у проєктах",h:"<p>Частка = години цього проєкту ÷ усі години місяця, що пройшли поточні фільтри.</p><p>Показує, куди йде основний ресурс виробництва. Сума часток усіх проєктів = 100%.</p>"},
  norm:{t:"Як рахується норма",h:"<p>Норма = годин на день × робочі дні (Пн–Пт, мінус свята зі списку в ⚙️).</p><p>Для поточного місяця норма рахується <b>до дати останнього запису в табелі</b>, а не до кінця місяця — тому відсоток не «провалюється» на початку місяця.</p><p>Відпустки й лікарняні не враховуються. Активні фільтри зменшують зараховані години.</p>"},
  day:{t:"Календар працівника",h:"<p>Колір дня — скільки годин списано. <b>Клік по дню</b> відкриває перелік: які ВЗ, скільки годин, опис додаткових робіт і примітки.</p><p>Пунктир — вихідний. Дні без записів неактивні.</p>"},
- filters:{t:"Як працюють фільтри",h:"<p>У кожному списку <b>обрані значення = те, що показується</b>. За замовчуванням обрано всі.</p><p>Зніміть частину — залишаться лише обрані. Зніміть усі — результат порожній.</p><p>Фільтри діють на всі вкладки, включно з журналом якості. Рядок «Без ВЗ» показується лише тоді, коли записи без ВЗ проходять фільтри.</p>"}
+ filters:{t:"Як працюють фільтри",h:"<p>У кожному списку <b>обрані значення = те, що показується</b>. За замовчуванням обрано всі.</p><p>Зніміть частину — залишаться лише обрані. Зніміть усі — результат порожній.</p><p>Фільтри діють на всі вкладки, включно з журналом якості. Кнопка <b>↺</b> скидає фільтри, пошук і сортування разом.</p>"}
 };
 const ib=(k,tip)=>'<button class="btn inf" type="button" data-act="info" data-i="'+k+'" title="'+esc(tip||INFO[k].t)+'" aria-label="'+esc(INFO[k].t)+'">i</button>';
 function infoModal(k){const t=INFO[k];if(!t)return;openModal("<h2>ⓘ "+esc(t.t)+"</h2>"+t.h+"<p style='margin-top:12px'><button class='btn pri' type='button' data-act='closeModal'>Зрозуміло</button></p>");}
@@ -418,7 +436,6 @@ function cumMap(mk){
  _cumSrc=M;_cumMk=mk;_cumMap=new Map();
  for(const r of M.time){if(!r.order||r.mk>mk)continue;const k=r.order+"|"+r.worker;_cumMap.set(k,(_cumMap.get(k)||0)+r.hours);}
  return _cumMap;}
-const cumCell=(o,w,mk)=>cumMap(mk).get(o.num+"|"+w)||0;
 /* ---------- фільтри ---------- */
 let _optSrc=null,_optMk=null,_optCache={};
 function optsFor(key){
@@ -508,7 +525,7 @@ function filterEmptyBlock(){const z=zeroFilterKeys();
 function syncNotice(){return SYNC.on
  ?'<div class="note ok">🌐 <b>Спільний режим.</b> Прийняття зауважень, норма і вигляди однакові для всіх.</div>'
  :'<div class="note warn">💾 <b>Локальний режим.</b> Прийняття та налаштування видно лише вам. <button class="btn sm pri" type="button" data-act="sync">Увімкнути спільний режим</button></div>';}
-/* ---------- рендер (один прохід на кадр) ---------- */
+/* ---------- рендер ---------- */
 let _raf=null;
 function render(){if(_raf)return;_raf=requestAnimationFrame(()=>{_raf=null;renderNow();});}
 function renderNow(){if(!M)return;
@@ -536,7 +553,7 @@ function renderFilterBar(){
  h+='<input type="search" id="fQ" placeholder="Пошук: №, назва, проєкт…" value="'+esc(S.q)+'" aria-label="Пошук">'+
   '<label class="tgl"><input type="checkbox" id="fCum"'+(S.cum?" checked":"")+"> Σ нарост.</label>"+
   '<label class="tgl"><input type="checkbox" id="fAll"'+(S.allWip?" checked":"")+"> +WIP</label>"+ib("toggles","Перемикачі Σ нарост. та +WIP")+
-  '<button class="btn icon" type="button" data-act="reset" title="Скинути всі фільтри">↺</button>'+ib("filters","Як працюють фільтри")+'<span class="spacer"></span>'+
+  '<button class="btn icon" type="button" data-act="reset" title="Скинути фільтри, пошук і сортування">↺</button>'+ib("filters","Як працюють фільтри")+'<span class="spacer"></span>'+
   '<button class="btn icon" type="button" data-act="views" title="Збережені вигляди">★</button>'+
   '<div class="menu"><button class="btn" type="button" id="expBtn">⬇ Експорт ▾</button><div class="menu-dd hidden" id="expDd">'+
   '<button type="button" data-act="xlsx">⬇ XLSX (звіт + журнал)</button><button type="button" data-act="csv">⬇ CSV (матриця)</button><button type="button" data-act="print">🖨 Друк / PDF</button></div></div>';
@@ -545,6 +562,7 @@ function syncMsLabels(){document.querySelectorAll("#fbar .ms-btn").forEach(btn=>
  btn.textContent=msLabel(key);btn.classList.toggle("zero",sel.length===0);btn.classList.toggle("part",sel.length>0&&sel.length<tot);});}
 function applyFilters(){for(const[k]of FKEYS)S.allFlag[k]=S.sel[k].length===optsFor(k).length&&optsFor(k).length>0;syncMsLabels();render();}
 function renderChips(){const parts=[],stLbl=Object.fromEntries(STATUS);
+ if(S.sort.k!=="num")parts.push('<span class="fchip sort">↕ Сортування: '+esc(SORTS[S.sort.k])+" "+(S.sort.dir>0?"▲":"▼")+'<button type="button" data-act="sortReset" title="Повернути типовий порядок" aria-label="Скинути сортування">✕</button></span>');
  for(const[key,name]of FKEYS){if(!narrow(key))continue;
   if(S.sel[key].length===0){parts.push('<span class="fchip zero">'+name+": нічого</span>");continue;}
   for(const v of S.sel[key])parts.push('<span class="fchip">'+name+": "+esc(key==="status"?stLbl[v]:v)+'<button type="button" data-chip-key="'+key+'" data-chip-v="'+esc(v)+'" aria-label="Прибрати">✕</button></span>');}
@@ -580,7 +598,8 @@ $("msPop").addEventListener("click",e=>{const b=e.target.closest("[data-ms-act]"
 $("msPop").addEventListener("input",e=>{if(!e.target.classList.contains("ms-search"))return;
  const q=e.target.value.toLowerCase();
  $("msPop").querySelectorAll(".ms-opt").forEach(o=>o.classList.toggle("hidden",q&&!o.textContent.toLowerCase().includes(q)));});
-function resetFilters(){initSel();S.q="";S.cum=false;S.allWip=false;S.qsel.clear();closeMs();renderFilterBar();render();toast("Фільтри скинуто");}
+function resetFilters(){initSel();S.q="";S.cum=false;S.allWip=false;S.qsel.clear();S.sort={k:"num",dir:1};
+ closeMs();renderFilterBar();render();toast("Скинуто фільтри, пошук і сортування");}
 function selectAllKey(k){S.sel[k]=optsFor(k).map(o=>o.v);applyFilters();syncMsPop();}
 /* ---------- ЗВІТ ---------- */
 function rReport(){const A=agg(S.month);
@@ -589,7 +608,7 @@ function rReport(){const A=agg(S.month);
  const rows=A.orders.map(o=>({o,st:statOf(o,mk),cm:A.cell.get(o.num)||new Map()}));
  const k=S.sort.k,d=S.sort.dir;
  rows.forEach(r=>{r.mSum=0;for(const w of visW)r.mSum+=(r.cm.get(w)||0);});
- rows.sort((a,b)=>k==="num"?((+a.o.num||0)-(+b.o.num||0))*d:k==="month"?(a.mSum-b.mSum)*d:(a.st.cum-b.st.cum)*d);
+ rows.sort((a,b)=>k==="num"?((+a.o.num||0)-(+b.o.num||0))*d:k==="month"?(a.mSum-b.mSum)*d||((+a.o.num||0)-(+b.o.num||0)):(a.st.cum-b.st.cum)*d||((+a.o.num||0)-(+b.o.num||0)));
  const noSum=visW.reduce((s,w)=>s+(A.noByW.get(w)||0),0);
  const anyBefore=rows.some(r=>r.st.before>0);
  const cm=S.cum?cumMap(mk):null;
@@ -599,13 +618,17 @@ function rReport(){const A=agg(S.month);
  const H=[];
  H.push('<div class="card">');
  if(anyNarrow())H.push('<div class="note" style="margin-bottom:6px">Фільтри: <b>'+fmtH(A.total)+" год</b> із "+fmtH(A.fullTotal)+" год місяця · ВЗ: "+A.orders.length+" · людей: "+visW.length+"</div>");
- H.push('<div class="legend"><span>Години: <span class="heatbar"></span> 0 · '+fmtH(max/2)+" · "+fmtH(max)+"</span>"+ib("matrix","Як користуватись матрицею")+ib("badges","Статуси ВЗ")+
-  '<span class="spacer"></span><button class="btn sm" type="button" data-act="colReset" title="Повернути типовий порядок стовпців">↔ стовпці</button></div>');
- H.push('<div class="mxwrap"><table class="mx"><thead><tr><th class="s l0">#</th><th class="s l1">ВЗ</th><th class="s l2">Обладнання · проєкт</th>');
+ H.push('<div class="legend"><span>Години: <span class="heatbar"></span> 0 · '+fmtH(max/2)+" · "+fmtH(max)+"</span>"+ib("matrix","Як користуватись матрицею")+ib("badges","Статуси ВЗ")+ib("sort","Сортування рядків")+
+  '<span class="spacer"></span>'+
+  (S.sort.k!=="num"?'<button class="btn sm act" type="button" data-act="sortReset" title="Повернути типовий порядок — за номером ВЗ">↕ типовий порядок</button>':"")+
+  '<button class="btn sm" type="button" data-act="colReset" title="Повернути типовий порядок стовпців">↔ стовпці</button></div>');
+ H.push('<div class="mxwrap"><table class="mx"><thead><tr><th class="s l0">#</th>'+
+  '<th class="s l1'+(S.sort.k==="num"?" sorted":"")+'" data-act="sort" data-k="num" title="Типовий порядок — за номером ВЗ">ВЗ'+sortArrow("num")+"</th>"+
+  '<th class="s l2">Обладнання · проєкт</th>');
  if(anyBefore)H.push('<th class="num" title="Години, витрачені до 1-го числа вибраного місяця">До міс.</th>');
  for(const w of visW)H.push('<th class="vh" draggable="true" data-w="'+esc(w)+'" title="'+esc(w)+'">'+esc(shortW(w))+"</th>");
- H.push('<th class="s r1 num" data-act="sort" data-k="month" title="Сортувати за годинами місяця">Σ міс.'+(S.sort.k==="month"?(S.sort.dir>0?" ▲":" ▼"):"")+"</th>");
- H.push('<th class="s r0 num" data-act="sort" data-k="total" title="Сума годин по ВЗ з початку обліку до кінця вибраного місяця">Σ всього'+(S.sort.k==="total"?(S.sort.dir>0?" ▲":" ▼"):"")+"</th></tr></thead><tbody>");
+ H.push('<th class="s r1 num'+(S.sort.k==="month"?" sorted":"")+'" data-act="sort" data-k="month" title="Сортувати за годинами місяця: ▼ → ▲ → типовий порядок">Σ міс.'+sortArrow("month")+"</th>");
+ H.push('<th class="s r0 num'+(S.sort.k==="total"?" sorted":"")+'" data-act="sort" data-k="total" title="Сортувати за сумою всього: ▼ → ▲ → типовий порядок">Σ всього'+sortArrow("total")+"</th></tr></thead><tbody>");
  rows.forEach((r,i)=>{const o=r.o,st=r.st;
   H.push('<tr><td class="s l0 num">'+(i+1)+'</td><td class="s l1"><i class="ra" style="--c:'+projColor(o.project)+'"></i><span data-nav="order" data-a="'+esc(o.num)+'" data-ohov="'+esc(o.num)+'" style="cursor:pointer;font-weight:800;padding-left:4px">'+esc(o.num)+"</span>"+badges(st)+"</td>"+
    '<td class="s l2 prod" data-nav="order" data-a="'+esc(o.num)+'" data-ohov="'+esc(o.num)+'"><div class="pn">'+esc(o.product||"—")+'</div><div class="pp">'+esc(o.project)+"</div></td>");
@@ -1049,9 +1072,9 @@ function saveViewModal(){const def=monthLabel(S.month)+(anyNarrow()?" · філ�
  openModal("<h2>★ Зберегти вигляд</h2><p class='muted'>"+(SYNC.on?"Буде видно всім.":"Лише у вашому браузері.")+"</p><p>Назва:<br><input type='text' id='vName' value='"+esc(def)+"' maxlength='60'></p>"+
   "<p style='margin-top:12px'><button class='btn pri' type='button' data-act='doSaveView'>Зберегти</button> <button class='btn' type='button' data-act='closeModal'>Скасувати</button></p>");
  setTimeout(()=>{const el=$("vName");if(el){el.focus();el.select();}},30);}
-function viewSummary(){const p=[];for(const[k,n]of FKEYS)if(narrow(k))p.push(n+": "+(S.sel[k].length||"0"));if(S.q.trim())p.push("пошук");return p.join(" · ")||"без фільтрів";}
+function viewSummary(){const p=[];for(const[k,n]of FKEYS)if(narrow(k))p.push(n+": "+(S.sel[k].length||"0"));if(S.q.trim())p.push("пошук");if(S.sort.k!=="num")p.push("сортування");return p.join(" · ")||"без фільтрів";}
 async function doSaveView(){const name=($("vName").value||"").trim()||monthLabel(S.month);
- const view={name,month:S.month,sel:JSON.parse(JSON.stringify(S.sel)),q:S.q,cum:S.cum,allWip:S.allWip,summary:viewSummary(),by:PREF.name||""};
+ const view={name,month:S.month,sel:JSON.parse(JSON.stringify(S.sel)),q:S.q,cum:S.cum,allWip:S.allWip,sort:Object.assign({},S.sort),summary:viewSummary(),by:PREF.name||""};
  const snap=getViews().slice(),v=snap.concat([view]);
  if(SYNC.on)SYNC.state.views=v;else setLocalViews(v);
  closeModal();viewsDrawer();toast("Вигляд «"+name+"» збережено");
@@ -1059,6 +1082,7 @@ async function doSaveView(){const name=($("vName").value||"").trim()||monthLabel
 function applyView(i){const x=getViews()[i];if(!x)return;
  if(M.months.includes(x.month))S.month=x.month;
  S.q=x.q||"";S.cum=!!x.cum;S.allWip=!!x.allWip;S.qsel.clear();
+ S.sort=x.sort&&SORTS[x.sort.k]?{k:x.sort.k,dir:x.sort.dir===-1?-1:1}:{k:"num",dir:1};
  for(const[k]of FKEYS){const o=optsFor(k).map(y=>y.v),sel=((x.sel&&x.sel[k])||[]).filter(v=>o.includes(v));
   S.sel[k]=sel.length?sel:((x.sel&&x.sel[k]&&x.sel[k].length===0)?[]:o);
   S.allFlag[k]=S.sel[k].length===o.length&&o.length>0;}
@@ -1093,9 +1117,9 @@ function exportAoa(){const A=agg(S.month),visW=A.workers,cm=S.cum?cumMap(A.mk):n
  const rows=A.orders.map(o=>({o,st:statOf(o,A.mk),cm:A.cell.get(o.num)||new Map()}));
  const k=S.sort.k,d=S.sort.dir;
  rows.forEach(r=>{r.mSum=0;for(const w of visW)r.mSum+=(r.cm.get(w)||0);});
- rows.sort((a,b)=>k==="num"?((+a.o.num||0)-(+b.o.num||0))*d:k==="month"?(a.mSum-b.mSum)*d:(a.st.cum-b.st.cum)*d);
+ rows.sort((a,b)=>k==="num"?((+a.o.num||0)-(+b.o.num||0))*d:k==="month"?(a.mSum-b.mSum)*d||((+a.o.num||0)-(+b.o.num||0)):(a.st.cum-b.st.cum)*d||((+a.o.num||0)-(+b.o.num||0)));
  const head=["№","ВЗ","Продукція","Проєкт","Етап","Статус","До місяця",...visW,"Разом за місяць","Всього (наростаючою)"];
- const aoa=[["Відпрацювання годин — "+monthLabel(S.month)],["Сформовано: "+fmt(new Date())+" · "+PREF.name+(anyNarrow()?" · за фільтрами":"")],[],head];
+ const aoa=[["Відпрацювання годин — "+monthLabel(S.month)],["Сформовано: "+fmt(new Date())+" · "+PREF.name+(anyNarrow()?" · за фільтрами":"")+(S.sort.k!=="num"?" · сортування "+SORTS[S.sort.k]:"")],[],head];
  rows.forEach((r,i)=>{const o=r.o,st=r.st;
   const stx=[st.isNew?"нове":"",st.carried?"перехідне":"",st.done?"виготовлено":st.queue?"черга":"не завершене"].filter(Boolean).join(", ");
   aoa.push([i+1,o.num,o.product,o.project,o.stage||"—",stx,st.before||"",...visW.map(w=>(S.cum?(cm.get(o.num+"|"+w)||0):(r.cm.get(w)||0))||""),r.mSum||"",st.cum||""]);});
@@ -1116,7 +1140,7 @@ function dl(blob,name){const a=document.createElement("a");a.href=URL.createObje
 let toastT=null;
 function toast(msg,actLabel,actFn){const t=$("toast");t.innerHTML=esc(msg)+(actLabel?' <button type="button" id="toastAct">'+esc(actLabel)+"</button>":"");
  t.classList.remove("hidden");if(actLabel&&actFn)$("toastAct").onclick=()=>{t.classList.add("hidden");actFn();};
- clearTimeout(toastT);toastT=setTimeout(()=>t.classList.add("hidden"),actLabel?7000:3000);}
+ clearTimeout(toastT);toastT=setTimeout(()=>t.classList.add("hidden"),actLabel?7000:2600);}
 function showBanner(msg,isErr){$("banner").innerHTML='<div class="banner'+(isErr?" err":"")+'">'+esc(msg)+' <button class="btn" type="button" id="btnRetry">Спробувати ще</button> <a class="btn" href="'+BASE+'" target="_blank" rel="noopener">Таблиця ↗</a></div>';$("btnRetry").onclick=refresh;measure();}
 function hideBanner(){$("banner").innerHTML="";}
 async function refresh(){$("status").innerHTML='<span class="spin">↻</span>';
@@ -1145,7 +1169,8 @@ function doAction(el){const a=el.dataset.act;
  if(a==="info")infoModal(el.dataset.i);
  else if(a==="cell")navTo("cell",{o:el.dataset.o,w:el.dataset.w},!!el.closest("#drawerBody"));
  else if(a==="extra")navTo("extra",el.dataset.w,!!el.closest("#drawerBody"));
- else if(a==="sort"){const k=el.dataset.k;S.sort.dir=S.sort.k===k?-S.sort.dir:-1;S.sort.k=k;render();}
+ else if(a==="sort")cycleSort(el.dataset.k);
+ else if(a==="sortReset")resetSort();
  else if(a==="settings")settingsModal();
  else if(a==="saveSet")saveSettings();
  else if(a==="sync")syncDrawer();
